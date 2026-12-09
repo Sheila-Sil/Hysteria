@@ -56,7 +56,7 @@ async function runDialogue(steps, npc) {
         const [who, txt] = st; const name = speakerName(who);
         $('#dlg-name').textContent = name; $('#dlg-choices').innerHTML = ''; $('#dlg-next').hidden = false;
         if (npc) frameTalk(npc, who === 'me');
-        const text = txt.replace(/\{name\}/g, playerName());
+        const text = txt.replace(/\{name\}/g, () => escHTML(playerName()));
         await typeText(who === 'narr' ? `<i>${text}</i>` : text);
         await waitAdvance();
       } else if (st.choice) {

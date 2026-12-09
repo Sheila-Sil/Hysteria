@@ -25,6 +25,7 @@ function mulberry32(a) { return function () { a |= 0; a = a + 0x6D2B79F5 | 0; le
 let rand = mulberry32(20041014);
 const rr = (a, b) => a + (b - a) * rand();
 const pick = arr => arr[Math.floor(rand() * arr.length)];
+const escHTML = s => String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]);
 const store = {
   get(k, d) { try { const v = localStorage.getItem('hysteria:' + k); return v == null ? d : JSON.parse(v); } catch (e) { return d; } },
   set(k, v) { try { localStorage.setItem('hysteria:' + k, JSON.stringify(v)); } catch (e) { /* storage unavailable */ } },

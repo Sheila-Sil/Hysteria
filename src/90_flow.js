@@ -133,7 +133,7 @@ function toMenu() {
   AudioFX.setAmbience({ wind: .3, crickets: .4, drone: .7, shimmer: .03 });
   const sv = store.get('save', null);
   const cont = $('#menu-list [data-act="continue"]'); cont.disabled = !sv;
-  $('#menu-cont').innerHTML = sv ? `Last played as <b>${sv.role === 'custom' ? (sv.custom?.name || 'You') : ROLES[sv.role].name}</b><br>${sv.free ? 'Free roam' : `Chapter ${ROMAN[sv.mi] || 'IV'} · ${(MISSIONS[sv.role][sv.mi] || {}).title || ''}`}` : '';
+  $('#menu-cont').innerHTML = sv ? `Last played as <b>${sv.role === 'custom' ? escHTML(sv.custom?.name || 'You') : ROLES[sv.role].name}</b><br>${sv.free ? 'Free roam' : `Chapter ${ROMAN[sv.mi] || 'IV'} · ${(MISSIONS[sv.role][sv.mi] || {}).title || ''}`}` : '';
   menuSel.menu = sv ? 0 : 1; highlightList('#menu-list', menuSel.menu);
 }
 $('#menu-list').addEventListener('click', e => {
