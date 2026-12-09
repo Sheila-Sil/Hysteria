@@ -25,7 +25,7 @@ document.addEventListener('pointerlockchange', () => { Input.locked = document.p
   addEventListener('touchmove', e => { for (const t of e.changedTouches) { if (t.identifier === jid) { let dx = (t.clientX - jc.x) / 55, dy = (t.clientY - jc.y) / 55; const l = Math.hypot(dx, dy); if (l > 1) { dx /= l; dy /= l; } Input.joy.x = dx; Input.joy.y = dy; knob.style.transform = `translate(${dx * 40}px,${dy * 40}px)`; } if (t.identifier === lid) { Input.dx += (t.clientX - lp.x) * 1.6; Input.dy += (t.clientY - lp.y) * 1.6; lp = { x: t.clientX, y: t.clientY }; } } }, { passive: true });
   const end = e => { for (const t of e.changedTouches) { if (t.identifier === jid) { jid = null; Input.joy.x = Input.joy.y = 0; Input.joy.active = false; knob.style.transform = ''; } if (t.identifier === lid) lid = null; } };
   addEventListener('touchend', end); addEventListener('touchcancel', end);
-  $$('#touch .tbtns button').forEach(b => { const k = b.dataset.k; b.addEventListener('touchstart', e => { Input.keys[k] = true; Input.pressed[k] = true; e.preventDefault(); }, { passive: false }); b.addEventListener('touchend', () => { Input.keys[k] = false; }); });
+  $$('#touch .tbtns button').forEach(b => { const k = b.dataset.k; b.addEventListener('touchstart', e => { Input.keys[k] = true; Input.pressed[k] = true; e.preventDefault(); }, { passive: false }); const up = () => { Input.keys[k] = false; }; b.addEventListener('touchend', up); b.addEventListener('touchcancel', up); });
 })();
 
 /* ============================== camera rig ============================== */
