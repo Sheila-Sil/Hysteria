@@ -78,16 +78,16 @@ async function playIntro() {
   Game.state = 'intro'; introSkip = false; showScreen('#scr-intro'); $('#title-card').hidden = true; $('#cam-osd').hidden = true;
   AudioFX.setAmbience({ wind: .25, drone: 1, shimmer: .02 });
   await fadeOut(10);
-  await introLine('<small>Fairhaven · October 2004</small>St. Agatha\'s Catholic High School.', 3600);
+  await introLine('<small>Fairhaven · Halloween 2004</small>St. Agatha\'s Catholic High School.', 3600);
   // shot 1: found footage dolly into the clearing
   if (!introSkip) {
     setHour(23.75); defaultCast(); for (const n of NPCList) n.setVisible(false);
     const gh = NPCS.ghost; gh.ghost = true; gh.place(-40, -171.5, 0); gh.setVisible(true); gh.hidden = true;
     shot([-29, 1.9, -144], [-36.4, 1.55, -157.2], [-38, 1.2, -160], [-40, 1.0, -165.5], 15);
     gradePass.uniforms.uCam.value = 1; $('#cam-osd').hidden = false; fadeIn(1600);
-    let tc = 0; const tci = setInterval(() => { tc++; $('#cam-tc').textContent = `OCT.14.2004 11:${String(52 + Math.floor(tc / 60)).padStart(2, '0')}:${String(tc % 60).padStart(2, '0')} PM`; }, 1000);
-    await introLine('Every fall, the Lions take the new girls into the woods.', 3800);
-    await introLine('Candles. An oath. A secret you keep forever.', 3600);
+    let tc = 0; const tci = setInterval(() => { tc++; $('#cam-tc').textContent = `OCT.31.2004 11:${String(52 + Math.floor(tc / 60)).padStart(2, '0')}:${String(tc % 60).padStart(2, '0')} PM`; }, 1000);
+    await introLine('Two girls tried out for one open spot on the Lions.', 3600);
+    await introLine('On Halloween, the team took the winner into the woods. Candles. A fake ritual. Something passed hand to hand.', 4400);
     gh.hidden = false; AudioFX.whisper(2.5, .14); await waitSkippable(450); gh.hidden = true; await waitSkippable(300); gh.hidden = false; await waitSkippable(200); gh.setVisible(false);
     clearInterval(tci);
     await fadeOut(160);
@@ -97,8 +97,8 @@ async function playIntro() {
     gradePass.uniforms.uCam.value = 0; $('#cam-osd').hidden = true;
     shot([-10, 6, -118], [6, 46, -132], [-4, 10, -80], [0, 22, -36], 13);
     fadeIn(1800);
-    await introLine('This year, twelve girls lit the candles.', 3800);
-    await introLine('Thirteen walked out.', 3400);
+    await introLine('Grace Franklin never woke up.', 3600);
+    await introLine('Her body is in a hospital bed at Mercy General.<br>So who keeps walking out of the woods?', 4200);
     await fadeOut(900);
   }
   // shot 3: the quad, someone at the fountain
@@ -155,7 +155,7 @@ async function toTitle() {
 
 /* ============================== character select ============================== */
 let selRole = 'anya', preview = null;
-const SEL_ORDER = ['anya', 'elise', 'steven', 'custom'];
+const SEL_ORDER = ['anya', 'elise', 'lisbeth', 'steven', 'custom'];
 function customSpec() { const c = Game.custom || defaultCustom(); const rid = 'custom_' + (c.build === 'm' ? 'm' : 'f'); if (c.look !== 'stylized' && ASSETS.models[rid]) return { real: rid, fem: c.build !== 'm', height: 1 }; return { fem: c.build === 'f', skin: c.skin, hair: c.hair, hairCol: c.hairCol, outfit: c.outfit, accent: c.accent, eye: '#3a2a1e', height: c.build === 'f' ? 1 : .98 }; }
 function defaultCustom() { return { name: 'Sam Doyle', look: 'photo', build: 'f', skin: SKINS[2], hair: 'bob', hairCol: HAIRS[2], outfit: 'hoodie', accent: ACCENTS[3] }; }
 function specFor(role) { return role === 'custom' ? customSpec() : CAST[role].spec; }
@@ -165,7 +165,7 @@ function setPreview(spec) {
 }
 function selectScene() {
   setHour(18.35); defaultCast(); for (const n of NPCList) n.setVisible(false);
-  ['marisol', 'bridget', 'nora', 'kevin', 'lauren'].forEach(k => NPCS[k].setVisible(true));
+  ['maddie', 'bridget', 'nora', 'kevin', 'lauren'].forEach(k => NPCS[k].setVisible(true));
   World.spotPreview.intensity = 26; World.spotPreview.target.updateMatrixWorld();
   Shot.active = false;
   if (innerWidth < 720) camOverride(new THREE.Vector3(1.0, 1.5, 14.6), new THREE.Vector3(1.55, .55, 10.6), 3, true);
@@ -180,7 +180,7 @@ function toSelect() {
 function pickRole(r) {
   selRole = r; const R = ROLES[r];
   $$('#sel-cards .card').forEach(c => c.classList.toggle('sel', c.dataset.role === r));
-  $('#sel-role').textContent = R.k; $('#sel-name').textContent = r === 'custom' ? 'Someone new' : R.name; $('#sel-desc').textContent = R.desc;
+  $('#sel-role').textContent = R.k; $('#sel-name').textContent = r === 'custom' ? 'Someone new' : (R.full || R.name); $('#sel-desc').textContent = R.desc;
   $('#sel-ties').innerHTML = R.ties.map(([a, b]) => `<dt>${a}</dt><dd>${b}</dd>`).join('');
   $('#sel-go').textContent = r === 'custom' ? 'Create student' : `Play as ${R.name}`;
   setPreview(specFor(r));
@@ -228,7 +228,7 @@ async function beginPlay(role, custom) {
 }
 async function newGame(role, custom) {
   await fadeOut(700);
-  Game.rel = role === 'anya' ? { steven: 1, elise: 1 } : role === 'elise' ? { anya: 1 } : role === 'steven' ? { anya: 1 } : {};
+  Game.rel = role === 'anya' ? { steven: 1, elise: 1, lisbeth: 1 } : role === 'elise' ? { anya: 1 } : role === 'lisbeth' ? { anya: 1 } : role === 'steven' ? { anya: 1, tyler: 2 } : {};
   Game.flags = {}; Game.mi = 0; Game.oi = 0; Game.free = false;
   await beginPlay(role, custom);
   Missions.start(0, 0, { noFade: true });

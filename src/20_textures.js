@@ -147,6 +147,50 @@ function buildTextures(renderer) {
   }, { repeat: false });
   TEX.water = makeWaterNormal();
   TEX.face = {};
+  // ---- interiors ----
+  TEX.plaster = canvasTex(256, 256, (g, w, h) => { noiseFill(g, w, h, [222, 214, 196], 10, .04, 3); speckle(g, w, h, 600, ['#b8b0a0', '#fff'], [1, 2], [.05, .15]); });
+  TEX.hallWall = canvasTex(256, 256, (g, w, h) => { // cream plaster over a maroon-tiled wainscot
+    noiseFill(g, w, h, [226, 218, 198], 8, .04, 2);
+    g.fillStyle = '#6e1a1d'; g.fillRect(0, h * .74, w, h * .26);
+    g.strokeStyle = 'rgba(0,0,0,.25)'; g.lineWidth = 1; for (let x = 0; x <= w; x += 16) { g.beginPath(); g.moveTo(x, h * .74); g.lineTo(x, h); g.stroke(); } for (let y = h * .74; y <= h; y += 16) { g.beginPath(); g.moveTo(0, y); g.lineTo(w, y); g.stroke(); }
+    g.fillStyle = '#c9a35e'; g.fillRect(0, h * .72, w, h * .025); speckle(g, w, h, 300, ['#a09880'], [1, 2], [.05, .15]);
+  });
+  TEX.terrazzo = canvasTex(256, 256, (g, w, h) => { noiseFill(g, w, h, [196, 188, 172], 10, .05, 2); speckle(g, w, h, 4000, ['#6e1a1d', '#3a3632', '#f4efe4', '#8a8270', '#c9a35e'], [1, 3], [.3, .8]); g.strokeStyle = 'rgba(60,56,50,.5)'; g.lineWidth = 2; g.strokeRect(0, 0, w, h); });
+  TEX.locker = canvasTex(256, 256, (g, w, h) => { // two lockers per tile
+    for (let i = 0; i < 2; i++) { const x = i * w / 2; g.fillStyle = '#6a1c20'; g.fillRect(x, 0, w / 2, h); g.fillStyle = 'rgba(0,0,0,.35)'; g.fillRect(x, 0, 3, h); g.fillStyle = 'rgba(255,255,255,.08)'; g.fillRect(x + 4, 0, 2, h);
+      for (const y of [20, 30, 40, 200, 210, 220]) { g.fillStyle = 'rgba(0,0,0,.55)'; g.fillRect(x + 26, y, 76, 4); }
+      g.fillStyle = '#b8b4aa'; g.fillRect(x + 96, 112, 10, 34); g.fillStyle = '#e6dcc4'; g.fillRect(x + 50, 70, 28, 12); }
+    speckle(g, w, h, 500, ['#000', '#c0a070'], [1, 2], [.05, .2]);
+  });
+  TEX.chalkboard = canvasTex(512, 256, (g, w, h) => { noiseFill(g, w, h, [38, 50, 42], 10, .05, 2); g.fillStyle = 'rgba(255,255,255,.08)'; for (let i = 0; i < 30; i++) g.fillRect(rr(0, w), rr(0, h), rr(30, 120), rr(6, 18)); g.font = 'italic 26px Georgia,serif'; g.fillStyle = 'rgba(240,240,232,.85)'; g.fillText('Nov. 3, 2004', 24, 44); g.fillText('Please keep Grace Franklin', 24, 100); g.fillText('and her family in your prayers.', 24, 134); g.font = '20px Georgia,serif'; g.fillText('Quiz Fri: Ch. 6, the Corporal Works of Mercy', 24, 206); });
+  TEX.formica = canvasTex(128, 128, (g, w, h) => { g.fillStyle = '#e8e2d2'; g.fillRect(0, 0, w, h); speckle(g, w, h, 500, ['#9ab0b8', '#c8a070', '#7a8a90'], [2, 5], [.25, .6]); });
+  TEX.dinerWall = canvasTex(128, 256, (g, w, h) => { // cream enamel over a red band and quilted stainless wainscot
+    g.fillStyle = '#efe7d4'; g.fillRect(0, 0, w, h);
+    const y0 = h * .66; const gr = g.createLinearGradient(0, y0, 0, h); gr.addColorStop(0, '#c9ced2'); gr.addColorStop(1, '#8a9096'); g.fillStyle = gr; g.fillRect(0, y0, w, h - y0);
+    g.strokeStyle = 'rgba(255,255,255,.35)'; g.lineWidth = 1; for (let i = -h; i < w + h; i += 16) { g.beginPath(); g.moveTo(i, y0); g.lineTo(i + (h - y0), h); g.stroke(); g.beginPath(); g.moveTo(i, h); g.lineTo(i + (h - y0), y0); g.stroke(); }
+    g.fillStyle = '#a3141c'; g.fillRect(0, y0 - 14, w, 12); g.fillStyle = '#e8e8ea'; g.fillRect(0, y0 - 17, w, 3); g.fillRect(0, y0 - 2, w, 3);
+  });
+  TEX.carpet = canvasTex(128, 128, (g, w, h) => { noiseFill(g, w, h, [110, 70, 56], 18, .1, 2); g.strokeStyle = 'rgba(220,190,140,.3)'; g.lineWidth = 3; g.strokeRect(10, 10, w - 20, h - 20); });
+  TEX.products = canvasTex(256, 128, (g, w, h) => { // shelf facings: rows of packaging
+    g.fillStyle = '#2a2a2c'; g.fillRect(0, 0, w, h); const cols = ['#c8202a', '#f0c020', '#2050a8', '#e86a1a', '#20884a', '#f2f2ee', '#6a2a8a', '#1a1a1a'];
+    for (let r = 0; r < 4; r++) { let x = 0; while (x < w) { const bw = rr(8, 22); g.fillStyle = pick(cols); g.fillRect(x + 1, r * 32 + 6, bw - 2, 24); g.fillStyle = 'rgba(255,255,255,.35)'; g.fillRect(x + 3, r * 32 + 10, bw - 6, 3); x += bw; } g.fillStyle = '#8a8a8a'; g.fillRect(0, r * 32 + 30, w, 2); }
+  });
+  // ---- trees ----
+  TEX.bark = canvasTex(128, 256, (g, w, h) => { noiseFill(g, w, h, [96, 78, 62], 30, .09, 3); for (let i = 0; i < 70; i++) { g.strokeStyle = `rgba(${rr(15, 40)|0},${rr(10, 30)|0},8,${rr(.3, .7)})`; g.lineWidth = rr(1, 3.5); const x = rr(0, w); g.beginPath(); g.moveTo(x, 0); for (let y = 0; y <= h; y += 16) g.lineTo(x + Math.sin(y * .05 + i) * 4 + rr(-2, 2), y); g.stroke(); } });
+  TEX.birchBark = canvasTex(128, 256, (g, w, h) => { noiseFill(g, w, h, [226, 222, 212], 10, .06, 2); for (let i = 0; i < 46; i++) { g.fillStyle = `rgba(20,18,16,${rr(.5, .9)})`; const y = rr(0, h), x = rr(0, w); g.fillRect(x, y, rr(6, 30), rr(1.5, 4)); } });
+  const leafCluster = (needles) => (g, w, h) => {
+    g.clearRect(0, 0, w, h); const r = mulberry32(needles ? 77 : 31);
+    if (needles) { for (let i = 0; i < 26; i++) { const x0 = w * .5, y0 = h * (.95 - i * .033); const len = w * (.12 + (1 - i / 26) * .36); for (const s of [-1, 1]) { g.strokeStyle = `rgb(${200 + r() * 55|0},${200 + r() * 55|0},${200 + r() * 55|0})`; g.lineWidth = 2.2; g.beginPath(); g.moveTo(x0, y0); g.quadraticCurveTo(x0 + s * len * .6, y0 - len * .05, x0 + s * len, y0 + len * .25); g.stroke(); for (let k = 0; k < 9; k++) { const t = k / 9, px = x0 + s * len * t, py = y0 + len * .25 * t * t; g.lineWidth = 1.2; g.beginPath(); g.moveTo(px, py); g.lineTo(px + s * 7, py + 9); g.moveTo(px, py); g.lineTo(px + s * 9, py - 4); g.stroke(); } } } g.strokeStyle = '#fff'; g.lineWidth = 3; g.beginPath(); g.moveTo(w * .5, h); g.lineTo(w * .5, h * .1); g.stroke(); return; }
+    for (let i = 0; i < 70; i++) { // broad autumn leaves around a few twigs
+      const a = r() * TAU, d = Math.sqrt(r()) * w * .42, x = w / 2 + Math.cos(a) * d, y = h / 2 + Math.sin(a) * d * .9, s = w * (.05 + r() * .045), rot = r() * TAU;
+      const k = 175 + r() * 80 | 0; g.fillStyle = `rgb(${k},${k},${k})`;
+      g.save(); g.translate(x, y); g.rotate(rot); g.beginPath(); g.moveTo(0, -s); g.quadraticCurveTo(s * .9, -s * .4, s * .5, s * .5); g.quadraticCurveTo(0, s * 1.05, -s * .5, s * .5); g.quadraticCurveTo(-s * .9, -s * .4, 0, -s); g.fill();
+      g.strokeStyle = 'rgba(60,40,20,.5)'; g.lineWidth = 1; g.beginPath(); g.moveTo(0, -s * .8); g.lineTo(0, s * .8); g.stroke(); g.restore();
+    }
+  };
+  TEX.leaves = canvasTex(256, 256, leafCluster(false), { repeat: false });
+  TEX.needles = canvasTex(256, 256, leafCluster(true), { repeat: false });
+
 }
 function makeWaterNormal() {
   const S = 256, data = new Uint8Array(S * S * 4), hgt = new Float32Array(S * S);

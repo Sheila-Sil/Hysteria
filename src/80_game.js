@@ -5,13 +5,14 @@ const Game = {
   onEvent(name, data) { Missions.event(name, data); }
 };
 const ROLES = {
-  anya: { k: 'Captain of the Lions', name: 'Anya', desc: 'Captain of the Lions. Dating Steven. Keeping a secret that has nothing to do with the woods and everything to do with Elise.', ties: [['Elise', "It's complicated"], ['Steven', 'Boyfriend'], ['The Lions', 'Her team, her problem']] },
-  elise: { k: 'Lions dancer', name: 'Elise', desc: "The best dancer on the team and the only one who won't pretend nothing happened. Everyone thinks she's faking. She knows what she saw.", ties: [['Anya', "It's complicated"], ['Steven', "Anya's boyfriend"], ['The Lions', 'Watching her']] },
-  steven: { k: 'Varsity · #12', name: 'Steven', desc: 'Easygoing, liked by everyone, and the last person at St. Agatha\'s to notice his girlfriend has been slipping away from him all fall.', ties: [['Anya', 'Girlfriend'], ['Elise', "Anya's closest friend"], ['Ruth', 'Wants a quote']] },
-  custom: { k: 'Transfer student', name: 'Someone new', desc: 'New to St. Agatha\'s, new to Fairhaven, and handed a camcorder by the school paper on day three. Nobody here has a reason to lie to you yet.', ties: [['Ruth', 'Your editor'], ['The Lions', 'Your story'], ['Mr. Pruitt', 'Avoid after ten']] }
+  anya: { k: 'Captain of the Lions', name: 'Anya', full: 'Anya Butler', desc: "Captain of the Lions. Dating Steven. On Halloween she led the initiation, and when Grace Franklin hit the ground she was the one who decided what everyone would say. She has kept a different secret, about Elise, for a lot longer.", ties: [['Elise', "Co-captain. It's complicated"], ['Steven', 'Boyfriend'], ['Lisbeth', 'Keeping the story straight']] },
+  elise: { k: 'Co-captain of the Lions', name: 'Elise', full: 'Elise Zakaria', desc: "Anya's co-captain and her closest friend, and in love with her in a way neither of them says out loud. Since Halloween she keeps seeing Grace where Grace cannot possibly be.", ties: [['Anya', "It's complicated"], ['Steven', "Anya's boyfriend"], ['The Lions', 'Watching her']] },
+  lisbeth: { k: 'New on the Lions', name: 'Lisbeth', full: 'Lisbeth Anderson', desc: "New in town from West Virginia. Her dad died last spring and her faith went into the ground with him. She tried out for the one open spot on the Lions and lost it to Grace Franklin. Then Halloween happened, and now the spot is hers.", ties: [['Anya', 'Co-conspirator'], ['Grace', 'Was supposed to be you'], ['Father Franklin', 'Sees through you']] },
+  steven: { k: 'Varsity · #12', name: 'Steven', full: 'Steven Maxwell', desc: "Easygoing, liked by everyone, Tyler's best friend and Anya's boyfriend. Since Halloween he can't shake the feeling that everyone knows something he doesn't. He's right.", ties: [['Anya', 'Girlfriend'], ['Tyler', 'Best friend'], ['Elise', "Anya's co-captain"]] },
+  custom: { k: 'Transfer student', name: 'Someone new', desc: "New to St. Agatha's, new to Fairhaven, and handed a camcorder by the school paper on day three. A freshman Lion is in a coma and the whole team has the same story. Nobody here has a reason to lie to you yet.", ties: [['Ruth', 'Your editor'], ['The Lions', 'Your story'], ['Mr. Pruitt', 'Avoid after ten']] }
 };
-const TIE_KEYS = { anya: ['elise', 'steven', 'lions'], elise: ['anya', 'lions', 'steven'], steven: ['anya', 'elise', 'ruth'], custom: ['ruth', 'anya', 'elise', 'steven'] };
-const TIE_NAMES = { anya: 'Anya', elise: 'Elise', steven: 'Steven', lions: 'The Lions', ruth: 'Ruth' };
+const TIE_KEYS = { anya: ['elise', 'steven', 'lisbeth', 'lions'], elise: ['anya', 'lions', 'steven'], lisbeth: ['anya', 'father', 'lions'], steven: ['anya', 'tyler', 'elise'], custom: ['ruth', 'anya', 'elise', 'steven'] };
+const TIE_NAMES = { anya: 'Anya', elise: 'Elise', steven: 'Steven', lisbeth: 'Lisbeth', tyler: 'Tyler', father: 'Father Franklin', lions: 'The Lions', ruth: 'Ruth' };
 const playerName = () => Game.role === 'custom' ? (Game.custom?.name || 'You') : ROLES[Game.role]?.name || 'You';
 
 /* ============================== UI helpers ============================== */
@@ -96,22 +97,24 @@ function dlgKeys() {
 
 /* ============================== chatter (free roam) ============================== */
 const CHAT = {
-  anya: { elise: ['Not here, Elise. People are looking.', 'You were good today. In practice. I mean it.', "Please stop looking at the tree line like that. You're scaring the sophomores."], steven: ["Hey. I can't really talk right now.", "Dale's later? Maybe. I'll see.", "You don't have to walk me everywhere, Steven."], custom: ["You're the transfer with the camera. Point it somewhere else.", "If Ruth sent you, the answer is no comment.", "Welcome to St. Agatha's. Don't go in the woods. That's the whole orientation."] },
-  elise: { anya: ['Hi, Captain.', "You can look at me, you know. It won't kill you.", "Ten o'clock. You know where."], steven: ["Steven. Hi. She's not with me, if that's what you're asking.", "You're a nice guy. That's honestly the worst part."], custom: ['People keep saying I faked it. Do I look like I faked it?', "If you're filming, get my good side. I don't have one this week."] },
-  steven: { anya: ["There you are. You okay? You look like you didn't sleep.", "Friday's game, you'll be there? Halftime's yours anyway.", "I'm not mad. I just want to know what's going on."], elise: ["Hey, Elise. Is Anya mad at me? You'd tell me, right?", 'You guys are freaking everybody out. You know that?'], custom: ["New kid! You play anything? We need a kicker who isn't Danny.", "Herald, huh? Spell my name right."] },
-  father: { any: ['The chapel is always open. I find most people come in when they think nobody will see them.', 'Fear makes liars of good people. Grief does the rest.', 'Mind the third pew. It creaks like it has opinions.'] },
-  coach: { anya: ['Captain. Sleep tonight. That is an order.'], elise: ["Elise. If you need a week off, take a week off. Don't make me watch you fall again."], any: ["Practice is at four-thirty. I don't care what the town is saying.", 'Twelve girls, one routine. That is all I want this week.'] },
-  ruth: { custom: ['Tape. Quotes. Truth. In that order.', "If anyone asks, the camcorder is for the yearbook."], any: ["The Herald doesn't print rumors. We print sources who have rumors.", "Funny how everybody on the team got the exact same stomach bug."] },
-  dale: { any: ["Kitchen's open till two. Fries are always on.", 'Kids were in here till midnight Saturday. Wet shoes, all of them. Wouldn\'t say why.', "Sit anywhere. Not the corner booth. Don't ask."] },
-  pruitt: { any: ['After ten, these grounds are closed. I mean that.', "Saw lights in the woods Saturday. Called it in. Nobody came."] },
-  dancer: { anya: ["Captain. Are we still doing the halftime show?", "I keep hearing water. Do you hear water?", "Nora won't stop crying in the bathroom."], elise: ["Elise, did you really see her? Don't answer. I don't want to know.", "Coach says if you fall again you're off the team."], steven: ["Steven! Tell Anya we need her. She's not picking up.", "Hi Steven. Bye Steven."], custom: ["We're not allowed to talk to the Herald.", "Ask Anya. Everyone always asks Anya."] },
-  student: { anya: ['Captain! Is it true about the woods?', 'Go Lions, I guess.', 'My mom says you guys should be tested for lead.'], elise: ["...That's her. She's the one who started it.", "Hey, are you okay? Like actually okay?", 'Witch. ...Sorry. Danny dared me.'], steven: ['Nice game Friday, twelve.', 'Dude. Your girlfriend is scary right now.', "Is Anya okay? She walked into a wall today."], custom: ["You're the new kid, right? Pick a side fast.", 'Herald? Nobody reads the Herald.', 'Rule one at St. Agatha\'s: the woods are off limits. Rule two: everyone goes anyway.'] }
+  anya: { elise: ['Not here, Elise. People are looking.', 'You were good today. In practice. I mean it.', "Please stop looking at the tree line like that. You're scaring the sophomores."], steven: ["Hey. I can't really talk right now.", "Dale's later? Maybe. I'll see.", "You don't have to walk me everywhere, Steven."], lisbeth: ['Same story as yesterday. Same story tomorrow.', "Don't visit her. I mean it. People will ask why.", "You wanted the spot. You've got it. Dance like it."], custom: ["You're the transfer with the camera. Point it somewhere else.", "If Ruth sent you, the answer is no comment.", "Welcome to St. Agatha's. Don't go in the woods. That's the whole orientation."] },
+  elise: { anya: ['Hi, Captain.', "You can look at me, you know. It won't kill you.", "Ten o'clock. You know where."], steven: ["Steven. Hi. She's not with me, if that's what you're asking.", "You're a nice guy. That's honestly the worst part."], lisbeth: ["You and Anya have been whispering a lot.", "She was nice to you, you know. Grace. At tryouts. She was nice to everyone."], custom: ['People keep saying I faked it. Do I look like I faked it?', "If you're filming, get my good side. I don't have one this week."] },
+  lisbeth: { anya: ['I said it exactly the way you told me to.', "Captain. ...Sorry. Anya."], elise: ["I didn't take her spot. They gave it to me.", "Do you ever see her? Never mind."], steven: ['Hi, Steven. Anya is in the gym.', "You look tired. Everyone looks tired."], custom: ["I'm new too. It doesn't get easier. Just quieter.", "West Virginia. Yes, we have shoes."] },
+  steven: { anya: ["There you are. You okay? You look like you didn't sleep.", "Friday's game, you'll be there? Halftime's yours anyway.", "I'm not mad. I just want to know what's going on."], elise: ["Hey, Elise. Is Anya mad at me? You'd tell me, right?", 'You guys are freaking everybody out. You know that?'], lisbeth: ["New girl. You were at Tyler's on Halloween, right? ...Right?", "Anya talks to you more than me lately."], custom: ["New kid! You play anything? We need a kicker.", "Herald, huh? Spell my name right."] },
+  tyler: { any: ["Party's off this weekend. Forever, probably. My mom found the cups.", "Steven blacked out on my couch Halloween. Don't let him tell you different.", 'The Franklins sat in the front row at Mass on Sunday. Nobody could look at them.'] },
+  father: { any: ["The chapel is always open. Most people come in when they think nobody will see them.", 'Fear makes liars of good people. Grief does the rest.', 'I sat with Grace all afternoon. Her hand moved once. The nurses say that means nothing.'] },
+  coach: { anya: ['Captain. Sleep tonight. That is an order.'], elise: ["Elise. If you need a week off, take a week off. Don't make me watch you fall again."], lisbeth: ["You're in Grace's spot until she's back. Until she's back, Anderson."], any: ["Practice is at four-thirty. I don't care what the town is saying.", "Twelve girls, one routine. We dance Friday for Grace."] },
+  ruth: { custom: ['Tape. Quotes. Truth. In that order.', "If anyone asks, the camcorder is for the yearbook."], any: ["The Herald doesn't print rumors. We print sources who have rumors.", "Funny how the whole team has the exact same version of Halloween."] },
+  dale: { any: ["Kitchen's open till two. Fries are always on.", "Half the Lions were in here Halloween night till midnight. Then none of them were. Then the ambulance went by.", "Sit anywhere. Not the corner booth. That was the Franklin girl's booth."] },
+  pruitt: { any: ['After ten, these grounds are closed. I mean that.', "Saw candles in the woods on Halloween. Called it in. By the time anyone came, there was a girl on a stretcher."] },
+  dancer: { anya: ["Captain. Are we still doing the halftime show?", "I keep dreaming about the clearing. Do you dream about it?", "Nora won't stop crying in the bathroom."], elise: ["Elise, did you really see her? Don't answer. I don't want to know.", "Coach says if you fall again you're off the team."], lisbeth: ["Nice of you to join us. Again.", "We're all supposed to be nice to you now. Anya said."], steven: ["Steven! Tell Anya we need her. She's not picking up.", "Hi Steven. Bye Steven."], custom: ["We're not allowed to talk to the Herald.", "Ask Anya. Everyone always asks Anya."] },
+  student: { anya: ['Captain! Is it true about Grace?', 'Go Lions, I guess.', "My mom says you're lucky nobody's been arrested."], elise: ["...That's her. She's the one who keeps seeing things.", "Hey, are you okay? Like actually okay?", 'Witch. ...Sorry. Kevin dared me.'], lisbeth: ["You're the one who got Grace's spot, right?", 'Pretty convenient, is all anyone is saying.', 'Do they really do a whole devil thing in the woods?'], steven: ['Nice game Friday, twelve.', 'Dude. Your girlfriend is scary right now.', "Heard you don't remember Halloween. Lucky."], custom: ["You're the new kid, right? Pick a side fast.", 'Herald? Nobody reads the Herald.', "Rule one at St. Agatha's: the woods are off limits. Rule two: everyone goes anyway."] }
 };
 function chatterFor(npc) {
   const r = Game.role; const id = npc.id;
   let pool = CHAT[id] ? (CHAT[id][r] || CHAT[id].any) : null;
-  if (!pool && ['marisol', 'bridget', 'tasha', 'nora'].includes(id)) pool = CHAT.dancer[r];
-  if (!pool) pool = CHAT.student[r];
+  if (!pool && ['maddie', 'bridget', 'nora', 'lisbeth'].includes(id)) pool = CHAT.dancer[r];
+  if (!pool) pool = CHAT.student[r] || CHAT.student.custom;
   const line = pool[npc.lineIdx++ % pool.length];
   return [[id, line]];
 }
@@ -122,253 +125,319 @@ const SPOT = {
   gymCoach: [69, 1, -Math.PI / 2], gymMe: [61, 1, Math.PI / 2],
   dancers: [[59, -1.8], [59, 3.8], [57, -3.8], [57, 5.8], [57, 1]],
   boathouse: [43.6, -206.4, -Math.PI / 2], dockEnd: [61.5, -206],
-  booth: [-146.9, 158.4, -Math.PI / 2], fatherAltar: [-72, 0, Math.PI / 2], chapelSteps: [-44, 1.4, Math.PI / 2], hallSteps: [3, -23.4, 0],
-  quadAnya: [10, 4, -Math.PI / 2], parkSteven: [-40.5, 64.5, -.6], bleacherSit: [74, 57.85, 0]
+  booth: [-145.5, 158.4, -Math.PI / 2], fatherAltar: [-72, 0, Math.PI / 2], chapelSteps: [-44, 1.4, Math.PI / 2], hallSteps: [3, -23.4, 0],
+  quadAnya: [10, 4, -Math.PI / 2], parkSteven: [-40.5, 64.5, -.6], bleacherSit: [74, 57.85, 0], memorial: [-3.2, -37.6, Math.PI / 2], hallway: [22, -40.5, -Math.PI / 2]
 };
 const RIBBONS = [1, 4, 7].map(i => { const a = i / 9 * TAU + .2; return [-40 + Math.cos(a) * 8.2, -165 + Math.sin(a) * 8.2]; });
 const GHOST_PATH = [[6, -12], [30, -27], [53, -30], [53, -60], [20, -62], [0, -64], [-4, -84], [-12, -104], [-24, -128], [-36, -150], [-40, -157]];
+const LAKE_PATH = [[-38, -158], [-36, -150], [-24, -128], [-12, -104], [4, -132], [22, -160], [32, -186], [36, -204], [41, -209]];
 const COURSE = [[30, 70], [44, 100], [58, 70], [72, 100], [86, 70], [100, 100], [110, 85]];
 function talkPlace(id) { return () => NPCS[id] ? { x: NPCS[id].pos.x, z: NPCS[id].pos.z, r: 2.6 } : null; }
 const MISSIONS = {
   anya: [
-    { title: 'Captain', blurb: 'Three days since the woods. The Lions still have a halftime show on Friday.', hour: 16.6, spawn: [-10, 18, Math.PI / 2],
-      cast: N => { N.coach.place(...SPOT.gymCoach); N.nora.place(56, 8, Math.PI / 2); ['marisol', 'bridget', 'tasha'].forEach((k, i) => N[k].place(SPOT.dancers[i][0], SPOT.dancers[i][1], Math.PI / 2)); N.anya.setVisible(false); },
+    { title: 'Captain', blurb: 'Three days since Halloween. Grace Franklin is still in a coma at Mercy General. The Lions still have a halftime show on Friday.', hour: 16.6, spawn: [-10, 18, Math.PI / 2],
+      cast: N => { N.coach.place(...SPOT.gymCoach); N.lisbeth.place(56, 8, Math.PI / 2); ['maddie', 'bridget', 'nora'].forEach((k, i) => N[k].place(SPOT.dancers[i][0], SPOT.dancers[i][1], Math.PI / 2)); },
       obj: [
         { type: 'goto', place: () => P.gym_floor, text: 'Get to the gym. Practice started five minutes ago.' },
-        { type: 'talk', npc: 'coach', text: 'Talk to Coach Reyes', dlg: [
+        { type: 'talk', npc: 'coach', text: 'Talk to Coach Miller', dlg: [
           ['coach', 'Captain. Nice of you to join us.'], ['me', 'Sorry, Coach.'],
-          ['coach', "Half your girls look like they haven't slept since the weekend. Nora threw up in the locker room. Bridget keeps shaking her hand like it fell asleep."],
-          ['coach', "I don't want to know what you did out there. I want a routine. Can you give me a routine?"],
-          { choice: [{ t: "We're fine. Run the music.", rel: { lions: 1 }, then: [['coach', "That's what I like to hear. From the top."]] }, { t: 'Something happened. Give us a minute.', rel: { lions: -1 }, flag: 'admitted', then: [['coach', 'You get one minute. Then you lead it like nothing happened. That is the job.']] }] }
+          ['coach', "I talked to Grace's mother this morning. No change. They're saying it could be weeks."],
+          ['coach', "Half your girls look like they haven't slept since Sunday. Nora threw up in the locker room. And the police want a list of who was at the Halloween party. Is there anything you want to tell me before they ask you?"],
+          { choice: [{ t: "She took something at a party. We didn't know.", rel: { lions: 1 }, flag: 'toldStory', then: [['coach', "...Okay. That's what everyone keeps saying. Word for word."], ['coach', 'From the top. For Grace.']] }, { t: "Can we just dance, Coach? Please.", rel: { lions: -1 }, then: [['coach', 'You get one routine to make me believe you. Lead it.']] }] }
         ] },
         { type: 'rhythm', diff: 1, text: 'Lead the routine' },
-        { type: 'talk', npc: 'nora', text: 'Check on Nora', dlg: [
-          ['nora', 'Did you see it? At the end. By the far wall.'], ['me', "There's nothing by the far wall, Nora."], ['nora', 'I know.'],
-          ['nora', "She was standing where the candles were. Same jacket as us. She's following us, Anya."],
-          { choice: [{ t: 'Nobody is following anybody. Go home and sleep.', rel: { lions: 1 }, then: [['nora', "...Okay. Okay. You're the captain."]] }, { t: 'What did she look like?', flag: 'askedNora', then: [['nora', "Like one of us. But wet. Like she'd just come up out of the lake."], ['narr', 'The gym lights buzz. Somewhere a door bangs shut and three girls flinch at once.']] }] }
+        { type: 'talk', npc: 'lisbeth', text: 'Lisbeth is waiting by the far wall', dlg: [
+          ['lisbeth', "Coach asked me what happened. I said it exactly the way you told me to."], ['me', 'Good.'],
+          ['lisbeth', "Anya, I didn't even want the spot that badly. I just wanted something to go right this year."],
+          ['lisbeth', "And I keep seeing her. At the end of the routine, by the far wall. In the white dress she wore that night."],
+          { choice: [{ t: "Grace is in a hospital bed. Stick to the story.", rel: { lisbeth: 1 }, then: [['lisbeth', "...Okay. Okay. You're the captain."]] }, { t: 'I see her too.', rel: { lisbeth: -1 }, flag: 'askedLisbeth', then: [['lisbeth', "Then what are we doing, Anya? What is she doing?"], ['narr', 'The gym lights buzz. Somewhere a door bangs shut and three girls flinch at once.']] }] }
         ] }
-      ], end: 'The routine was clean. Nobody clapped.' },
+      ], end: 'The routine was clean. Nobody clapped. On the way out you walk past the PRAY FOR GRACE poster outside the main hall without looking at it.' },
     { title: 'Appearances', blurb: "Steven's waiting in the student lot. He always is.", hour: 17.4, spawn: [-30, 48, Math.PI],
-      cast: N => { N.steven.place(...SPOT.parkSteven); N.anya.setVisible(false); },
+      cast: N => { N.steven.place(...SPOT.parkSteven); N.tyler.place(-42, 67, -2.4); },
       obj: [
         { type: 'talk', npc: 'steven', text: 'Meet Steven in the student lot', dlg: [
           ['steven', "There she is. You've been dodging me since Sunday."], ['me', "I've been busy."],
-          ['steven', "With what? Your girls are fainting in the hallway and half the school thinks it's my fault somehow."],
-          ['steven', "Let's go to Dale's. Fries, a booth, ten minutes where nobody's staring at us. I have to drop my gear at Marcus's first. Take my car, keys are in it. The maroon one."],
+          ['steven', "With what? A cop came to Tyler's house asking about Halloween. I don't even remember Halloween, Anya. I woke up on his couch."],
+          ['steven', "Let's go to Dale's. Fries, a booth, ten minutes where nobody's staring at us. I have to drop my gear at Tyler's first. Take my car, keys are in it. The maroon one."],
           { choice: [{ t: "Fine. I'll meet you there.", rel: { steven: 1 } }, { t: 'You really trust me with your car?', then: [['steven', "I trust you with everything. That's kind of the problem, right?"]] }] }
         ], after: () => NPCS.steven.placeLater(SPOT.booth[0], SPOT.booth[1], SPOT.booth[2], { sit: true, y: .06 }) },
         { type: 'goto', place: () => P.diner_lot, text: "Drive to Dale's Diner on Route 9" },
         { type: 'talk', npc: 'steven', text: 'Sit with Steven in the booth', dlg: [
           ['steven', 'Remember sophomore year? You ordered a chocolate shake and refused to drink it because Elise said it looked like pond water.'],
           ['narr', "He laughs. You don't remember Elise saying that. You remember her saying a lot of other things."],
-          ['steven', 'Anya. Are we okay?'],
-          { choice: [{ t: "We're fine.", rel: { steven: 1 }, flag: 'liedSteven', then: [['steven', "Okay. Good. That's good."], ['narr', 'He believes you. That is the worst part.']] }, { t: "I don't know.", rel: { steven: -1 }, then: [['steven', "...Right. Okay. I'll just sit with that, then."]] }, { t: 'Can we not do this here?', then: [['steven', "Sure. It's never a 'here' thing with you."]] }] }
+          ['steven', "Were you with Grace when it happened? Tyler says you were the one who called the ambulance."],
+          { choice: [{ t: "I wasn't there. I got there after.", rel: { steven: 1 }, flag: 'liedSteven', then: [['steven', "Okay. Good. That's good."], ['narr', 'He believes you. That is the worst part.']] }, { t: "I don't want to talk about Grace.", rel: { steven: -1 }, then: [['steven', "...Right. Okay. I'll just sit with that, then."]] }, { t: 'Are we okay, Steven?', then: [['steven', "You're asking me? Anya, I can't remember a whole night. I'm not okay."]] }] }
         ] }
       ], end: 'Outside, the neon hums. Someone wrote LIARS in the dust on the back window of his car.' },
     { title: 'The Boathouse', blurb: 'Elise left a note in your locker. Two words. Boathouse, ten.', hour: 21.8, spawn: [-45, 92, Math.PI], dread: .05,
-      cast: N => { N.elise.place(...SPOT.boathouse, { y: .7 }); N.anya.setVisible(false); },
+      cast: N => { N.elise.place(...SPOT.boathouse, { y: .7 }); },
       obj: [
         { type: 'goto', place: () => P.trailhead, text: 'Take the trail behind the main hall. Avoid Mr. Pruitt.' },
         { type: 'goto', place: () => P.boathouse, text: 'Find the boathouse by the lake' },
         { type: 'talk', npc: 'elise', text: 'Talk to Elise', dlg: [
           ['elise', 'You came.'], ['me', 'You said ten.'], ['elise', "I say a lot of things. You don't usually listen."],
-          ['elise', 'I saw her again, Anya. Last night. Standing in my yard like she was waiting for me to come down.'],
-          ['elise', "My mom thinks it's an eating thing. Father Franklin keeps saying 'trauma' like it's a prayer."],
-          ['elise', "Tell me you see her too. Just tell me I'm not alone in this."],
-          { choice: [{ t: 'I see her too.', rel: { elise: 2 }, flag: 'honestElise', then: [['elise', '...Thank you.'], ['narr', "She lets out a breath like she's been holding it since Saturday. Neither of you says anything for a while. The lake does the talking."]] },
+          ['elise', "I saw Grace again, Anya. Last night. Standing in my yard in that white dress, like she was waiting for me to come down."],
+          ['elise', "She's in a hospital bed. I know she's in a hospital bed. My mom drove me past Mercy General just so I'd stop saying it."],
+          ['elise', "And I know you and Lisbeth made everyone agree on a story. Tell me you see her too. Just tell me I'm not alone in this."],
+          { choice: [{ t: 'I see her too.', rel: { elise: 2 }, flag: 'honestElise', then: [['elise', '...Thank you.'], ['narr', "She lets out a breath like she's been holding it since Halloween. Neither of you says anything for a while. The lake does the talking."]] },
             { t: 'We should stop meeting like this.', rel: { elise: -2 }, then: [['elise', 'Like what? Like people who actually care about each other?'], ['elise', 'Go home, Anya. Go home to Steven.']] },
             { t: "Steven can't find out about us.", rel: { elise: -1 }, then: [['elise', "Of course. That's always the part you're worried about."]] }] }
         ] },
-        { type: 'vision', place: () => P.dock, ghostAt: () => SPOT.dockEnd, ghostY: .7, text: 'Something is standing at the end of the dock', after: 'When you look again, the dock is empty. The water around it is perfectly still.' }
+        { type: 'vision', place: () => P.dock, ghostAt: () => SPOT.dockEnd, ghostY: .7, text: 'Something is standing at the end of the dock', after: 'When you look again, the dock is empty. There is a single white ribbon on the boards.' }
       ], end: "When you looked back, the boathouse light was out. You don't remember it ever being on." },
-    { title: 'The Clearing', blurb: 'Three ribbons are still tied in the clearing. Nobody went back to take them down.', hour: 23.4, spawn: [0, -66, Math.PI], dread: .1,
-      cast: N => { N.father.place(...SPOT.fatherAltar); N.anya.setVisible(false); },
+    { title: 'The Clearing', blurb: 'Three red ribbons are still tied in the clearing from Halloween. Nobody went back to take them down.', hour: 23.4, spawn: [0, -66, Math.PI], dread: .1,
+      cast: N => { N.father.place(...SPOT.fatherAltar); },
       obj: [
         { type: 'goto', place: () => P.clearing, text: 'Go back to the clearing' },
         { type: 'collect', items: RIBBONS, label: 'Untie the red ribbon', text: 'Untie the red ribbons' },
-        { type: 'vision', place: () => P.clearing, text: 'Stand in the circle', after: 'Twelve candles. Thirteen shadows.' },
+        { type: 'vision', place: () => P.clearing, text: 'Stand where Grace fell', after: 'Twelve candles. The fake pentagram you drew in the dirt as a joke. And a shape lying in the middle of it that sits up when you look.' },
         { type: 'talk', npc: 'father', text: 'Go to the chapel. Father Franklin keeps it open late.', dlg: [
-          ['father', "Anya. It's very late."], ['father', 'Whatever brought you here at this hour, you can set it down. God has heard worse. I promise you I have too.'],
-          ['me', 'We went into the woods. It was supposed to be a game.'], ['father', "And now it isn't one."],
-          ['father', 'The others will tell their versions. The parents will tell theirs. The newspaper will tell the worst one. What I need to know is what you will tell.'],
-          { choice: [{ t: 'The truth. All of it. Even the part about me.', end: 'truth', then: [['father', "Then we'll start there. Slowly."]] }, { t: 'It was the new girls. They took it too far.', end: 'blame', then: [['father', 'I see.'], ['narr', "He doesn't write anything down. He doesn't need to."]] }, { t: 'Nothing happened, Father.', end: 'silence', then: [['father', 'Then go home, Anya. And sleep with the light on.']] }] }
+          ['father', "Anya. It's very late."], ['father', 'I came straight from Mercy General. Grace is family to me, so I will say this gently, and only once: whatever brought you here at this hour, you can set it down.'],
+          ['me', "It was supposed to be a joke. Candles, a fake ritual, something to scare the new girl. Somebody had pills."], ['father', "And now it isn't a joke."],
+          ['father', "Her parents are asking what happened to their daughter. The police are asking. The others will tell their versions. What I need to know is what you will tell."],
+          { choice: [{ t: 'The truth. All of it. Even the part about me.', end: 'truth', then: [['father', "Then we'll start there. Slowly."]] }, { t: "It was Lisbeth's idea. She wanted Grace's spot.", end: 'blame', then: [['father', 'I see.'], ['narr', "He doesn't write anything down. He doesn't need to."]] }, { t: 'Nothing happened, Father.', end: 'silence', then: [['father', 'Then go home, Anya. And sleep with the light on.']] }] }
         ] }
       ] }
   ],
   elise: [
-    { title: 'Rehearsal', blurb: "Practice. Eight counts at a time. Don't look at the corner.", hour: 16.6, spawn: [30, 2, Math.PI / 2],
-      cast: N => { N.coach.place(...SPOT.gymCoach); N.anya.place(64, -3, -2.6); ['marisol', 'bridget', 'tasha', 'nora'].forEach((k, i) => N[k].place(SPOT.dancers[i][0], SPOT.dancers[i][1], Math.PI / 2)); N.elise.setVisible(false); },
+    { title: 'Rehearsal', blurb: "Practice. Eight counts at a time. Don't look at the corner where Grace used to stand.", hour: 16.6, spawn: [30, 2, Math.PI / 2],
+      cast: N => { N.coach.place(...SPOT.gymCoach); N.anya.place(64, -3, -2.6); ['maddie', 'bridget', 'lisbeth', 'nora'].forEach((k, i) => N[k].place(SPOT.dancers[i][0], SPOT.dancers[i][1], Math.PI / 2)); },
       obj: [
         { type: 'goto', place: () => P.gym_floor, text: 'Get to practice in the gym' },
         { type: 'rhythm', diff: 2, text: 'Dance the routine' },
         { type: 'talk', npc: 'anya', text: 'Talk to Anya', dlg: [
-          ['anya', 'You were half a count behind on the turn.'], ['me', 'I was looking at the corner.'], ['anya', "There's nothing in the corner, Elise."],
-          ['anya', "Please don't do this today. Coach is watching. Everybody is watching."],
+          ['anya', 'You were half a count behind on the turn.'], ['me', 'I was looking at the corner. She was standing in the corner, Anya. In the white dress.'], ['anya', "Grace is at Mercy General, Elise."],
+          ['anya', "Please don't do this today. Coach is watching. Lisbeth is watching. Everybody is watching."],
           { choice: [{ t: 'Then look at me instead.', rel: { anya: 1 }, then: [['anya', '...Not here.'], ['narr', 'But she does. Just for a second.']] }, { t: 'You saw it too. I watched you see it.', rel: { anya: -1 }, then: [['anya', "I didn't see anything."], ['narr', 'She says it to the floor.']] }, { t: 'Fine. Captain.', then: [['anya', "Don't call me that."]] }] }
         ] }
       ], end: 'On the way out someone had written WITCH on your locker. They spelled it right, at least.' },
-    { title: 'Follow Her', blurb: "She's been standing at the edge of the quad since practice let out. Nobody else seems to notice.", hour: 18.2, spawn: [-8, 30, Math.PI],
-      cast: N => { N.elise.setVisible(false); N.anya.place(36, -1.5, -Math.PI / 2); }, dread: .05,
+    { title: 'Follow Her', blurb: "A girl in a white dress has been standing at the edge of the quad since practice let out. Nobody else seems to notice.", hour: 18.2, spawn: [-8, 30, Math.PI],
+      cast: N => { N.anya.place(36, -1.5, -Math.PI / 2); }, dread: .05,
       obj: [
         { type: 'goto', place: () => P.fountain, text: 'Go to the quad' },
-        { type: 'follow', path: GHOST_PATH, text: "Follow the girl in the Lions jacket. Don't lose her." },
-        { type: 'interact', place: () => ({ x: -40, z: -165, r: 2.4 }), label: 'Search the ashes', text: 'Search the fire pit', dlg: [['narr', 'Under the ash there is a photograph, half burned. Thirteen girls in Lions jackets on the gym steps.'], ['narr', 'Someone scratched out one face so hard the paper tore. On the back, in pencil: FALL 1987.']] },
-        { type: 'vision', place: () => P.clearing, text: 'Stay in the clearing', after: 'Thirteen. The Lions only ever take twelve.' }
-      ], end: 'You count the girls in the photo again on the walk home. Thirteen, every time.' },
-    { title: 'Rumors', blurb: 'Thursday lunch. Everyone at St. Agatha\'s has a theory, and most of them are about you.', hour: 12.4, spawn: [0, 34, Math.PI],
-      cast: N => { N.elise.setVisible(false); N.kevin.place(-6, 14, 2, { wander: false }); N.lauren.place(14, -2, -1, { wander: false }); N.marcus.place(-22, -22, 0, { wander: false }); N.steven.place(...SPOT.bleacherSit, { sit: true, y: 1.35 }); },
+        { type: 'follow', path: GHOST_PATH, text: "Follow the girl in the white dress. Don't lose her." },
+        { type: 'interact', place: () => ({ x: -40, z: -165, r: 2.4 }), label: 'Search the ashes', text: 'Search the fire pit', dlg: [['narr', 'Under the ash there is a Polaroid, half burned. Halloween night: the Lions in black, candles in their hands, and Grace in the middle in white, laughing.'], ['narr', 'On the back, in Lisbeth\'s round handwriting: OUR SECRET. FOREVER. Every girl on the team signed it. Including you.']] },
+        { type: 'vision', place: () => P.clearing, text: 'Stay in the clearing', after: 'You signed it. You remember signing it. You do not remember what happened after.' }
+      ], end: 'You look at the Polaroid again on the walk home. In it, Grace is looking straight at the camera. In the one you remember, she was looking at Anya.' },
+    { title: 'Rumors', blurb: "Thursday lunch. Everyone at St. Agatha's has a theory about Grace, and most of them are about you.", hour: 12.4, spawn: [0, 34, Math.PI],
+      cast: N => { N.kevin.place(-6, 14, 2, { wander: false }); N.lauren.place(14, -2, -1, { wander: false }); N.tyler.place(-22, -22, 0, { wander: false }); N.steven.place(...SPOT.bleacherSit, { sit: true, y: 1.35 }); },
       obj: [
-        { type: 'talkN', npcs: ['kevin', 'lauren', 'marcus'], text: 'Find out what people are saying', dlgs: {
-          kevin: [['kevin', "Is it true you had a seizure in the shower? Danny said you were foaming."], { choice: [{ t: 'It was nothing.' }, { t: 'Ask Danny where he was Saturday night.', then: [['kevin', '...Wait, was Danny there?']] }] }],
-          lauren: [['lauren', "My mom says it's the pipes. Like, lead or something. She's calling the diocese."], { choice: [{ t: 'Your mom might be right.' }, { t: "It's not the water.", then: [['lauren', "Then what is it?"], ['narr', "You don't answer. She steps back from you like it's catching."]] }] }],
-          marcus: [['marcus', "Steven's telling everyone you girls made it all up. For attention."], { choice: [{ t: 'Steven says a lot of things.', rel: { steven: -1 } }, { t: 'Maybe we did.', then: [['marcus', '...Seriously?'], ['narr', 'You let him wonder.']] }] }]
+        { type: 'talkN', npcs: ['kevin', 'lauren', 'tyler'], text: 'Find out what people are saying', dlgs: {
+          kevin: [['kevin', "Is it true you guys did a devil thing in the woods? Like, a real one? With a goat?"], { choice: [{ t: 'There was no goat, Kevin.' }, { t: 'Ask yourself where you were Halloween night.', then: [['kevin', '...At home. Watching a movie. Why are you looking at me like that?']] }] }],
+          lauren: [['lauren', "My mom says Grace's parents are going to sue the school. Or the diocese. Or the whole team."], { choice: [{ t: 'They should.' }, { t: "It wasn't the school's fault.", then: [['lauren', "Then whose was it?"], ['narr', "You don't answer. She steps back from you like it's catching."]] }] }],
+          tyler: [['tyler', "Steven's telling everyone you girls made it all up. The ghost stuff. For attention."], ['tyler', "Between us? He doesn't remember anything after ten that night. It's freaking him out."], { choice: [{ t: 'Steven says a lot of things.', rel: { steven: -1 } }, { t: 'Maybe we did make it up.', then: [['tyler', '...Seriously?'], ['narr', 'You let him wonder.']] }] }]
         } },
         { type: 'talk', npc: 'steven', text: 'Find Steven on the bleachers', dlg: [
-          ['steven', 'Elise. Hey. Can I ask you something weird?'], ['steven', "Anya won't talk to me. She talks to you. Is it me? Did I do something?"],
+          ['steven', 'Elise. Hey. Can I ask you something weird?'], ['steven', "Anya won't talk to me. She talks to you. Is it me? Did I do something on Halloween? Because I genuinely don't know."],
           { choice: [{ t: "It's not you, Steven.", rel: { steven: 1 }, then: [['steven', 'Then what is it?'], ['narr', "You don't answer. He isn't stupid. He just hasn't let himself be smart about this yet."]] }, { t: 'Ask her yourself.', rel: { steven: -1 }, then: [['steven', "Yeah. I'll do that."]] }, { t: "She's scared. We all are.", then: [['steven', 'Of what?'], ['narr', 'You look past him, at the tree line. He follows your eyes and goes quiet.']] }] }
         ] }
-      ], end: "By sixth period the rumor was that you'd cursed the team. It was the closest anyone had come all week." },
+      ], end: "By sixth period the rumor was that you'd cursed Grace. It was the closest anyone had come all week." },
     { title: 'The Boathouse', blurb: 'You told her ten. You always tell her ten.', hour: 21.8, spawn: [-45, 92, Math.PI], dread: .08,
-      cast: N => { N.anya.place(...SPOT.boathouse, { y: .7 }); N.father.place(...SPOT.fatherAltar); N.elise.setVisible(false); },
+      cast: N => { N.anya.place(...SPOT.boathouse, { y: .7 }); N.father.place(...SPOT.fatherAltar); },
       obj: [
         { type: 'goto', place: () => P.trailhead, text: 'Sneak to the trail behind the main hall' },
         { type: 'goto', place: () => P.boathouse, text: 'Go to the boathouse' },
         { type: 'talk', npc: 'anya', text: 'Talk to Anya', dlg: [
           ['anya', 'I almost didn\'t come.'], ['me', 'But you did.'],
           ['anya', 'Steven asked me if I\'m in love with someone else. Tonight. In the parking lot. In front of the whole team.'], ['anya', 'I said no.'],
-          { choice: [{ t: 'I know. You always say no.', rel: { anya: -1 }, then: [['anya', "That's not fair."], ['me', 'None of this is fair.']] }, { t: 'Then why are you here?', rel: { anya: 1 }, then: [['anya', "Because you're the only one who doesn't look at me like I'm in charge."]] }, { t: 'Tell him the truth. Or I will.', rel: { anya: -2 }, then: [['anya', "You wouldn't."], ['narr', "She's right. You wouldn't. That's the problem with being the one who loves her more."]] }] }
+          { choice: [{ t: 'I know. You always say no.', rel: { anya: -1 }, then: [['anya', "That's not fair."], ['me', 'None of this is fair. Ask Grace.']] }, { t: 'Then why are you here?', rel: { anya: 1 }, then: [['anya', "Because you're the only one who doesn't look at me like I'm in charge."]] }, { t: 'Tell him the truth. Or I will.', rel: { anya: -2 }, then: [['anya', "You wouldn't."], ['narr', "She's right. You wouldn't. That's the problem with being the one who loves her more."]] }] }
         ] },
-        { type: 'vision', place: () => P.dock, ghostAt: () => SPOT.dockEnd, ghostY: .7, text: 'Walk out onto the dock', after: 'Wet footprints lead from the end of the dock to where you are standing. None lead back.' },
+        { type: 'vision', place: () => P.dock, ghostAt: () => SPOT.dockEnd, ghostY: .7, text: 'Walk out onto the dock', after: 'Bare footprints lead from the end of the dock to where you are standing. None lead back.' },
         { type: 'talk', npc: 'father', text: 'Go to the chapel. Father Franklin is still up.', dlg: [
-          ['father', "Elise. You're shivering. Sit."], ['father', 'Your mother called me. She thinks you are ill. Your teachers think you are performing. What do you think?'],
+          ['father', "Elise. You're shivering. Sit."], ['father', "Your mother called me. She thinks you're ill. Your teachers think you're performing. I have been sitting beside Grace every night this week. What do you think?"],
           { choice: [{ t: 'I think something followed us out of those woods.', end: 'truth' }, { t: "I think I'm the only one telling the truth.", end: 'alone' }, { t: 'I think I want to quit the Lions.', end: 'quit' }] }
         ] }
       ] }
   ],
+  lisbeth: [
+    { title: 'The Open Spot', blurb: "Two girls tried out for one spot on the Lions. Grace got it. Now Grace is at Mercy General and Coach Miller has put you in her place.", hour: 16.6, spawn: [30, 2, Math.PI / 2],
+      cast: N => { N.coach.place(...SPOT.gymCoach); N.anya.place(64, -3, -2.6); ['maddie', 'bridget', 'nora'].forEach((k, i) => N[k].place(SPOT.dancers[i][0], SPOT.dancers[i][1], Math.PI / 2)); },
+      obj: [
+        { type: 'goto', place: () => P.gym_floor, text: 'Get to practice. Your first one in Grace\'s spot.' },
+        { type: 'talk', npc: 'coach', text: 'Report to Coach Miller', dlg: [
+          ['coach', "Anderson. You know the routine?"], ['me', 'I learned it for tryouts.'],
+          ['coach', "Good. You're in Grace's spot until she's back. Until she's back. Understand me?"],
+          { choice: [{ t: "Yes, Coach. I'm praying for her.", rel: { lions: 1 }, then: [['coach', "We all are."], ['narr', "You haven't prayed since the funeral. The words still come out easily."]] }, { t: "I didn't ask for it like this.", then: [['coach', "Nobody did. Get on the floor."]] }] }
+        ] },
+        { type: 'rhythm', diff: 2, text: "Dance Grace's part" },
+        { type: 'talk', npc: 'maddie', text: 'Maddie wants a word', dlg: [
+          ['maddie', "Congrats. You got what you wanted."], ['me', "That's not fair, Maddie."],
+          ['maddie', "Grace stood right where you're standing. She brought cookies to tryouts. For you too, remember? You didn't eat one."],
+          { choice: [{ t: "I'm sorry about Grace. I really am.", rel: { lions: 1 }, then: [['maddie', "...Yeah. Me too."]] }, { t: "Talk to Anya if you have a problem.", rel: { lions: -1 }, then: [['maddie', "Oh, I know whose idea you are."]] }] }
+        ] }
+      ], end: "In the mirror on the way out, for a second, the girl in your spot is wearing white." },
+    { title: 'The Story', blurb: "Anya wants to go over it again. Exactly what you say. Exactly what you don't.", hour: 12.6, spawn: [0, 34, Math.PI],
+      cast: N => { N.anya.place(...SPOT.quadAnya); N.father.place(...SPOT.fatherAltar); },
+      obj: [
+        { type: 'talk', npc: 'anya', text: 'Meet Anya on the quad', dlg: [
+          ['anya', "Say it again."], ['me', "We had a party at Tyler's. Grace took something somebody gave her. We didn't know until she fell."],
+          ['anya', "Good. No woods. No candles. No clearing. If anyone says the word 'ritual,' you laugh."],
+          ['anya', "You did the right thing, Lisbeth. You kept your head. Nobody else did."],
+          { choice: [{ t: "I'll keep saying it.", rel: { anya: 1 }, then: [['anya', 'I know. That is why I trust you.']] }, { t: "It's a lie, Anya. She could die.", rel: { anya: -1 }, flag: 'doubted', then: [['anya', "She could. And if she does, it won't be because of what we said at lunch."], ['narr', 'She walks away before you can answer.']] }] }
+        ] },
+        { type: 'goto', place: () => P.memorial, text: 'Pass the PRAY FOR GRACE memorial inside the main hall' },
+        { type: 'interact', place: () => P.votive, label: 'Light a candle', text: 'Go to the chapel and light a candle for Grace', dlg: [['narr', 'The match shakes. It takes three tries.'], ['narr', 'You meant to say a prayer for Grace. What comes out is the one you used to say with your dad, before.']] },
+        { type: 'talk', npc: 'father', text: 'Father Franklin saw you', dlg: [
+          ['father', "Lisbeth Anderson. I don't see you at Mass."], ['me', "I stopped going. After my dad."],
+          ['father', 'Grief makes a lot of people stop going. Guilt brings most of them back. Which one brought you?'],
+          { choice: [{ t: 'Grief.', rel: { father: -1 }, then: [['father', 'Then you are welcome here any time.'], ['narr', "He doesn't believe you. He's kind enough not to say so."]] }, { t: "I don't know anymore.", rel: { father: 1 }, flag: 'openFather', then: [['father', "That's the most honest thing anyone on that team has said to me all week."]] }] }
+        ] }
+      ], end: "Behind you, all twelve candles in the rack go out at once. You don't turn around." },
+    { title: 'Leftovers', blurb: "Steven has been asking everyone about Halloween. Tonight he wants to ask you.", hour: 19.4, spawn: [-112, 150, -Math.PI / 2],
+      cast: N => { N.steven.place(SPOT.booth[0], SPOT.booth[1], SPOT.booth[2], { sit: true, y: .06 }); },
+      obj: [
+        { type: 'goto', place: () => P.diner, text: "Walk to Dale's Diner" },
+        { type: 'talk', npc: 'steven', text: 'Steven is in a booth by the window', dlg: [
+          ['steven', "Lisbeth. Sit. Please. I'm not going to yell."], ['steven', "I've talked to everybody. Same sentence, every girl. 'She took something somebody gave her.' Who's somebody?"],
+          ['steven', "I don't remember anything after ten. What if it was me? What if I gave it to her?"],
+          { choice: [{ t: "It wasn't you, Steven.", rel: { steven: 1 }, then: [['steven', 'How do you know?'], ['narr', 'You know because you were in the clearing, and he was asleep on Tyler\'s couch. You can\'t say that either.']] }, { t: 'Ask Anya.', rel: { steven: -1 }, then: [['steven', "I did. She looked at me like I was the one in the coma."]] }, { t: "Nobody knows who.", then: [['steven', "Somebody knows. That's how this works."]] }] }
+        ] }
+      ], end: "Dale won't take your money. He says Grace always sat in the corner booth, and nobody's sat there since." },
+    { title: 'The Body', blurb: "Mercy General called the Franklins at eleven. Grace opened her eyes for a moment, and said your name.", hour: 23.2, spawn: [0, -66, Math.PI], dread: .12,
+      cast: N => { N.anya.place(...SPOT.boathouse, { y: .7 }); },
+      obj: [
+        { type: 'goto', place: () => P.clearing, text: 'Go back to the clearing' },
+        { type: 'vision', place: () => P.clearing, text: 'Stand in the circle', after: 'She was lying exactly where she fell. She sat up. She walked toward the lake.' },
+        { type: 'follow', path: LAKE_PATH, text: 'Follow her down to the lake', lostText: 'She walked straight through the boathouse wall. Inside, a lantern is lit.' },
+        { type: 'talk', npc: 'anya', text: 'Anya is in the boathouse', dlg: [
+          ['anya', "You heard too. She said your name. Not mine. Yours."], ['me', "I was the one holding her hand when the pills went around, Anya. I was the one who told her it was fine."],
+          ['anya', "We agreed. Nobody says that. Ever."],
+          { choice: [{ t: "I'm telling the Franklins the truth.", end: 'confess' }, { t: "We keep the secret. Forever. Like the Polaroid says.", end: 'pact' }, { t: "Then I'll say it was all me. Leave the team out of it.", end: 'blame' }] }
+        ] }
+      ] }
+  ],
   steven: [
-    { title: 'Two-a-Days', blurb: 'The coaches want sprints. Your head is somewhere else.', hour: 16.3, spawn: [40, 50, Math.PI / 2],
-      cast: N => { N.steven.setVisible(false); N.tasha.place(66, 57.85, 0, { sit: true, y: 1.35 }); },
+    { title: 'Two-a-Days', blurb: "The coaches want sprints. Your head is still somewhere on Tyler's couch, Halloween night.", hour: 16.3, spawn: [40, 50, Math.PI / 2],
+      cast: N => { N.tyler.place(66, 57.85, 0, { sit: true, y: 1.35 }); },
       obj: [
         { type: 'goto', place: () => ({ x: 30, z: 66, r: 4 }), text: 'Get to the start line on Lions Field' },
         { type: 'course', points: COURSE, time: 40, text: 'Sprint drill: hit every cone' },
-        { type: 'talk', npc: 'tasha', text: 'Tasha is watching from the bleachers', dlg: [
-          ['tasha', "Hey, number twelve. Your girlfriend's been crying in the second floor bathroom. Thought you should know."], ['me', "Anya doesn't cry."],
-          ['tasha', 'Then I guess some other girl in a Lions jacket was crying in there.'],
-          { choice: [{ t: 'What happened in the woods, Tasha?', then: [['tasha', 'We made a promise. Promises are kind of the whole point.'], ['narr', 'She smiles like it hurts.']] }, { t: 'Mind your business.', then: [['tasha', "That's literally what I'm doing, Steven."]] }] }
+        { type: 'talk', npc: 'tyler', text: 'Tyler is waiting on the bleachers', dlg: [
+          ['tyler', "Twelve! Nice. You almost looked like a person out there."], ['me', 'Tyler. What happened Halloween? For real.'],
+          ['tyler', "For real? You did four shots, said something about Anya being 'weird lately,' and passed out on my couch at like ten. The girls left for the woods after that."],
+          ['tyler', "Next thing I know there's an ambulance on Route 9 and my mom's finding cups in the hedges."],
+          { choice: [{ t: 'Did I give anybody anything? Pills?', then: [['tyler', 'Dude. No. You could barely hold a cup.'], ['narr', "He means it as comfort. It doesn't feel like comfort."]] }, { t: "Anya hasn't said one true thing to me since.", then: [['tyler', "Maybe ask Elise. Elise doesn't know how to lie. It's her whole problem."]] }] }
         ] }
-      ], end: 'You ran the drill clean. Nobody said anything. Nobody ever does when you\'re good.' },
+      ], end: "You ran the drill clean. Nobody said anything. Nobody ever does when you're good." },
     { title: 'Wheels', blurb: "You told Anya you'd buy her dinner. You've told her a lot of things this week.", hour: 17.6, spawn: [-20, 46, -2.4],
-      cast: N => { N.steven.setVisible(false); N.anya.place(SPOT.booth[0], SPOT.booth[1], SPOT.booth[2], { sit: true, y: .06 }); },
+      cast: N => { N.anya.place(SPOT.booth[0], SPOT.booth[1], SPOT.booth[2], { sit: true, y: .06 }); },
       obj: [
         { type: 'goto', place: () => P.parking, text: 'Get to your car in the student lot' },
         { type: 'car', text: 'Get in your car (F). The maroon one.' },
         { type: 'goto', place: () => P.diner_lot, text: "Drive to Dale's Diner on Route 9" },
         { type: 'talk', npc: 'anya', text: 'Sit with Anya', dlg: [
           ['anya', "You're late."], ['me', 'Traffic. Both cars on Route 9 were out tonight.'], ['narr', 'She almost laughs. Almost.'],
-          ['anya', 'Steven, I need you to not ask me about the woods.'],
-          { choice: [{ t: "Okay. I won't.", rel: { anya: 1 }, then: [['anya', 'Thank you.'], ['narr', 'She reaches for your hand across the table. Her fingers are freezing.']] }, { t: "Everybody's asking about the woods, Anya.", rel: { anya: -1 }, then: [['anya', "And everybody's getting the same answer."]] }, { t: 'Is this about Elise?', rel: { anya: -2 }, flag: 'askedElise', then: [['anya', 'Why would it be about Elise?'], ['narr', 'She says it too fast. You both hear it.']] }] }
+          ['anya', 'Steven, I need you to stop asking people about Halloween. The Franklins have enough going on.'],
+          { choice: [{ t: "Okay. I'll stop.", rel: { anya: 1 }, then: [['anya', 'Thank you.'], ['narr', 'She reaches for your hand across the table. Her fingers are freezing.']] }, { t: "I can't remember a whole night, Anya.", rel: { anya: -1 }, then: [['anya', "Then be grateful. Some of us can."]] }, { t: 'Is this about Elise?', rel: { anya: -2 }, flag: 'askedElise', then: [['anya', 'Why would it be about Elise?'], ['narr', 'She says it too fast. You both hear it.']] }] }
         ] }
       ], end: 'Dale gave you the fries for free. He said you two looked like you needed them.' },
     { title: "Something's Off", blurb: 'Anya cancelled on you again. Elise is the only one who might know why.', hour: 19.2, spawn: [-20, 20, -Math.PI / 2],
-      cast: N => { N.steven.setVisible(false); N.elise.place(...SPOT.chapelSteps); N.ruth.place(...SPOT.hallSteps); },
+      cast: N => { N.elise.place(...SPOT.chapelSteps); N.lisbeth.place(...SPOT.hallSteps); },
       obj: [
         { type: 'talk', npc: 'elise', text: 'Find Elise outside the chapel', dlg: [
           ['elise', "If you're here to yell at me, can you do it fast? I'm cold."], ['me', "I'm not here to yell."], ['elise', 'Then what?'],
-          { choice: [{ t: "I think Anya's in trouble.", rel: { elise: 1 }, then: [['elise', "She is. Just not the kind you can fix by driving fast."]] }, { t: 'Stay away from my girlfriend.', rel: { elise: -2 }, then: [['elise', '...Okay, Steven.'], ['narr', "She doesn't sound scared. She sounds sorry for you."]] }, { t: 'What happened out there?', then: [['elise', 'Twelve of us went in. Twelve of us came out. Ask me again why that\'s the scary part.']] }] }
+          { choice: [{ t: "I think Anya's in trouble.", rel: { elise: 1 }, then: [['elise', "She is. Just not the kind you can fix by driving fast."]] }, { t: 'Stay away from my girlfriend.', rel: { elise: -2 }, then: [['elise', '...Okay, Steven.'], ['narr', "She doesn't sound scared. She sounds sorry for you."]] }, { t: 'What happened in the woods?', then: [['elise', "We went in to scare the new girl. The new girl didn't come out. Ask me again why that's the scary part."]] }] }
         ] },
-        { type: 'talk', npc: 'ruth', text: 'Ruth from the Herald wants you on the hall steps', dlg: [
-          ['ruth', 'Steven. The Herald would love a quote.'], ['ruth', "'Star athlete's girlfriend at center of mass hysteria.' I'm workshopping it."],
-          { choice: [{ t: 'No comment.', rel: { ruth: -1 } }, { t: 'What do you actually know?', rel: { ruth: 1 }, then: [['ruth', 'I know the Lions did this exact initiation in 1987. And I know the school paper from that October has a page torn out of the archive.'], ['ruth', "Nobody tears a page out of a school paper unless it says something."]] }] }
+        { type: 'talk', npc: 'lisbeth', text: 'Lisbeth is sitting on the main hall steps', dlg: [
+          ['lisbeth', "Steven. Everyone thinks you know something. Do you?"], ['me', "I don't know anything. That's the problem."],
+          ['lisbeth', "Then here's something. Ask Anya where she was at eleven-forty on Halloween. And who she called first. It wasn't nine-one-one."],
+          { choice: [{ t: 'Why are you telling me this?', rel: { lisbeth: 1 }, then: [['lisbeth', "Because I'm tired of being the only one carrying it."]] }, { t: "You're lying.", rel: { lisbeth: -1 }, then: [['lisbeth', "Everybody is, Steven. I'm just the new one."]] }] }
         ] }
-      ], end: 'Ruth\'s question follows you home. Why would anyone tear a page out of a school paper?' },
-    { title: 'The Woods', blurb: "Anya's mom called your house at eleven. Anya never came home.", hour: 23.1, spawn: [-45, 92, Math.PI], dread: .1,
-      cast: N => { N.steven.setVisible(false); N.anya.place(...SPOT.boathouse, { y: .7 }); },
+      ], end: "Lisbeth's question follows you home. Who did Anya call first?" },
+    { title: 'The Woods', blurb: "Anya's mom, Melina, called your house at eleven. Anya never came home.", hour: 23.1, spawn: [-45, 92, Math.PI], dread: .1,
+      cast: N => { N.anya.place(...SPOT.boathouse, { y: .7 }); },
       obj: [
         { type: 'goto', place: () => P.trailhead, text: 'Find Anya. Start at the trail behind the main hall.' },
         { type: 'goto', place: () => P.clearing, text: 'Search the clearing' },
-        { type: 'vision', place: () => P.clearing, text: 'Someone is in the clearing', after: "It wasn't Anya. You're sure it wasn't Anya." },
+        { type: 'vision', place: () => P.clearing, text: 'Someone is in the clearing', after: "It was a girl in a white dress. It wasn't Anya. You're sure it wasn't Anya." },
         { type: 'goto', place: () => P.boathouse, text: 'Check the boathouse' },
         { type: 'talk', npc: 'anya', text: 'Talk to Anya', dlg: [
           ['anya', 'Steven? How did you find me?'], ['me', 'Your mom called. Everyone is looking for you.'], ['anya', 'I needed somewhere nobody would look.'],
-          ['anya', "There's something I have to tell you. You're going to hate me, and you're allowed to."],
+          ['anya', "There's something I have to tell you. About Grace, and about Elise. You're going to hate me, and you're allowed to."],
           { choice: [{ t: "Whatever it is, we'll deal with it.", end: 'stay' }, { t: 'Is it Elise?', end: 'know' }, { t: "Not tonight. Let's get you home.", end: 'home' }] }
         ] }
       ] }
   ],
   custom: [
-    { title: 'The New Kid', blurb: 'First week at St. Agatha\'s. The school paper already wants you.', hour: 15.8, spawn: [0, 30, Math.PI],
+    { title: 'The New Kid', blurb: "First week at St. Agatha's. A freshman Lion is in a coma and the school paper already wants you.", hour: 15.8, spawn: [0, 30, Math.PI],
       cast: N => { N.ruth.place(...SPOT.hallSteps); N.anya.place(...SPOT.quadAnya); },
       obj: [
         { type: 'talk', npc: 'ruth', text: 'Meet Ruth on the main hall steps', dlg: [
           ['ruth', "You're the transfer. {name}, right? I'm Ruth. I run The Agatha Herald, which is a generous way of saying I own a stapler."],
-          ['ruth', 'Welcome gift.'], ['narr', 'She hands you a scuffed camcorder. The tape inside is labeled DO NOT ERASE in someone else\'s handwriting.'],
-          ['ruth', "Something happened to the dance team last weekend and everyone is lying about it. You're new. Nobody has a reason to lie to you yet."],
+          ['ruth', 'Welcome gift.'], ['narr', 'She hands you a scuffed camcorder. The tape inside is labeled HALLOWEEN in someone else\'s handwriting.'],
+          ['ruth', "Grace Franklin made the Lions three weeks ago. On Halloween she ended up at Mercy General and she hasn't woken up. Every girl on the team tells it the same way, word for word. You're new. Nobody has a reason to lie to you yet."],
           { choice: [{ t: "I'm in.", rel: { ruth: 1 } }, { t: 'Why me?', then: [['ruth', "Because you don't know who matters yet. That makes you dangerous."]] }] }
         ] },
         { type: 'photo', targets: [{ x: 0, y: 3.2, z: 26, label: 'the statue of St. Agatha' }], text: 'Press C for the camcorder. Film the statue of St. Agatha.' }
-      ], end: 'The tape counter reads 0:00:00. You could swear it said 0:04:12 before you pressed record.' },
+      ], end: 'The tape counter reads 0:00:00. You could swear it said 11:40 PM before you pressed record.' },
     { title: 'Evidence', blurb: 'Ruth has a theory: the strange stuff only shows up on tape.', hour: 18.3, spawn: [0, 40, Math.PI],
       cast: N => { N.ruth.place(...SPOT.hallSteps); }, anomalies: true,
       obj: [
         { type: 'photo', anomalies: true, targets: [{ x: 70, y: 2.6, z: 57.85, label: 'the figure on the bleachers' }, { x: -44.9, y: 11.2, z: 0, label: 'the chapel window' }, { x: 0, y: .8, z: 0, label: 'the fountain' }], text: 'Film the anomalies. They only appear through the camcorder.' },
         { type: 'talk', npc: 'ruth', text: 'Show Ruth the tape', dlg: [
-          ['ruth', 'Let me see.'], ['narr', "She watches it twice. The second time she turns the sound up. Under the hiss there's breathing that isn't yours."],
+          ['ruth', 'Let me see.'], ['narr', "She watches it twice. The second time she turns the sound up. Under the hiss there's a girl breathing slowly, like someone asleep."],
           ['ruth', "Okay. We're not printing that. Nobody would believe it. I don't believe it and I'm looking at it."],
-          ['ruth', 'We need people. Real quotes. Start with the captain, the boyfriend, and Elise.']
+          ['ruth', 'We need people. Real quotes. Start with the captain, the co-captain, and the boyfriend.']
         ] }
-      ], end: 'At home you play the tape again. The figure on the bleachers is closer than you remember filming her.' },
-    { title: 'Sources', blurb: 'Three people who were there. Three people with a reason to lie.', hour: 12.5, spawn: [0, 34, Math.PI],
+      ], end: 'At home you play the tape again. The figure on the bleachers is wearing a white dress, and she is closer than you remember filming her.' },
+    { title: 'Sources', blurb: 'Three people who were there Halloween night. Three people with a reason to lie.', hour: 12.5, spawn: [0, 34, Math.PI],
       cast: N => { N.anya.place(...SPOT.quadAnya); N.elise.place(...SPOT.chapelSteps); N.steven.place(...SPOT.parkSteven); },
       obj: [
         { type: 'talk', npc: 'anya', text: 'Interview Anya on the quad', dlg: [
-          ['anya', "You're Ruth's new kid with the camera."], ['anya', "Let me save you time. There's no story. We had a sleepover. Some girls got sick. Probably the water."],
-          { choice: [{ t: 'Then why do you look so scared?', rel: { anya: -1 }, then: [['anya', 'Turn that thing off and walk away.']] }, { t: 'Off the record?', rel: { anya: 1 }, then: [['narr', 'She glances at the woods behind the main hall.'], ['anya', "Don't go back there after dark. That's all you get."]] }] }
+          ['anya', "You're Ruth's new kid with the camera."], ['anya', "Let me save you time. We were at a party. Grace took something somebody gave her. It's awful, and it's private, and it's not a story."],
+          { choice: [{ t: 'Then why does every girl say it the same way?', rel: { anya: -1 }, then: [['anya', 'Turn that thing off and walk away.']] }, { t: 'Off the record?', rel: { anya: 1 }, then: [['narr', 'She glances at the woods behind the main hall.'], ['anya', "Don't go back there after dark. That's all you get."]] }] }
         ] },
         { type: 'talk', npc: 'elise', text: 'Interview Elise by the chapel', dlg: [
           ['elise', 'Are you recording?'],
-          { choice: [{ t: 'Yes.', rel: { elise: 1 }, then: [['elise', 'Good. Get this down exactly: I am not making it up. None of us are.']] }, { t: 'No.', rel: { elise: -1 }, then: [['elise', "The red light's on. You're a bad liar. That's almost sweet."]] }] },
-          ['elise', 'Ask Anya why there were thirteen candles. We only brought twelve.']
+          { choice: [{ t: 'Yes.', rel: { elise: 1 }, then: [['elise', 'Good. Get this down exactly: it was not a party. It was the woods. It was supposed to be a joke.']] }, { t: 'No.', rel: { elise: -1 }, then: [['elise', "The red light's on. You're a bad liar. That's almost sweet."]] }] },
+          ['elise', 'Ask Anya who drew the circle. Ask Lisbeth who brought the pills.']
         ] },
         { type: 'talk', npc: 'steven', text: 'Interview Steven in the lot', dlg: [
           ['steven', "If this is about Anya, I've got nothing to say."],
-          { choice: [{ t: "It's about you.", rel: { steven: 1 }, then: [['steven', "Me? I'm just the guy everyone thinks did something. I wasn't even there. I was at Marcus's. Ask Marcus."]] }, { t: 'Anya told me to talk to you.', rel: { steven: -1 }, then: [['steven', 'She did?'], ['narr', 'His whole face changes. He wants it to be true so badly.'], ['steven', "...She didn't, did she."]] }] }
+          { choice: [{ t: "It's about you.", rel: { steven: 1 }, then: [['steven', "Me? I was passed out on Tyler's couch. I don't remember anything after ten. Everybody keeps looking at me like I should."]] }, { t: 'Anya told me to talk to you.', rel: { steven: -1 }, then: [['steven', 'She did?'], ['narr', 'His whole face changes. He wants it to be true so badly.'], ['steven', "...She didn't, did she."]] }] }
         ] }
-      ], end: "Three interviews, three stories. One detail matched: everybody stopped talking when you said the word 'lake.'" },
+      ], end: "Three interviews, three stories. One detail matched: everybody stopped talking when you said the word 'clearing.'" },
     { title: 'The Clearing', blurb: 'Pruitt patrols after ten. The clearing is just past the trail.', hour: 23.3, spawn: [-45, 92, Math.PI], dread: .1,
       cast: N => { N.ruth.place(SPOT.booth[0], SPOT.booth[1], SPOT.booth[2], { sit: true, y: .06 }); },
       obj: [
         { type: 'goto', place: () => P.trailhead, text: 'Sneak onto the trail behind the main hall' },
         { type: 'goto', place: () => P.clearing, text: 'Find the clearing' },
         { type: 'collect', items: RIBBONS, label: 'Take the red ribbon', text: 'Collect the red ribbons as evidence' },
-        { type: 'vision', place: () => P.clearing, text: 'Film the circle', after: 'The camcorder kept recording after you dropped it. You will not watch that part.' },
+        { type: 'vision', place: () => P.clearing, text: 'Film the circle', after: 'The camcorder kept recording after you dropped it. On the tape, a girl in white sits up in the middle of the circle. You will not watch the rest.' },
         { type: 'talk', npc: 'ruth', text: "Meet Ruth at Dale's Diner. It's open late.", dlg: [
           ['ruth', 'You look like you saw a ghost. Is that a joke? I can\'t tell anymore.'],
-          ['ruth', "Print deadline is seven a.m. We have the tape, the ribbons, three quotes and a missing page from 1987. What's the headline?"],
-          { choice: [{ t: "'Twelve Went In.' Print all of it.", end: 'publish' }, { t: 'We bury it. Those girls have enough.', end: 'bury' }, { t: 'Give the tape to Father Franklin.', end: 'church' }] }
+          ['ruth', "Print deadline is seven a.m. We have the tape, the ribbons, three quotes and a team that rehearsed its alibi. What's the headline?"],
+          { choice: [{ t: "'Not a Party.' Print all of it.", end: 'publish' }, { t: 'We bury it. Grace has a family.', end: 'bury' }, { t: 'Give the tape to Father Franklin.', end: 'church' }] }
         ] }
       ] }
   ]
 };
 const ENDINGS = {
   anya: {
-    truth: ['The Truth', () => `You tell him everything. The candles, the oath, the lake, the girl you are not supposed to love. When you walk out, the sun is coming up over the field. ${(Game.rel.elise || 0) >= 1 ? 'Elise is sitting on the chapel steps. She waited.' : 'The steps are empty. It still feels lighter than it has in years.'}`],
-    blame: ['The Captain', () => "By Monday the story has a shape, and it isn't yours to carry. The Lions dance on Friday. Two girls don't come back to the team. In the gym mirror, during warmups, there are thirteen of you."],
-    silence: ['The Quiet', () => 'You say nothing. Everyone says nothing. The visions stop for a week. Then Nora calls at three in the morning and she doesn\'t say anything either. You can hear water.']
+    truth: ['The Truth', () => `You tell him everything. The candles, the joke ritual, the pills, the phone call you made before the ambulance, the girl you are not supposed to love. When you walk out, the sun is coming up over the field. ${(Game.rel.elise || 0) >= 1 ? 'Elise is sitting on the chapel steps. She waited.' : 'The steps are empty. It still feels lighter than it has in years.'}`],
+    blame: ['The Captain', () => "By Monday the story has a shape, and it has Lisbeth's name on it. The Lions dance on Friday. Lisbeth doesn't come back to the team. In the gym mirror, during warmups, there is a girl in white standing in her spot."],
+    silence: ['The Quiet', () => 'You say nothing. Everyone says nothing. The visions stop for a week. Then Mercy General calls the Franklins at three in the morning, and nobody on the team can find out why.']
   },
   elise: {
-    truth: ['The Witness', () => 'He listens to all of it. When you mention the photograph, he goes to the sacristy and comes back with a yearbook from 1987, opened to the Lions. Thirteen girls. He doesn\'t say anything for a long time.'],
-    alone: ['The Outsider', () => 'Maybe you are. Telling the truth at St. Agatha\'s doesn\'t make you right. It makes you loud. On Friday, from the bleachers, you watch them dance without you.'],
-    quit: ['The Exit', () => 'You hand in the jacket Monday morning. Coach doesn\'t ask why. That night you sleep eight hours for the first time in a week. In the morning there is lake water on your bedroom floor, in the shape of bare feet, leading to the window.']
+    truth: ['The Witness', () => "He listens to all of it. When you show him the Polaroid, he looks at Grace's face for a long time. Then he asks you to come with him to Mercy General, and you go."],
+    alone: ['The Outsider', () => "Maybe you are. Telling the truth at St. Agatha's doesn't make you right. It makes you loud. On Friday, from the bleachers, you watch them dance without you, and without Grace."],
+    quit: ['The Exit', () => 'You hand in the jacket Monday morning. Coach Miller doesn\'t ask why. That night you sleep eight hours for the first time since Halloween. In the morning there is a white ribbon on your windowsill.']
+  },
+  lisbeth: {
+    confess: ['The Confession', () => `You knock on the Franklins' door at one in the morning and tell them everything, including the part that is only yours. ${(Game.rel.father || 0) >= 1 ? 'Father Franklin sits beside you the whole time. At the end, he says your dad would have been proud of the hard part.' : 'Nobody forgives you. You did not expect them to. It is still the first night you sleep.'}`],
+    pact: ['The Pact', () => 'You keep the secret. Everyone keeps the secret. You dance Grace\'s part at the game on Friday and you hit every count. In the bleachers, in the back row, a girl in a white dress stands up and claps.'],
+    blame: ['The Sacrifice', () => "You tell the police it was all you. Anya lets you. The Lions win State in the spring, and in the team photo there is an empty space in the front row that nobody can explain."]
   },
   steven: {
-    stay: ['The Boyfriend', () => 'She tells you. You listen. You drive her home with the windows down so neither of you has to talk. In the rearview, for half a second, there is a girl in a wet Lions jacket in the back seat.'],
-    know: ['The Good Guy', () => "You'd known for a while. Saying it out loud doesn't break anything that wasn't already broken. On Friday the Lions dance. Anya finds you in the stands, and then keeps looking past you, for someone else."],
+    stay: ['The Boyfriend', () => "She tells you. Grace, the pills, Elise. You listen. You drive her home with the windows down so neither of you has to talk. In the rearview, for half a second, there is a girl in white in the back seat."],
+    know: ['The Good Guy', () => "You'd known for a while. Saying it out loud doesn't break anything that wasn't already broken. On Friday the Lions dance for Grace. Anya finds you in the stands, and then keeps looking past you, for someone else."],
     home: ['The Drive', () => "You don't let her say it. You tell yourself it's kindness. At the end of the drive she says thank you, and it sounds like goodbye, because it is."]
   },
   custom: {
-    publish: ['The Story', () => "Friday's Herald sells out by first period. By lunch the diocese has called the principal, and by sixth the principal has called your parents. The tape goes missing from Ruth's locker that weekend."],
+    publish: ['The Story', () => "Friday's Herald sells out by first period. By lunch the diocese has called the principal, and by sixth the police have called the Lions. The tape goes missing from Ruth's locker that weekend."],
     bury: ['The Kindness', () => 'Ruth runs a piece about the bake sale instead. Anya nods at you in the hallway on Monday, which from her is practically a medal. The tape stays in your drawer. Some nights you hear it rewinding by itself.'],
-    church: ['The Archive', () => 'Father Franklin takes the tape without watching it. Two days later Ruth finds the missing 1987 page in the church office trash, burned at the edges. The headline: THIRTEENTH LION FOUND AT LAKE.']
+    church: ['The Archive', () => 'Father Franklin takes the tape and watches it alone in the sacristy. The next morning he drives to Mercy General with it. That afternoon, for the first time since Halloween, Grace Franklin opens her eyes.']
   }
 };
 const ROMAN = ['I', 'II', 'III', 'IV', 'V'];
@@ -490,7 +559,7 @@ const Missions = {
       gh.hidden = Math.random() < (d > 14 ? .08 : .02);
       if (!gh.target) {
         if (o._i < o.path.length - 1 && d < 20) { o._i++; const [x, z] = o.path[o._i]; gh.goTo(x, z, 2.4); }
-        else if (o._i >= o.path.length - 1 && d < 9) { gh.setVisible(false); AudioFX.whisper(2, .12); toast('She was standing right there. Now there is only the fire pit.'); this.next(); }
+        else if (o._i >= o.path.length - 1 && d < 9) { gh.setVisible(false); AudioFX.whisper(2, .12); toast(o.lostText || 'She was standing right there. Now there is only the fire pit.'); this.next(); }
       }
       if (d > 20 && gh.target) { gh.target = null; }
     }
@@ -527,7 +596,7 @@ const Missions = {
   async runRhythm(o) {
     Game.busy = true; Player.frozen = true;
     const sp = SPOT.gymMe; placePlayer(sp[0], sp[1], sp[2]);
-    const dancers = ['marisol', 'bridget', 'tasha', 'nora', 'anya'].map(k => NPCS[k]).filter(n => n.visible && Math.hypot(n.pos.x - 60, n.pos.z) < 12);
+    const dancers = ['maddie', 'bridget', 'lisbeth', 'nora', 'anya', 'elise'].map(k => NPCS[k]).filter(n => n.visible && Math.hypot(n.pos.x - 60, n.pos.z) < 12);
     dancers.forEach((n, i) => { const d = SPOT.dancers[i % SPOT.dancers.length]; n.place(d[0], d[1], Math.PI / 2); n.dancing = true; });
     letterbox(true); Player.dancing = true;
     const res = await Rhythm.play(o.diff);

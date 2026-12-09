@@ -213,18 +213,21 @@ class Character {
 
 /* ---------- cast ---------- */
 const CAST = {
-  anya: { name: 'Anya', full: 'Anya', role: 'Captain of the Lions', spec: { fem: true, skin: '#ecc8ac', hair: 'ponytail', hairCol: '#7a5232', outfit: 'lions', eye: '#3e5a66' } },
-  elise: { name: 'Elise', full: 'Elise', role: 'Lions dancer', spec: { fem: true, skin: '#c99a76', hair: 'long', hairCol: '#1d1511', outfit: 'uniformF', accent: '#33293d', eye: '#4a2e1c' } },
-  steven: { name: 'Steven', full: 'Steven', role: 'Varsity, #12', spec: { fem: false, skin: '#d9a888', hair: 'short', hairCol: '#2a1c14', outfit: 'letterman', eye: '#3a2a1e', build: 1.08 } },
-  father: { name: 'Father Franklin', role: 'Chaplain', spec: { fem: false, skin: '#e2bea0', hair: 'buzz', hairCol: '#8e8a84', outfit: 'priest', height: 1.02, eye: '#4a5a6a' } },
-  coach: { name: 'Coach Reyes', role: 'Dance coach', spec: { fem: true, skin: '#b07a54', hair: 'bun', hairCol: '#1a1410', outfit: 'coach', eye: '#2a1a10', build: 1.05 } },
+  // story cast, after Netflix's The Body (2004, the St. Agatha's Lions). Looks follow the characters; bodies are stock avatars, not actor likenesses.
+  anya: { name: 'Anya', full: 'Anya Butler', role: 'Captain of the Lions', spec: { fem: true, skin: '#ecc8ac', hair: 'ponytail', hairCol: '#6e4a2c', outfit: 'lions', team: '#6e1519', eye: '#3e5a66' } },
+  elise: { name: 'Elise', full: 'Elise Zakaria', role: 'Co-captain of the Lions', spec: { fem: true, skin: '#c99a76', skinTone: '#c8976f', hair: 'long', hairCol: '#1d1511', outfit: 'lions', team: '#6e1519', eye: '#4a2e1c' } },
+  lisbeth: { name: 'Lisbeth', full: 'Lisbeth Anderson', role: 'New on the Lions', spec: { fem: true, skin: '#efd2bc', hair: 'long', hairCol: '#5a3a24', outfit: 'uniformF', accent: '#33293d', eye: '#4a5a3a' } },
+  steven: { name: 'Steven', full: 'Steven Maxwell', role: 'Varsity, #12', spec: { fem: false, skin: '#6a4330', hair: 'buzz', hairCol: '#120c0a', outfit: 'letterman', eye: '#2a1a10', build: 1.08 } },
+  tyler: { name: 'Tyler', full: 'Tyler', role: "Steven's best friend", spec: { fem: false, skin: '#b8865e', hair: 'short', hairCol: '#140e0b', outfit: 'letterman', eye: '#2a1a10', build: 1.04 } },
+  father: { name: 'Father Franklin', full: 'Father Samuel Franklin', role: "Chaplain · Grace's family", spec: { fem: false, skin: '#5e3a28', skinTone: '#6a432f', hair: 'buzz', hairCol: '#16110e', outfit: 'priest', height: 1.02, eye: '#2a1a10' } },
+  coach: { name: 'Coach Miller', full: 'Shauna Miller', role: 'Lions dance coach', spec: { fem: true, skin: '#f0cfb4', hair: 'ponytail', hairCol: '#d6b46e', outfit: 'coach', eye: '#4a6a8a', build: 1.0 } },
   ruth: { name: 'Ruth Kowalski', role: 'Editor, The Agatha Herald', spec: { fem: true, skin: '#f0d0b8', hair: 'bob', hairCol: '#a8461f', outfit: 'uniformF', accent: '#2f4a36', glasses: true, eye: '#3a5a3a' } },
   dale: { name: 'Dale', role: "Owner, Dale's Diner", spec: { fem: false, skin: '#d09c7c', hair: 'buzz', hairCol: '#5a4a3a', outfit: 'apron', build: 1.25, eye: '#3a2a1e' } },
   pruitt: { name: 'Mr. Pruitt', role: 'Campus security', spec: { fem: false, skin: '#9a6a4c', hair: 'buzz', hairCol: '#222', outfit: 'guard', build: 1.15, eye: '#2a1a10' } },
-  marisol: { name: 'Marisol', role: 'Lions dancer', spec: { fem: true, skin: '#c08a64', hair: 'long', hairCol: '#2a1a10', outfit: 'lions', eye: '#2a1a10' } },
-  bridget: { name: 'Bridget', role: 'Lions dancer', spec: { fem: true, skin: '#f3d6c1', hair: 'ponytail', hairCol: '#d8b878', outfit: 'lions', eye: '#4a6a8a' } },
-  tasha: { name: 'Tasha', role: 'Lions dancer', spec: { fem: true, skin: '#6e4630', hair: 'curly', hairCol: '#120c0a', outfit: 'lions', eye: '#2a1a10' } },
-  nora: { name: 'Nora', role: 'Lions dancer, sophomore', spec: { fem: true, skin: '#e8bfa0', hair: 'bun', hairCol: '#5a3a22', outfit: 'lions', eye: '#3a4a2a' } },
-  ghost: { name: '???', role: '', spec: { fem: true, skin: '#aaa', hair: 'long', hairCol: '#0c0c0e', outfit: 'ghost', height: 1.0 } }
+  maddie: { name: 'Maddie', full: 'Maddie Delaney', role: 'Lions dancer', spec: { fem: true, skin: '#e9c9a6', hair: 'long', hairCol: '#0e0b0a', outfit: 'lions', team: '#6e1519', eye: '#2a1a10' } },
+  bridget: { name: 'Bridget', role: 'Lions dancer', spec: { fem: true, skin: '#f3d6c1', hair: 'ponytail', hairCol: '#d8b878', outfit: 'lions', team: '#6e1519', eye: '#4a6a8a' } },
+  nora: { name: 'Nora', role: 'Lions dancer, sophomore', spec: { fem: true, skin: '#e8bfa0', hair: 'bun', hairCol: '#5a3a22', outfit: 'lions', team: '#6e1519', eye: '#3a4a2a' } },
+  // Grace Franklin lies in a coma at Mercy General. Something that looks exactly like her keeps walking out of the woods.
+  ghost: { name: 'Grace?', full: 'Grace Franklin', role: '', spec: { fem: true, skin: '#aaa', hair: 'curly', hairCol: '#0c0c0e', outfit: 'ghost', height: 1.0 } }
 };
 for (const [id, c] of Object.entries(CAST)) c.spec.real = id;
