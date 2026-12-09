@@ -8,7 +8,7 @@ addEventListener('keydown', e => {
   if (['Space', 'ArrowUp', 'ArrowDown', 'ArrowLeft', 'ArrowRight', 'Tab'].includes(e.code)) e.preventDefault();
 });
 addEventListener('keyup', e => { Input.keys[e.code] = false; });
-addEventListener('blur', () => { Input.keys = {}; });
+addEventListener('blur', () => { Input.keys = {}; Input.drag = false; });
 Input.hit = c => { if (Input.pressed[c]) { Input.pressed[c] = false; return true; } return false; };
 Input.endFrame = () => { Input.pressed = {}; Input.dx = 0; Input.dy = 0; Input.wheel = 0; };
 canvas.addEventListener('mousedown', e => { Input.drag = true; Input.pressed['Mouse0'] = true; if (Game.state === 'play' && !Input.locked && !isTouch) { const r = canvas.requestPointerLock && canvas.requestPointerLock(); if (r && r.catch) r.catch(() => { }); } });
