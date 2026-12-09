@@ -53,6 +53,18 @@ const GradeShader = {
     }`
 };
 
+// Scrubs NaN/Inf and clamps runaway HDR values before bloom: one bad pixel otherwise blurs into a black frame.
+const SanitizeShader = {
+  uniforms: { tDiffuse: { value: null } },
+  vertexShader: `varying vec2 vUv; void main(){ vUv = uv; gl_Position = projectionMatrix * modelViewMatrix * vec4(position,1.0); }`,
+  fragmentShader: `uniform sampler2D tDiffuse; varying vec2 vUv;
+    void main(){
+      vec4 c = texture2D(tDiffuse, vUv);
+      bool ok = c.r >= 0. && c.r < 6e4 && c.g >= 0. && c.g < 6e4 && c.b >= 0. && c.b < 6e4;
+      gl_FragColor = ok ? vec4(min(c.rgb, vec3(48.)), 1.) : vec4(0., 0., 0., 1.);
+    }`
+};
+let sanitizePass;
 let composer, renderPass, bloomPass, gradePass, outputPass, aoPass = null;
 function buildComposer() {
   const q = QUALITY[settings.quality];
@@ -80,6 +92,7 @@ function buildComposer() {
     };
     composer.addPass(aoPass);
   }
+  sanitizePass = new ShaderPass(SanitizeShader); composer.addPass(sanitizePass);
   bloomPass = new UnrealBloomPass(new THREE.Vector2(w / 2, h / 2), .55, .55, .82); bloomPass.enabled = q.bloom; composer.addPass(bloomPass);
   outputPass = new OutputPass(); composer.addPass(outputPass);
   gradePass = new ShaderPass(GradeShader); gradePass.uniforms.uRes.value.set(w, h); composer.addPass(gradePass);

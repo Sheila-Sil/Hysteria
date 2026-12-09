@@ -1,7 +1,7 @@
 HYSTERIA - an unofficial fan game inspired by The Body (Netflix)
 
 Story
-  St. Agatha's, Halloween 2004. Two girls tried out for one open spot on the Lions dance team.
+  St. Mark's, Halloween 2004. Two girls tried out for one open spot on the Lions dance team.
   Grace Franklin got it, and on Halloween the team took her into the woods for a fake ritual.
   Something was passed hand to hand. Grace has been in a coma at Mercy General ever since,
   and the team has agreed on a story. But people keep seeing Grace where she cannot be.
@@ -9,8 +9,8 @@ Story
   Play as Anya Butler (captain), Elise Zakaria (co-captain), Lisbeth Anderson (the girl who
   lost the spot and now has it), Steven Maxwell (Anya's boyfriend), or a transfer student
   with a camcorder. Each has four chapters and three endings.
-  Also in town: Tyler, Father Samuel Franklin, Coach Shauna Miller, Maddie Delaney,
-  Dale (Dale's Diner), Ruth Kowalski (The Agatha Herald) and Mr. Pruitt (campus security).
+  Also in town: Tyler Santos, Father Franklin, Coach Miller, Maddie Delaney, Bailey and Brit Bradley, Grace's parents Michael and Theresa Franklin, Lisbeth's mother Catherine and brother Leo,
+  Dale (Dale's Diner), Ruth Kowalski (The St. Mark's Herald) and Mr. Pruitt (campus security).
 
 Places you can walk into
   The main hall (lockers, the Pray for Grace memorial, two classrooms), the chapel, the gym,

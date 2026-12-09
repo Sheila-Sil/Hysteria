@@ -26,11 +26,11 @@ const RECTS_PAVED = [{ minX: -67, maxX: -23, minZ: 55, maxZ: 85, s: 'asphalt' },
 const FLOORS = []; // interior floors {minX,maxX,minZ,maxZ,s}
 const FOOTPRINTS = []; // building footprints for masks
 const PLACES = {
-  gym: { x: 62, z: 0, r: 5, label: 'Gymnasium' }, gym_door: { x: 41, z: 0 }, chapel: { x: -62, z: 0, r: 4, label: 'Chapel of St. Agatha' }, confession: { x: -58.5, z: -5.2, r: 2 },
+  gym: { x: 62, z: 0, r: 5, label: 'Gymnasium' }, gym_door: { x: 41, z: 0 }, chapel: { x: -62, z: 0, r: 4, label: 'Chapel of St. Mark' }, confession: { x: -58.5, z: -5.2, r: 2 },
   fountain: { x: 0, z: 0, r: 6, label: 'The Quad' }, hall_steps: { x: 0, z: -24, r: 4, label: 'Main Hall' }, parking: { x: -45, z: 70, r: 7, label: 'Student Lot' },
   field: { x: 70, z: 85, r: 8, label: 'Lions Field' }, bleachers: { x: 70, z: 58, r: 5, label: 'Bleachers' }, diner: { x: -150, z: 162, r: 4, label: "Dale's Diner" }, diner_lot: { x: -150, z: 151, r: 6 },
   gas: { x: -110, z: 164, r: 6, label: 'Gas station' }, clearing: { x: -40, z: -165, r: 7, label: 'The Clearing' }, boathouse: { x: 42, z: -206, r: 4, label: 'Boathouse' },
-  dock: { x: 58, z: -206, r: 3 }, trailhead: { x: 0, z: -64, r: 4, label: 'Trailhead' }, watertower: { x: 150, z: -40, r: 8, label: 'Water tower' }, town: { x: -250, z: 140, r: 10, label: 'Fairhaven' },
+  dock: { x: 58, z: -206, r: 3 }, trailhead: { x: 0, z: -64, r: 4, label: 'Trailhead' }, watertower: { x: 150, z: -40, r: 8, label: 'Water tower' }, town: { x: -250, z: 140, r: 10, label: 'Everett' },
   statue: { x: 0, z: 26, r: 4 }
 };
 
@@ -437,7 +437,7 @@ function buildHall(B) {
   B.box(5.4, .9, .7, MAT.stone, 0, F + 4.45, -27.9, 0, 2);
   for (const s of [-1, 1]) { B.box(.12, 4.0, 1.6, MAT.woodDark, s * 1.75, F + 2.0, -29.6, 0, 1); B.box(.06, .45, .1, MAT.gold, s * 1.67, F + 1.8, -29.0); }
   for (let i = 0; i < 3; i++) { B.box(9 - i * 1.2, .3 * (i + 1), 1.1, MAT.stone, 0, .15 * (i + 1), tz + 9.6 + (2 - i) * 1.0 - 1, 0, 2); addBoxC(0, tz + 9.6 + (2 - i) * 1.0 - 1, 9 - i * 1.2, 1.1, .3 + i * .3, 0, { noCam: true }); }
-  const nameT = textTex("ST. AGATHA'S", { w: 1024, h: 128, size: 78, color: '#2b241c', font: 'Georgia,serif', letter: 14 });
+  const nameT = textTex("ST. MARK'S", { w: 1024, h: 128, size: 78, color: '#2b241c', font: 'Georgia,serif', letter: 14 });
   B.add(new THREE.PlaneGeometry(7.5, .95), new THREE.MeshStandardMaterial({ map: nameT, transparent: true, roughness: .8 }), M(0, 7.4, tz + 8.52));
   for (let s = 0; s < 4; s++) {
     const a = s * Math.PI / 2, px = Math.sin(a) * 8.06, pz = tz + Math.cos(a) * 8.06;
@@ -466,7 +466,7 @@ function buildHall(B) {
   lockerRun(-44.4, -8.2, -34.6, -1); lockerRun(8.2, 44.4, -34.6, -1);
   lockerRun(-34.8, -20, zp + .34, 1); lockerRun(-17.6, -10.2, zp + .34, 1); lockerRun(10.2, 17.6, zp + .34, 1); lockerRun(20.4, 34.8, zp + .34, 1);
   addInteract({ id: 'locker214', x: -22, z: -35.6, r: 1.6, label: 'Open locker 214', run: () => toast('Locker 214, Butler. A Lions jacket, a hairbrush, a folded note in Elise\'s handwriting: Boathouse. Ten.') });
-  addInteract({ id: 'locker233', x: 26, z: -35.6, r: 1.6, label: 'Open locker 233', run: () => toast('Locker 233, Franklin. Taped inside the door: a tryout number, 13, and a holy card of St. Agatha. Someone has left flowers on the shelf.') });
+  addInteract({ id: 'locker233', x: 26, z: -35.6, r: 1.6, label: 'Open locker 233', run: () => toast('Locker 233, Franklin. Taped inside the door: a tryout number, 13, and a holy card of St. Mark. Someone has left flowers on the shelf.') });
   // memorial alcove: trophy case, PRAY FOR GRACE, candles
   B.box(7, 2.4, .6, MAT.woodDark, 0, F + 1.2, -55.3, 0, 1); B.add(new THREE.PlaneGeometry(6.6, 1.6), MAT.glass, M(0, F + 1.5, -54.99));
   for (let i = 0; i < 7; i++) { const px = -2.7 + i * .9, hh = .3 + (i % 3) * .14; B.add(new THREE.CylinderGeometry(.08, .12, hh, 10), MAT.gold, M(px, F + .95 + hh / 2, -55.25)); B.add(new THREE.SphereGeometry(.09, 10, 8), MAT.gold, M(px, F + 1.0 + hh, -55.25)); B.box(.26, .1, .2, MAT.black, px, F + .9, -55.25); }
@@ -648,7 +648,7 @@ function buildGym(B) {
   // interior
   for (let i = 0; i < 4; i++) { B.box(28, .45, .9, MAT.wood, x, .225 + i * .45, z - d / 2 + 1 + i * .9, 0, 2); B.box(28, .45 * (i + 1), .9, MAT.wood, x, .225 * (i + 1), z - d / 2 + 1 + i * .9, 0, 2); addBoxC(x, z - d / 2 + 1 + i * .9, 28, .9, .45 * (i + 1), 0, { noCam: true }); }
   for (let i = 0; i < 3; i++) for (let j = 0; j < 4; j++) B.box(2.4, .12, 1, MAT.lightPanel, x - 9 + i * 9, h - .1, z - 8 + j * 5.3);
-  const banner = textTex("ST. AGATHA'S LIONS", { w: 1024, h: 256, size: 78, color: '#e9d9a8', bg: '#7a1a1e', letter: 8 });
+  const banner = textTex("ST. MARK'S LIONS", { w: 1024, h: 256, size: 78, color: '#e9d9a8', bg: '#7a1a1e', letter: 8 });
   B.add(new THREE.PlaneGeometry(12, 3), new THREE.MeshStandardMaterial({ map: banner, roughness: .9, side: THREE.DoubleSide }), M(x + w / 2 - .26, 6.5, z, -Math.PI / 2));
   const banner2 = textTex('DANCE · STATE FINALISTS 2003', { w: 1024, h: 160, size: 60, color: '#1a1a1a', bg: '#d8c89c', letter: 4 });
   B.add(new THREE.PlaneGeometry(9, 1.4), new THREE.MeshStandardMaterial({ map: banner2, roughness: .9 }), M(x, 7.6, z + d / 2 - .26, Math.PI));
@@ -797,7 +797,7 @@ function buildGas(B) {
   B.box(.45, .3, .4, MAT.black, x + 2.6, 1.2, sz + 1.2, 0, 1); B.box(.9, .6, .5, MAT.products, x + 3.7, 1.35, sz + 1.25, 0, 1);
   B.box(1.2, .9, .5, MAT.metalLight, x + 3.8, .45, sz + 2.6, 0, 1); for (const k of [0, 1]) B.add(new THREE.CylinderGeometry(.12, .1, .3, 10), MAT.glassDark, M(x + 3.5 + k * .5, 1.05, sz + 2.6));
   signPlane(B, 'LOTTO · POWERBALL $41 MILLION', 1.6, .3, x + 3.2, 2.4, sz + 2.83, Math.PI, { size: 28, color: '#ffe060', bg: '#1a1a1a' });
-  const flyer = canvasTex(256, 320, (g, w, h) => { g.fillStyle = '#f4f0e4'; g.fillRect(0, 0, w, h); g.fillStyle = '#6e1a1d'; g.font = '700 34px Georgia,serif'; g.textAlign = 'center'; g.fillText('PRAY FOR', w / 2, 46); g.fillText('GRACE', w / 2, 86); g.fillStyle = '#3a2a22'; g.fillRect(58, 104, 140, 150); g.fillStyle = '#1a1a1a'; g.font = '16px Georgia,serif'; g.fillText('Vigil · St. Agatha\'s Chapel', w / 2, 284); g.fillText('Every night at 7', w / 2, 306); }, { repeat: false });
+  const flyer = canvasTex(256, 320, (g, w, h) => { g.fillStyle = '#f4f0e4'; g.fillRect(0, 0, w, h); g.fillStyle = '#6e1a1d'; g.font = '700 34px Georgia,serif'; g.textAlign = 'center'; g.fillText('PRAY FOR', w / 2, 46); g.fillText('GRACE', w / 2, 86); g.fillStyle = '#3a2a22'; g.fillRect(58, 104, 140, 150); g.fillStyle = '#1a1a1a'; g.font = '16px Georgia,serif'; g.fillText('Vigil · St. Mark\'s Chapel', w / 2, 284); g.fillText('Every night at 7', w / 2, 306); }, { repeat: false });
   B.add(new THREE.PlaneGeometry(.4, .5), new THREE.MeshStandardMaterial({ map: flyer }), M(x + 1.2, 1.7, sz - 3.155, Math.PI));
   for (const ox of [-3, 2]) B.box(1.8, .05, .4, MAT.lightPanel, x + ox, 2.97, sz);
   addLightSource(x, 2.6, sz, 0xf4f6ff, 14, 10, false);
@@ -900,7 +900,7 @@ function buildWaterTower(B) {
   for (const y of [7, 15]) { B.box(8.2, .15, .15, MAT.metalLight, x, y, z - 3.8); B.box(8.2, .15, .15, MAT.metalLight, x, y, z + 3.8); B.box(.15, .15, 8.2, MAT.metalLight, x - 3.8, y, z); B.box(.15, .15, 8.2, MAT.metalLight, x + 3.8, y, z); }
   const tank = new THREE.CylinderGeometry(6.5, 6.5, 7, 28); B.add(tank, new THREE.MeshStandardMaterial({ color: 0x9aa4a8, roughness: .45, metalness: .7 }), M(x, 25.5, z));
   B.add(new THREE.ConeGeometry(6.8, 3, 28), MAT.metalLight, M(x, 30.5, z));
-  const wt = textTex('FAIRHAVEN', { w: 1024, h: 160, size: 110, color: '#2a2e33', letter: 20 });
+  const wt = textTex('EVERETT', { w: 1024, h: 160, size: 110, color: '#2a2e33', letter: 20 });
   const wm = new THREE.Mesh(new THREE.CylinderGeometry(6.53, 6.53, 2, 28, 1, true, -.9, 1.8), new THREE.MeshStandardMaterial({ map: wt, transparent: true, roughness: .5 })); wm.position.set(x, 25.5, z); wm.rotation.y = Math.PI * 1.25; World.group.add(wm);
   const red = new THREE.Mesh(new THREE.SphereGeometry(.3, 8, 8), MAT.redLight); red.position.set(x, 32.3, z); World.group.add(red);
   World.updaters.push((dt, t) => { red.visible = Math.sin(t * 2.4) > .2; });
@@ -941,7 +941,7 @@ function buildBoathouse(B) {
   B.add(new THREE.CylinderGeometry(.006, .006, .9, 4), MAT.black, M(x, fy + h - .45, z)); B.box(.2, .28, .2, MAT.lampGlass, x, fy + h - 1.0, z);
   // a white ribbon nailed to the doorframe, and the initials scratched into it
   B.box(.04, .5, .02, MAT.paper, x + w / 2 - .2, fy + 2.2, z - 1.8, 0, 1);
-  addLightSource(x, fy + h - 1.1, z, 0xffa860, 8, 9, false, .3);
+  addLightSource(x, fy + h - 1.1, z, 0xffa860, 26, 12, false, .15);
   PLACES.boathouse = { x: x - 1, z: z + 1, r: 2.5, label: 'Boathouse' };
 }
 function buildClearing(B) {
@@ -998,7 +998,7 @@ function buildStatue(B) {
   B.add(new THREE.CapsuleGeometry(.08, .5, 4, 8), sm, M(x + .2, 2.85, z + .28, 0, 1, 1, 1, -1.1, .3));
   B.add(new THREE.TorusGeometry(.28, .03, 6, 20), MAT.gold, M(x, 3.92, z - .05, 0, 1, 1, 1, -.25));
   addCircleC(x, z, 1.3, 4);
-  const plaque = textTex('S. AGATHA · ORA PRO NOBIS', { w: 512, h: 64, size: 32, color: '#3a3226', letter: 3 });
+  const plaque = textTex('S. MARCE · ORA PRO NOBIS', { w: 512, h: 64, size: 32, color: '#3a3226', letter: 3 });
   B.add(new THREE.PlaneGeometry(1.6, .2), new THREE.MeshStandardMaterial({ map: plaque, transparent: true }), M(x, .9, z - .91, Math.PI));
 }
 function buildFlag() {
@@ -1033,9 +1033,9 @@ function buildMisc(B) {
   for (const [x, z] of [[-6, -3.6], [6, 3.6], [-5, 40], [40, -3], [-40, 3]]) { B.add(new THREE.CylinderGeometry(.3, .28, .9, 12), MAT.metal, M(x, .45, z)); addCircleC(x, z, .32, .9); }
   // bus shelter on the road
   B.box(4, .1, 1.6, MAT.metal, -20, 2.6, 134.5); B.box(4, 2.4, .05, MAT.glassDark, -20, 1.3, 135.3); B.box(1.2, .1, .4, MAT.woodDark, -20, .5, 135); addBoxC(-20, 135.3, 4, .2, 2.6);
-  const sign = textTex("ST. AGATHA'S CATHOLIC HIGH SCHOOL", { w: 1024, h: 128, size: 50, color: '#e9e2d0', letter: 6 });
+  const sign = textTex("ST. MARK'S CATHOLIC HIGH SCHOOL", { w: 1024, h: 128, size: 50, color: '#e9e2d0', letter: 6 });
   B.box(7, 1.6, .5, MAT.brick, -36, .8, 128); B.add(new THREE.PlaneGeometry(6.4, .8), new THREE.MeshStandardMaterial({ map: sign, transparent: true }), M(-36, 1.0, 128.26)); addBoxC(-36, 128, 7, .5, 1.6);
-  const town = textTex('FAIRHAVEN · POP. 4,210', { w: 512, h: 96, size: 40, color: '#f3f3f3', bg: '#1f5a3a', letter: 3 });
+  const town = textTex('EVERETT, N.Y. · POP. 4,210', { w: 512, h: 96, size: 40, color: '#f3f3f3', bg: '#1f5a3a', letter: 3 });
   B.box(.12, 2.4, .12, MAT.metalLight, -175, 1.2, 134); B.add(new THREE.PlaneGeometry(2.6, .5), new THREE.MeshStandardMaterial({ map: town, side: THREE.DoubleSide }), M(-175, 2.3, 134.05));
 }
 
@@ -1046,6 +1046,12 @@ function shadeLeaf(g) { // fake canopy occlusion: darker underneath and inside, 
   g.setAttribute('color', new THREE.BufferAttribute(c, 3)); return g;
 }
 // Point every normal of a leaf geometry away from the crown centre: cards then light like a soft volume instead of flat planes.
+// a zero-length or NaN normal turns into NaN in the lighting shader, and bloom smears one NaN pixel over the whole frame (the black flicker)
+function fixNormals(g) {
+  const n = g.attributes.normal; if (!n) return g;
+  for (let i = 0; i < n.count; i++) { const x = n.getX(i), y = n.getY(i), z = n.getZ(i), l = Math.hypot(x, y, z); if (!(l > .01)) n.setXYZ(i, 0, 1, 0); else n.setXYZ(i, x / l, y / l, z / l); }
+  n.needsUpdate = true; return g;
+}
 function crownNormals(g, cx, cy, cz, k = .8) {
   const p = g.attributes.position, n = g.attributes.normal, v = new THREE.Vector3(), o = new THREE.Vector3();
   for (let i = 0; i < p.count; i++) { v.set(p.getX(i) - cx, (p.getY(i) - cy) * 1.3, p.getZ(i) - cz).normalize(); o.set(n.getX(i), n.getY(i), n.getZ(i)).lerp(v, k).normalize(); n.setXYZ(i, o.x, o.y, o.z); }
@@ -1137,6 +1143,7 @@ function buildTrees() {
     const chunks = new Map();
     for (const t of list[kind]) { const k = Math.floor(t.x / CH) + ',' + Math.floor(t.z / CH); if (!chunks.has(k)) chunks.set(k, []); chunks.get(k).push(t); addCircleC(t.x, t.z, kind === 'oak' ? .45 : .35, 8); }
     for (const arr of chunks.values()) {
+      for (const k of ['trunk', 'fill', 'leaf']) if (!geo[k].userData.fixed) { fixNormals(geo[k]); geo[k].userData.fixed = true; }
       const tm = new THREE.InstancedMesh(geo.trunk, kind === 'birch' ? birchMat : trunkMat, arr.length);
       const fm = new THREE.InstancedMesh(geo.fill, leafMat, arr.length);
       const lm = new THREE.InstancedMesh(geo.leaf, cardMat[kind], arr.length);
