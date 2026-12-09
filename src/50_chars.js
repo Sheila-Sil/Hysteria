@@ -213,7 +213,7 @@ class Character {
 
 /* ---------- cast ---------- */
 const CAST = {
-  // story cast, after Netflix's The Body (2004, the St. Agatha's Lions). Looks follow the characters; bodies are stock avatars, not actor likenesses.
+  // story cast, after Netflix's The Body (2004, the St. Mark's Lions). Looks follow the characters; bodies are stock avatars, not actor likenesses.
   anya: { name: 'Anya', full: 'Anya Butler', role: 'Captain of the Lions', spec: { fem: true, skin: '#ecc8ac', hair: 'ponytail', hairCol: '#6e4a2c', outfit: 'lions', team: '#6e1519', eye: '#3e5a66' } },
   elise: { name: 'Elise', full: 'Elise Zakaria', role: 'Co-captain of the Lions', spec: { fem: true, skin: '#c99a76', skinTone: '#c8976f', hair: 'long', hairCol: '#1d1511', outfit: 'lions', team: '#6e1519', eye: '#4a2e1c' } },
   lisbeth: { name: 'Lisbeth', full: 'Lisbeth Anderson', role: 'New on the Lions', spec: { fem: true, skin: '#efd2bc', hair: 'long', hairCol: '#5a3a24', outfit: 'uniformF', accent: '#33293d', eye: '#4a5a3a' } },
@@ -221,7 +221,7 @@ const CAST = {
   tyler: { name: 'Tyler', full: 'Tyler', role: "Steven's best friend", spec: { fem: false, skin: '#b8865e', hair: 'short', hairCol: '#140e0b', outfit: 'letterman', eye: '#2a1a10', build: 1.04 } },
   father: { name: 'Father Franklin', full: 'Father Samuel Franklin', role: "Chaplain · Grace's family", spec: { fem: false, skin: '#5e3a28', skinTone: '#6a432f', hair: 'buzz', hairCol: '#16110e', outfit: 'priest', height: 1.02, eye: '#2a1a10' } },
   coach: { name: 'Coach Miller', full: 'Shauna Miller', role: 'Lions dance coach', spec: { fem: true, skin: '#f0cfb4', hair: 'ponytail', hairCol: '#d6b46e', outfit: 'coach', eye: '#4a6a8a', build: 1.0 } },
-  ruth: { name: 'Ruth Kowalski', role: 'Editor, The Agatha Herald', spec: { fem: true, skin: '#f0d0b8', hair: 'bob', hairCol: '#a8461f', outfit: 'uniformF', accent: '#2f4a36', glasses: true, eye: '#3a5a3a' } },
+  ruth: { name: 'Ruth Kowalski', role: "Editor, The St. Mark's Herald", spec: { fem: true, skin: '#f0d0b8', hair: 'bob', hairCol: '#a8461f', outfit: 'uniformF', accent: '#2f4a36', glasses: true, eye: '#3a5a3a' } },
   dale: { name: 'Dale', role: "Owner, Dale's Diner", spec: { fem: false, skin: '#d09c7c', hair: 'buzz', hairCol: '#5a4a3a', outfit: 'apron', build: 1.25, eye: '#3a2a1e' } },
   pruitt: { name: 'Mr. Pruitt', role: 'Campus security', spec: { fem: false, skin: '#9a6a4c', hair: 'buzz', hairCol: '#222', outfit: 'guard', build: 1.15, eye: '#2a1a10' } },
   maddie: { name: 'Maddie', full: 'Maddie Delaney', role: 'Lions dancer', spec: { fem: true, skin: '#e9c9a6', hair: 'long', hairCol: '#0e0b0a', outfit: 'lions', team: '#6e1519', eye: '#2a1a10' } },

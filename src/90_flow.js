@@ -78,7 +78,7 @@ async function playIntro() {
   Game.state = 'intro'; introSkip = false; showScreen('#scr-intro'); $('#title-card').hidden = true; $('#cam-osd').hidden = true;
   AudioFX.setAmbience({ wind: .25, drone: 1, shimmer: .02 });
   await fadeOut(10);
-  await introLine('<small>Fairhaven · Halloween 2004</small>St. Agatha\'s Catholic High School.', 3600);
+  await introLine('<small>Everett · Halloween 2004</small>St. Mark\'s Catholic High School.', 3600);
   // shot 1: found footage dolly into the clearing
   if (!introSkip) {
     setHour(23.75); defaultCast(); for (const n of NPCList) n.setVisible(false);

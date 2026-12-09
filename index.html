@@ -1,6 +1,6 @@
 <meta charset="utf-8">
 <title>Hysteria</title>
-<meta name="description" content="An open-world fan game inspired by The Body. St. Agatha's, Halloween 2004.">
+<meta name="description" content="An open-world fan game inspired by The Body. St. Mark's, Halloween 2004.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IM+Fell+English+SC&family=IM+Fell+English:ital@0;1&family=Archivo:wdth,wght@75..100,300..700&family=VT323&display=swap">
@@ -310,7 +310,7 @@ em{font-family:var(--f-serif);font-style:italic}
 
 <section id="scr-boot" class="screen">
   <div class="boot-inner">
-    <span class="eyebrow">St. Agatha's · Halloween 2004</span>
+    <span class="eyebrow">St. Mark's · Halloween 2004</span>
     <div class="boot-mark">HYSTERIA</div>
     <div class="boot-load"><span id="load-bar"></span></div>
     <p id="load-text">Laying the foundations</p>
@@ -328,7 +328,7 @@ em{font-family:var(--f-serif);font-style:italic}
 
 <section id="scr-menu" class="screen" hidden>
   <div class="menu-col">
-    <div class="menu-logo"><span class="pre">St. Agatha's · Halloween 2004</span><h1 class="logo">HYSTERIA</h1><div class="rule"></div><span class="post">A fan game inspired by <em>The Body</em></span></div>
+    <div class="menu-logo"><span class="pre">St. Mark's · Halloween 2004</span><h1 class="logo">HYSTERIA</h1><div class="rule"></div><span class="post">A fan game inspired by <em>The Body</em></span></div>
     <nav class="menu-list" id="menu-list">
       <button data-act="continue">Continue</button>
       <button data-act="new">New Game</button>
@@ -1133,11 +1133,11 @@ const RECTS_PAVED = [{ minX: -67, maxX: -23, minZ: 55, maxZ: 85, s: 'asphalt' },
 const FLOORS = []; // interior floors {minX,maxX,minZ,maxZ,s}
 const FOOTPRINTS = []; // building footprints for masks
 const PLACES = {
-  gym: { x: 62, z: 0, r: 5, label: 'Gymnasium' }, gym_door: { x: 41, z: 0 }, chapel: { x: -62, z: 0, r: 4, label: 'Chapel of St. Agatha' }, confession: { x: -58.5, z: -5.2, r: 2 },
+  gym: { x: 62, z: 0, r: 5, label: 'Gymnasium' }, gym_door: { x: 41, z: 0 }, chapel: { x: -62, z: 0, r: 4, label: 'Chapel of St. Mark' }, confession: { x: -58.5, z: -5.2, r: 2 },
   fountain: { x: 0, z: 0, r: 6, label: 'The Quad' }, hall_steps: { x: 0, z: -24, r: 4, label: 'Main Hall' }, parking: { x: -45, z: 70, r: 7, label: 'Student Lot' },
   field: { x: 70, z: 85, r: 8, label: 'Lions Field' }, bleachers: { x: 70, z: 58, r: 5, label: 'Bleachers' }, diner: { x: -150, z: 162, r: 4, label: "Dale's Diner" }, diner_lot: { x: -150, z: 151, r: 6 },
   gas: { x: -110, z: 164, r: 6, label: 'Gas station' }, clearing: { x: -40, z: -165, r: 7, label: 'The Clearing' }, boathouse: { x: 42, z: -206, r: 4, label: 'Boathouse' },
-  dock: { x: 58, z: -206, r: 3 }, trailhead: { x: 0, z: -64, r: 4, label: 'Trailhead' }, watertower: { x: 150, z: -40, r: 8, label: 'Water tower' }, town: { x: -250, z: 140, r: 10, label: 'Fairhaven' },
+  dock: { x: 58, z: -206, r: 3 }, trailhead: { x: 0, z: -64, r: 4, label: 'Trailhead' }, watertower: { x: 150, z: -40, r: 8, label: 'Water tower' }, town: { x: -250, z: 140, r: 10, label: 'Everett' },
   statue: { x: 0, z: 26, r: 4 }
 };
 
@@ -1544,7 +1544,7 @@ function buildHall(B) {
   B.box(5.4, .9, .7, MAT.stone, 0, F + 4.45, -27.9, 0, 2);
   for (const s of [-1, 1]) { B.box(.12, 4.0, 1.6, MAT.woodDark, s * 1.75, F + 2.0, -29.6, 0, 1); B.box(.06, .45, .1, MAT.gold, s * 1.67, F + 1.8, -29.0); }
   for (let i = 0; i < 3; i++) { B.box(9 - i * 1.2, .3 * (i + 1), 1.1, MAT.stone, 0, .15 * (i + 1), tz + 9.6 + (2 - i) * 1.0 - 1, 0, 2); addBoxC(0, tz + 9.6 + (2 - i) * 1.0 - 1, 9 - i * 1.2, 1.1, .3 + i * .3, 0, { noCam: true }); }
-  const nameT = textTex("ST. AGATHA'S", { w: 1024, h: 128, size: 78, color: '#2b241c', font: 'Georgia,serif', letter: 14 });
+  const nameT = textTex("ST. MARK'S", { w: 1024, h: 128, size: 78, color: '#2b241c', font: 'Georgia,serif', letter: 14 });
   B.add(new THREE.PlaneGeometry(7.5, .95), new THREE.MeshStandardMaterial({ map: nameT, transparent: true, roughness: .8 }), M(0, 7.4, tz + 8.52));
   for (let s = 0; s < 4; s++) {
     const a = s * Math.PI / 2, px = Math.sin(a) * 8.06, pz = tz + Math.cos(a) * 8.06;
@@ -1573,7 +1573,7 @@ function buildHall(B) {
   lockerRun(-44.4, -8.2, -34.6, -1); lockerRun(8.2, 44.4, -34.6, -1);
   lockerRun(-34.8, -20, zp + .34, 1); lockerRun(-17.6, -10.2, zp + .34, 1); lockerRun(10.2, 17.6, zp + .34, 1); lockerRun(20.4, 34.8, zp + .34, 1);
   addInteract({ id: 'locker214', x: -22, z: -35.6, r: 1.6, label: 'Open locker 214', run: () => toast('Locker 214, Butler. A Lions jacket, a hairbrush, a folded note in Elise\'s handwriting: Boathouse. Ten.') });
-  addInteract({ id: 'locker233', x: 26, z: -35.6, r: 1.6, label: 'Open locker 233', run: () => toast('Locker 233, Franklin. Taped inside the door: a tryout number, 13, and a holy card of St. Agatha. Someone has left flowers on the shelf.') });
+  addInteract({ id: 'locker233', x: 26, z: -35.6, r: 1.6, label: 'Open locker 233', run: () => toast('Locker 233, Franklin. Taped inside the door: a tryout number, 13, and a holy card of St. Mark. Someone has left flowers on the shelf.') });
   // memorial alcove: trophy case, PRAY FOR GRACE, candles
   B.box(7, 2.4, .6, MAT.woodDark, 0, F + 1.2, -55.3, 0, 1); B.add(new THREE.PlaneGeometry(6.6, 1.6), MAT.glass, M(0, F + 1.5, -54.99));
   for (let i = 0; i < 7; i++) { const px = -2.7 + i * .9, hh = .3 + (i % 3) * .14; B.add(new THREE.CylinderGeometry(.08, .12, hh, 10), MAT.gold, M(px, F + .95 + hh / 2, -55.25)); B.add(new THREE.SphereGeometry(.09, 10, 8), MAT.gold, M(px, F + 1.0 + hh, -55.25)); B.box(.26, .1, .2, MAT.black, px, F + .9, -55.25); }
@@ -1755,7 +1755,7 @@ function buildGym(B) {
   // interior
   for (let i = 0; i < 4; i++) { B.box(28, .45, .9, MAT.wood, x, .225 + i * .45, z - d / 2 + 1 + i * .9, 0, 2); B.box(28, .45 * (i + 1), .9, MAT.wood, x, .225 * (i + 1), z - d / 2 + 1 + i * .9, 0, 2); addBoxC(x, z - d / 2 + 1 + i * .9, 28, .9, .45 * (i + 1), 0, { noCam: true }); }
   for (let i = 0; i < 3; i++) for (let j = 0; j < 4; j++) B.box(2.4, .12, 1, MAT.lightPanel, x - 9 + i * 9, h - .1, z - 8 + j * 5.3);
-  const banner = textTex("ST. AGATHA'S LIONS", { w: 1024, h: 256, size: 78, color: '#e9d9a8', bg: '#7a1a1e', letter: 8 });
+  const banner = textTex("ST. MARK'S LIONS", { w: 1024, h: 256, size: 78, color: '#e9d9a8', bg: '#7a1a1e', letter: 8 });
   B.add(new THREE.PlaneGeometry(12, 3), new THREE.MeshStandardMaterial({ map: banner, roughness: .9, side: THREE.DoubleSide }), M(x + w / 2 - .26, 6.5, z, -Math.PI / 2));
   const banner2 = textTex('DANCE · STATE FINALISTS 2003', { w: 1024, h: 160, size: 60, color: '#1a1a1a', bg: '#d8c89c', letter: 4 });
   B.add(new THREE.PlaneGeometry(9, 1.4), new THREE.MeshStandardMaterial({ map: banner2, roughness: .9 }), M(x, 7.6, z + d / 2 - .26, Math.PI));
@@ -1904,7 +1904,7 @@ function buildGas(B) {
   B.box(.45, .3, .4, MAT.black, x + 2.6, 1.2, sz + 1.2, 0, 1); B.box(.9, .6, .5, MAT.products, x + 3.7, 1.35, sz + 1.25, 0, 1);
   B.box(1.2, .9, .5, MAT.metalLight, x + 3.8, .45, sz + 2.6, 0, 1); for (const k of [0, 1]) B.add(new THREE.CylinderGeometry(.12, .1, .3, 10), MAT.glassDark, M(x + 3.5 + k * .5, 1.05, sz + 2.6));
   signPlane(B, 'LOTTO · POWERBALL $41 MILLION', 1.6, .3, x + 3.2, 2.4, sz + 2.83, Math.PI, { size: 28, color: '#ffe060', bg: '#1a1a1a' });
-  const flyer = canvasTex(256, 320, (g, w, h) => { g.fillStyle = '#f4f0e4'; g.fillRect(0, 0, w, h); g.fillStyle = '#6e1a1d'; g.font = '700 34px Georgia,serif'; g.textAlign = 'center'; g.fillText('PRAY FOR', w / 2, 46); g.fillText('GRACE', w / 2, 86); g.fillStyle = '#3a2a22'; g.fillRect(58, 104, 140, 150); g.fillStyle = '#1a1a1a'; g.font = '16px Georgia,serif'; g.fillText('Vigil · St. Agatha\'s Chapel', w / 2, 284); g.fillText('Every night at 7', w / 2, 306); }, { repeat: false });
+  const flyer = canvasTex(256, 320, (g, w, h) => { g.fillStyle = '#f4f0e4'; g.fillRect(0, 0, w, h); g.fillStyle = '#6e1a1d'; g.font = '700 34px Georgia,serif'; g.textAlign = 'center'; g.fillText('PRAY FOR', w / 2, 46); g.fillText('GRACE', w / 2, 86); g.fillStyle = '#3a2a22'; g.fillRect(58, 104, 140, 150); g.fillStyle = '#1a1a1a'; g.font = '16px Georgia,serif'; g.fillText('Vigil · St. Mark\'s Chapel', w / 2, 284); g.fillText('Every night at 7', w / 2, 306); }, { repeat: false });
   B.add(new THREE.PlaneGeometry(.4, .5), new THREE.MeshStandardMaterial({ map: flyer }), M(x + 1.2, 1.7, sz - 3.155, Math.PI));
   for (const ox of [-3, 2]) B.box(1.8, .05, .4, MAT.lightPanel, x + ox, 2.97, sz);
   addLightSource(x, 2.6, sz, 0xf4f6ff, 14, 10, false);
@@ -2007,7 +2007,7 @@ function buildWaterTower(B) {
   for (const y of [7, 15]) { B.box(8.2, .15, .15, MAT.metalLight, x, y, z - 3.8); B.box(8.2, .15, .15, MAT.metalLight, x, y, z + 3.8); B.box(.15, .15, 8.2, MAT.metalLight, x - 3.8, y, z); B.box(.15, .15, 8.2, MAT.metalLight, x + 3.8, y, z); }
   const tank = new THREE.CylinderGeometry(6.5, 6.5, 7, 28); B.add(tank, new THREE.MeshStandardMaterial({ color: 0x9aa4a8, roughness: .45, metalness: .7 }), M(x, 25.5, z));
   B.add(new THREE.ConeGeometry(6.8, 3, 28), MAT.metalLight, M(x, 30.5, z));
-  const wt = textTex('FAIRHAVEN', { w: 1024, h: 160, size: 110, color: '#2a2e33', letter: 20 });
+  const wt = textTex('EVERETT', { w: 1024, h: 160, size: 110, color: '#2a2e33', letter: 20 });
   const wm = new THREE.Mesh(new THREE.CylinderGeometry(6.53, 6.53, 2, 28, 1, true, -.9, 1.8), new THREE.MeshStandardMaterial({ map: wt, transparent: true, roughness: .5 })); wm.position.set(x, 25.5, z); wm.rotation.y = Math.PI * 1.25; World.group.add(wm);
   const red = new THREE.Mesh(new THREE.SphereGeometry(.3, 8, 8), MAT.redLight); red.position.set(x, 32.3, z); World.group.add(red);
   World.updaters.push((dt, t) => { red.visible = Math.sin(t * 2.4) > .2; });
@@ -2105,7 +2105,7 @@ function buildStatue(B) {
   B.add(new THREE.CapsuleGeometry(.08, .5, 4, 8), sm, M(x + .2, 2.85, z + .28, 0, 1, 1, 1, -1.1, .3));
   B.add(new THREE.TorusGeometry(.28, .03, 6, 20), MAT.gold, M(x, 3.92, z - .05, 0, 1, 1, 1, -.25));
   addCircleC(x, z, 1.3, 4);
-  const plaque = textTex('S. AGATHA · ORA PRO NOBIS', { w: 512, h: 64, size: 32, color: '#3a3226', letter: 3 });
+  const plaque = textTex('S. MARCE · ORA PRO NOBIS', { w: 512, h: 64, size: 32, color: '#3a3226', letter: 3 });
   B.add(new THREE.PlaneGeometry(1.6, .2), new THREE.MeshStandardMaterial({ map: plaque, transparent: true }), M(x, .9, z - .91, Math.PI));
 }
 function buildFlag() {
@@ -2140,9 +2140,9 @@ function buildMisc(B) {
   for (const [x, z] of [[-6, -3.6], [6, 3.6], [-5, 40], [40, -3], [-40, 3]]) { B.add(new THREE.CylinderGeometry(.3, .28, .9, 12), MAT.metal, M(x, .45, z)); addCircleC(x, z, .32, .9); }
   // bus shelter on the road
   B.box(4, .1, 1.6, MAT.metal, -20, 2.6, 134.5); B.box(4, 2.4, .05, MAT.glassDark, -20, 1.3, 135.3); B.box(1.2, .1, .4, MAT.woodDark, -20, .5, 135); addBoxC(-20, 135.3, 4, .2, 2.6);
-  const sign = textTex("ST. AGATHA'S CATHOLIC HIGH SCHOOL", { w: 1024, h: 128, size: 50, color: '#e9e2d0', letter: 6 });
+  const sign = textTex("ST. MARK'S CATHOLIC HIGH SCHOOL", { w: 1024, h: 128, size: 50, color: '#e9e2d0', letter: 6 });
   B.box(7, 1.6, .5, MAT.brick, -36, .8, 128); B.add(new THREE.PlaneGeometry(6.4, .8), new THREE.MeshStandardMaterial({ map: sign, transparent: true }), M(-36, 1.0, 128.26)); addBoxC(-36, 128, 7, .5, 1.6);
-  const town = textTex('FAIRHAVEN · POP. 4,210', { w: 512, h: 96, size: 40, color: '#f3f3f3', bg: '#1f5a3a', letter: 3 });
+  const town = textTex('EVERETT, N.Y. · POP. 4,210', { w: 512, h: 96, size: 40, color: '#f3f3f3', bg: '#1f5a3a', letter: 3 });
   B.box(.12, 2.4, .12, MAT.metalLight, -175, 1.2, 134); B.add(new THREE.PlaneGeometry(2.6, .5), new THREE.MeshStandardMaterial({ map: town, side: THREE.DoubleSide }), M(-175, 2.3, 134.05));
 }
 
@@ -2637,7 +2637,7 @@ class Character {
 
 /* ---------- cast ---------- */
 const CAST = {
-  // story cast, after Netflix's The Body (2004, the St. Agatha's Lions). Looks follow the characters; bodies are stock avatars, not actor likenesses.
+  // story cast, after Netflix's The Body (2004, the St. Mark's Lions). Looks follow the characters; bodies are stock avatars, not actor likenesses.
   anya: { name: 'Anya', full: 'Anya Butler', role: 'Captain of the Lions', spec: { fem: true, skin: '#ecc8ac', hair: 'ponytail', hairCol: '#6e4a2c', outfit: 'lions', team: '#6e1519', eye: '#3e5a66' } },
   elise: { name: 'Elise', full: 'Elise Zakaria', role: 'Co-captain of the Lions', spec: { fem: true, skin: '#c99a76', skinTone: '#c8976f', hair: 'long', hairCol: '#1d1511', outfit: 'lions', team: '#6e1519', eye: '#4a2e1c' } },
   lisbeth: { name: 'Lisbeth', full: 'Lisbeth Anderson', role: 'New on the Lions', spec: { fem: true, skin: '#efd2bc', hair: 'long', hairCol: '#5a3a24', outfit: 'uniformF', accent: '#33293d', eye: '#4a5a3a' } },
@@ -2645,7 +2645,7 @@ const CAST = {
   tyler: { name: 'Tyler', full: 'Tyler', role: "Steven's best friend", spec: { fem: false, skin: '#b8865e', hair: 'short', hairCol: '#140e0b', outfit: 'letterman', eye: '#2a1a10', build: 1.04 } },
   father: { name: 'Father Franklin', full: 'Father Samuel Franklin', role: "Chaplain · Grace's family", spec: { fem: false, skin: '#5e3a28', skinTone: '#6a432f', hair: 'buzz', hairCol: '#16110e', outfit: 'priest', height: 1.02, eye: '#2a1a10' } },
   coach: { name: 'Coach Miller', full: 'Shauna Miller', role: 'Lions dance coach', spec: { fem: true, skin: '#f0cfb4', hair: 'ponytail', hairCol: '#d6b46e', outfit: 'coach', eye: '#4a6a8a', build: 1.0 } },
-  ruth: { name: 'Ruth Kowalski', role: 'Editor, The Agatha Herald', spec: { fem: true, skin: '#f0d0b8', hair: 'bob', hairCol: '#a8461f', outfit: 'uniformF', accent: '#2f4a36', glasses: true, eye: '#3a5a3a' } },
+  ruth: { name: 'Ruth Kowalski', role: "Editor, The St. Mark's Herald", spec: { fem: true, skin: '#f0d0b8', hair: 'bob', hairCol: '#a8461f', outfit: 'uniformF', accent: '#2f4a36', glasses: true, eye: '#3a5a3a' } },
   dale: { name: 'Dale', role: "Owner, Dale's Diner", spec: { fem: false, skin: '#d09c7c', hair: 'buzz', hairCol: '#5a4a3a', outfit: 'apron', build: 1.25, eye: '#3a2a1e' } },
   pruitt: { name: 'Mr. Pruitt', role: 'Campus security', spec: { fem: false, skin: '#9a6a4c', hair: 'buzz', hairCol: '#222', outfit: 'guard', build: 1.15, eye: '#2a1a10' } },
   maddie: { name: 'Maddie', full: 'Maddie Delaney', role: 'Lions dancer', spec: { fem: true, skin: '#e9c9a6', hair: 'long', hairCol: '#0e0b0a', outfit: 'lions', team: '#6e1519', eye: '#2a1a10' } },
@@ -3395,7 +3395,7 @@ const ROLES = {
   elise: { k: 'Co-captain of the Lions', name: 'Elise', full: 'Elise Zakaria', desc: "Anya's co-captain and her closest friend, and in love with her in a way neither of them says out loud. Since Halloween she keeps seeing Grace where Grace cannot possibly be.", ties: [['Anya', "It's complicated"], ['Steven', "Anya's boyfriend"], ['The Lions', 'Watching her']] },
   lisbeth: { k: 'New on the Lions', name: 'Lisbeth', full: 'Lisbeth Anderson', desc: "New in town from West Virginia. Her dad died last spring and her faith went into the ground with him. She tried out for the one open spot on the Lions and lost it to Grace Franklin. Then Halloween happened, and now the spot is hers.", ties: [['Anya', 'Co-conspirator'], ['Grace', 'Was supposed to be you'], ['Father Franklin', 'Sees through you']] },
   steven: { k: 'Varsity · #12', name: 'Steven', full: 'Steven Maxwell', desc: "Easygoing, liked by everyone, Tyler's best friend and Anya's boyfriend. Since Halloween he can't shake the feeling that everyone knows something he doesn't. He's right.", ties: [['Anya', 'Girlfriend'], ['Tyler', 'Best friend'], ['Elise', "Anya's co-captain"]] },
-  custom: { k: 'Transfer student', name: 'Someone new', desc: "New to St. Agatha's, new to Fairhaven, and handed a camcorder by the school paper on day three. A freshman Lion is in a coma and the whole team has the same story. Nobody here has a reason to lie to you yet.", ties: [['Ruth', 'Your editor'], ['The Lions', 'Your story'], ['Mr. Pruitt', 'Avoid after ten']] }
+  custom: { k: 'Transfer student', name: 'Someone new', desc: "New to St. Mark's, new to Everett, and handed a camcorder by the school paper on day three. A freshman Lion is in a coma and the whole team has the same story. Nobody here has a reason to lie to you yet.", ties: [['Ruth', 'Your editor'], ['The Lions', 'Your story'], ['Mr. Pruitt', 'Avoid after ten']] }
 };
 const TIE_KEYS = { anya: ['elise', 'steven', 'lisbeth', 'lions'], elise: ['anya', 'lions', 'steven'], lisbeth: ['anya', 'father', 'lions'], steven: ['anya', 'tyler', 'elise'], custom: ['ruth', 'anya', 'elise', 'steven'] };
 const TIE_NAMES = { anya: 'Anya', elise: 'Elise', steven: 'Steven', lisbeth: 'Lisbeth', tyler: 'Tyler', father: 'Father Franklin', lions: 'The Lions', ruth: 'Ruth' };
@@ -3483,7 +3483,7 @@ function dlgKeys() {
 
 /* ============================== chatter (free roam) ============================== */
 const CHAT = {
-  anya: { elise: ['Not here, Elise. People are looking.', 'You were good today. In practice. I mean it.', "Please stop looking at the tree line like that. You're scaring the sophomores."], steven: ["Hey. I can't really talk right now.", "Dale's later? Maybe. I'll see.", "You don't have to walk me everywhere, Steven."], lisbeth: ['Same story as yesterday. Same story tomorrow.', "Don't visit her. I mean it. People will ask why.", "You wanted the spot. You've got it. Dance like it."], custom: ["You're the transfer with the camera. Point it somewhere else.", "If Ruth sent you, the answer is no comment.", "Welcome to St. Agatha's. Don't go in the woods. That's the whole orientation."] },
+  anya: { elise: ['Not here, Elise. People are looking.', 'You were good today. In practice. I mean it.', "Please stop looking at the tree line like that. You're scaring the sophomores."], steven: ["Hey. I can't really talk right now.", "Dale's later? Maybe. I'll see.", "You don't have to walk me everywhere, Steven."], lisbeth: ['Same story as yesterday. Same story tomorrow.', "Don't visit her. I mean it. People will ask why.", "You wanted the spot. You've got it. Dance like it."], custom: ["You're the transfer with the camera. Point it somewhere else.", "If Ruth sent you, the answer is no comment.", "Welcome to St. Mark's. Don't go in the woods. That's the whole orientation."] },
   elise: { anya: ['Hi, Captain.', "You can look at me, you know. It won't kill you.", "Ten o'clock. You know where."], steven: ["Steven. Hi. She's not with me, if that's what you're asking.", "You're a nice guy. That's honestly the worst part."], lisbeth: ["You and Anya have been whispering a lot.", "She was nice to you, you know. Grace. At tryouts. She was nice to everyone."], custom: ['People keep saying I faked it. Do I look like I faked it?', "If you're filming, get my good side. I don't have one this week."] },
   lisbeth: { anya: ['I said it exactly the way you told me to.', "Captain. ...Sorry. Anya."], elise: ["I didn't take her spot. They gave it to me.", "Do you ever see her? Never mind."], steven: ['Hi, Steven. Anya is in the gym.', "You look tired. Everyone looks tired."], custom: ["I'm new too. It doesn't get easier. Just quieter.", "West Virginia. Yes, we have shoes."] },
   steven: { anya: ["There you are. You okay? You look like you didn't sleep.", "Friday's game, you'll be there? Halftime's yours anyway.", "I'm not mad. I just want to know what's going on."], elise: ["Hey, Elise. Is Anya mad at me? You'd tell me, right?", 'You guys are freaking everybody out. You know that?'], lisbeth: ["New girl. You were at Tyler's on Halloween, right? ...Right?", "Anya talks to you more than me lately."], custom: ["New kid! You play anything? We need a kicker.", "Herald, huh? Spell my name right."] },
@@ -3494,7 +3494,7 @@ const CHAT = {
   dale: { any: ["Kitchen's open till two. Fries are always on.", "Half the Lions were in here Halloween night till midnight. Then none of them were. Then the ambulance went by.", "Sit anywhere. Not the corner booth. That was the Franklin girl's booth."] },
   pruitt: { any: ['After ten, these grounds are closed. I mean that.', "Saw candles in the woods on Halloween. Called it in. By the time anyone came, there was a girl on a stretcher."] },
   dancer: { anya: ["Captain. Are we still doing the halftime show?", "I keep dreaming about the clearing. Do you dream about it?", "Nora won't stop crying in the bathroom."], elise: ["Elise, did you really see her? Don't answer. I don't want to know.", "Coach says if you fall again you're off the team."], lisbeth: ["Nice of you to join us. Again.", "We're all supposed to be nice to you now. Anya said."], steven: ["Steven! Tell Anya we need her. She's not picking up.", "Hi Steven. Bye Steven."], custom: ["We're not allowed to talk to the Herald.", "Ask Anya. Everyone always asks Anya."] },
-  student: { anya: ['Captain! Is it true about Grace?', 'Go Lions, I guess.', "My mom says you're lucky nobody's been arrested."], elise: ["...That's her. She's the one who keeps seeing things.", "Hey, are you okay? Like actually okay?", 'Witch. ...Sorry. Kevin dared me.'], lisbeth: ["You're the one who got Grace's spot, right?", 'Pretty convenient, is all anyone is saying.', 'Do they really do a whole devil thing in the woods?'], steven: ['Nice game Friday, twelve.', 'Dude. Your girlfriend is scary right now.', "Heard you don't remember Halloween. Lucky."], custom: ["You're the new kid, right? Pick a side fast.", 'Herald? Nobody reads the Herald.', "Rule one at St. Agatha's: the woods are off limits. Rule two: everyone goes anyway."] }
+  student: { anya: ['Captain! Is it true about Grace?', 'Go Lions, I guess.', "My mom says you're lucky nobody's been arrested."], elise: ["...That's her. She's the one who keeps seeing things.", "Hey, are you okay? Like actually okay?", 'Witch. ...Sorry. Kevin dared me.'], lisbeth: ["You're the one who got Grace's spot, right?", 'Pretty convenient, is all anyone is saying.', 'Do they really do a whole devil thing in the woods?'], steven: ['Nice game Friday, twelve.', 'Dude. Your girlfriend is scary right now.', "Heard you don't remember Halloween. Lucky."], custom: ["You're the new kid, right? Pick a side fast.", 'Herald? Nobody reads the Herald.', "Rule one at St. Mark's: the woods are off limits. Rule two: everyone goes anyway."] }
 };
 function chatterFor(npc) {
   const r = Game.role; const id = npc.id;
@@ -3606,7 +3606,7 @@ const MISSIONS = {
         { type: 'interact', place: () => ({ x: -40, z: -165, r: 2.4 }), label: 'Search the ashes', text: 'Search the fire pit', dlg: [['narr', 'Under the ash there is a Polaroid, half burned. Halloween night: the Lions in black, candles in their hands, and Grace in the middle in white, laughing.'], ['narr', 'On the back, in Lisbeth\'s round handwriting: OUR SECRET. FOREVER. Every girl on the team signed it. Including you.']] },
         { type: 'vision', place: () => P.clearing, text: 'Stay in the clearing', after: 'You signed it. You remember signing it. You do not remember what happened after.' }
       ], end: 'You look at the Polaroid again on the walk home. In it, Grace is looking straight at the camera. In the one you remember, she was looking at Anya.' },
-    { title: 'Rumors', blurb: "Thursday lunch. Everyone at St. Agatha's has a theory about Grace, and most of them are about you.", hour: 12.4, spawn: [0, 34, Math.PI],
+    { title: 'Rumors', blurb: "Thursday lunch. Everyone at St. Mark's has a theory about Grace, and most of them are about you.", hour: 12.4, spawn: [0, 34, Math.PI],
       cast: N => { N.kevin.place(-6, 14, 2, { wander: false }); N.lauren.place(14, -2, -1, { wander: false }); N.tyler.place(-22, -22, 0, { wander: false }); N.steven.place(...SPOT.bleacherSit, { sit: true, y: 1.35 }); },
       obj: [
         { type: 'talkN', npcs: ['kevin', 'lauren', 'tyler'], text: 'Find out what people are saying', dlgs: {
@@ -3746,16 +3746,16 @@ const MISSIONS = {
       ] }
   ],
   custom: [
-    { title: 'The New Kid', blurb: "First week at St. Agatha's. A freshman Lion is in a coma and the school paper already wants you.", hour: 15.8, spawn: [0, 30, Math.PI],
+    { title: 'The New Kid', blurb: "First week at St. Mark's. A freshman Lion is in a coma and the school paper already wants you.", hour: 15.8, spawn: [0, 30, Math.PI],
       cast: N => { N.ruth.place(...SPOT.hallSteps); N.anya.place(...SPOT.quadAnya); },
       obj: [
         { type: 'talk', npc: 'ruth', text: 'Meet Ruth on the main hall steps', dlg: [
-          ['ruth', "You're the transfer. {name}, right? I'm Ruth. I run The Agatha Herald, which is a generous way of saying I own a stapler."],
+          ['ruth', "You're the transfer. {name}, right? I'm Ruth. I run The St. Mark's Herald, which is a generous way of saying I own a stapler."],
           ['ruth', 'Welcome gift.'], ['narr', 'She hands you a scuffed camcorder. The tape inside is labeled HALLOWEEN in someone else\'s handwriting.'],
           ['ruth', "Grace Franklin made the Lions three weeks ago. On Halloween she ended up at Mercy General and she hasn't woken up. Every girl on the team tells it the same way, word for word. You're new. Nobody has a reason to lie to you yet."],
           { choice: [{ t: "I'm in.", rel: { ruth: 1 } }, { t: 'Why me?', then: [['ruth', "Because you don't know who matters yet. That makes you dangerous."]] }] }
         ] },
-        { type: 'photo', targets: [{ x: 0, y: 3.2, z: 26, label: 'the statue of St. Agatha' }], text: 'Press C for the camcorder. Film the statue of St. Agatha.' }
+        { type: 'photo', targets: [{ x: 0, y: 3.2, z: 26, label: 'the statue of St. Mark' }], text: 'Press C for the camcorder. Film the statue of St. Mark.' }
       ], end: 'The tape counter reads 0:00:00. You could swear it said 11:40 PM before you pressed record.' },
     { title: 'Evidence', blurb: 'Ruth has a theory: the strange stuff only shows up on tape.', hour: 18.3, spawn: [0, 40, Math.PI],
       cast: N => { N.ruth.place(...SPOT.hallSteps); }, anomalies: true,
@@ -3807,7 +3807,7 @@ const ENDINGS = {
   },
   elise: {
     truth: ['The Witness', () => "He listens to all of it. When you show him the Polaroid, he looks at Grace's face for a long time. Then he asks you to come with him to Mercy General, and you go."],
-    alone: ['The Outsider', () => "Maybe you are. Telling the truth at St. Agatha's doesn't make you right. It makes you loud. On Friday, from the bleachers, you watch them dance without you, and without Grace."],
+    alone: ['The Outsider', () => "Maybe you are. Telling the truth at St. Mark's doesn't make you right. It makes you loud. On Friday, from the bleachers, you watch them dance without you, and without Grace."],
     quit: ['The Exit', () => 'You hand in the jacket Monday morning. Coach Miller doesn\'t ask why. That night you sleep eight hours for the first time since Halloween. In the morning there is a white ribbon on your windowsill.']
   },
   lisbeth: {
@@ -3918,7 +3918,7 @@ const Missions = {
   },
   updateHud() {
     const o = Game.obj; let t = o ? o.text : '';
-    if (Game.free) { $('#hud-chap').textContent = 'Free roam'; $('#hud-mtitle').textContent = 'Fairhaven'; t = 'Explore. Press J for your journal.'; }
+    if (Game.free) { $('#hud-chap').textContent = 'Free roam'; $('#hud-mtitle').textContent = 'Everett'; t = 'Explore. Press J for your journal.'; }
     else if (o?.type === 'collect') t += ` (${o._items.filter(i => i.got).length}/${o._items.length})`;
     else if (o?.type === 'talkN') t += ` (${o._talked.size}/${o.npcs.length})`;
     else if (o?.type === 'photo' && o.targets.length > 1) t += ` (${Game.snapped.size}/${o.targets.length})`;
@@ -4315,7 +4315,7 @@ async function playIntro() {
   Game.state = 'intro'; introSkip = false; showScreen('#scr-intro'); $('#title-card').hidden = true; $('#cam-osd').hidden = true;
   AudioFX.setAmbience({ wind: .25, drone: 1, shimmer: .02 });
   await fadeOut(10);
-  await introLine('<small>Fairhaven · Halloween 2004</small>St. Agatha\'s Catholic High School.', 3600);
+  await introLine('<small>Everett · Halloween 2004</small>St. Mark\'s Catholic High School.', 3600);
   // shot 1: found footage dolly into the clearing
   if (!introSkip) {
     setHour(23.75); defaultCast(); for (const n of NPCList) n.setVisible(false);
