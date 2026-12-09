@@ -165,7 +165,7 @@ function setPreview(spec) {
 }
 function selectScene() {
   setHour(18.35); defaultCast(); for (const n of NPCList) n.setVisible(false);
-  ['maddie', 'bridget', 'nora', 'kevin', 'lauren'].forEach(k => NPCS[k].setVisible(true));
+  ['maddie', 'bailey', 'brit', 'benji', 'melanie'].forEach(k => NPCS[k].setVisible(true));
   World.spotPreview.intensity = 26; World.spotPreview.target.updateMatrixWorld();
   Shot.active = false;
   if (innerWidth < 720) camOverride(new THREE.Vector3(1.0, 1.5, 14.6), new THREE.Vector3(1.55, .55, 10.6), 3, true);

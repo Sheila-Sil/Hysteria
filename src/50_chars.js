@@ -213,21 +213,27 @@ class Character {
 
 /* ---------- cast ---------- */
 const CAST = {
-  // story cast, after Netflix's The Body (2004, the St. Mark's Lions). Looks follow the characters; bodies are stock avatars, not actor likenesses.
-  anya: { name: 'Anya', full: 'Anya Butler', role: 'Captain of the Lions', spec: { fem: true, skin: '#ecc8ac', hair: 'ponytail', hairCol: '#6e4a2c', outfit: 'lions', team: '#6e1519', eye: '#3e5a66' } },
-  elise: { name: 'Elise', full: 'Elise Zakaria', role: 'Co-captain of the Lions', spec: { fem: true, skin: '#c99a76', skinTone: '#c8976f', hair: 'long', hairCol: '#1d1511', outfit: 'lions', team: '#6e1519', eye: '#4a2e1c' } },
-  lisbeth: { name: 'Lisbeth', full: 'Lisbeth Anderson', role: 'New on the Lions', spec: { fem: true, skin: '#efd2bc', hair: 'long', hairCol: '#5a3a24', outfit: 'uniformF', accent: '#33293d', eye: '#4a5a3a' } },
-  steven: { name: 'Steven', full: 'Steven Maxwell', role: 'Varsity, #12', spec: { fem: false, skin: '#6a4330', hair: 'buzz', hairCol: '#120c0a', outfit: 'letterman', eye: '#2a1a10', build: 1.08 } },
-  tyler: { name: 'Tyler', full: 'Tyler', role: "Steven's best friend", spec: { fem: false, skin: '#b8865e', hair: 'short', hairCol: '#140e0b', outfit: 'letterman', eye: '#2a1a10', build: 1.04 } },
-  father: { name: 'Father Franklin', full: 'Father Samuel Franklin', role: "Chaplain · Grace's family", spec: { fem: false, skin: '#5e3a28', skinTone: '#6a432f', hair: 'buzz', hairCol: '#16110e', outfit: 'priest', height: 1.02, eye: '#2a1a10' } },
-  coach: { name: 'Coach Miller', full: 'Shauna Miller', role: 'Lions dance coach', spec: { fem: true, skin: '#f0cfb4', hair: 'ponytail', hairCol: '#d6b46e', outfit: 'coach', eye: '#4a6a8a', build: 1.0 } },
+  // story cast, after Netflix's The Body (2004, the St. Mark's Lions, Everett, New York). Hair, skin and build follow the
+  // characters (see LOOKS in 55_real.js); the bodies are stock Rocketbox avatars, not likenesses of the actors.
+  anya: { name: 'Anya', full: 'Anya Butler', role: 'Captain of the Lions', spec: { fem: true, skin: '#ecc9ad', hair: 'long', hairCol: '#a88152', outfit: 'lions', team: '#6e1519', eye: '#5a6a5a' } },
+  elise: { name: 'Elise', full: 'Elise Zakaria', role: 'Co-captain of the Lions', spec: { fem: true, skin: '#d9ae8e', hair: 'long', hairCol: '#2a1c14', outfit: 'lions', team: '#6e1519', eye: '#3a2a1c' } },
+  lisbeth: { name: 'Lisbeth', full: 'Lisbeth Anderson', role: 'New on the Lions', spec: { fem: true, skin: '#f1d3bf', hair: 'long', hairCol: '#4c3324', outfit: 'uniformF', accent: '#33293d', eye: '#4a3a2a' } },
+  steven: { name: 'Steven', full: 'Steven Maxwell', role: 'Varsity, #12', spec: { fem: false, skin: '#93603f', hair: 'curly', hairCol: '#120d0a', outfit: 'letterman', eye: '#2a1a10', build: 1.08 } },
+  tyler: { name: 'Tyler', full: 'Tyler Santos', role: "Steven's best friend", spec: { fem: false, skin: '#c4946c', hair: 'short', hairCol: '#100b09', outfit: 'letterman', eye: '#2a1a10', build: 1.0 } },
+  father: { name: 'Father Franklin', full: 'Father Franklin', role: 'Chaplain, St. Mark’s', spec: { fem: false, skin: '#5e3a28', hair: 'buzz', hairCol: '#0f0b09', outfit: 'priest', height: 1.03, eye: '#2a1a10' } },
+  coach: { name: 'Coach Miller', full: 'Coach Miller', role: 'Lions dance coach', spec: { fem: true, skin: '#d8a47c', hair: 'long', hairCol: '#9e7448', outfit: 'coach', eye: '#4a3a2a', build: 1.0 } },
   ruth: { name: 'Ruth Kowalski', role: "Editor, The St. Mark's Herald", spec: { fem: true, skin: '#f0d0b8', hair: 'bob', hairCol: '#a8461f', outfit: 'uniformF', accent: '#2f4a36', glasses: true, eye: '#3a5a3a' } },
-  dale: { name: 'Dale', role: "Owner, Dale's Diner", spec: { fem: false, skin: '#d09c7c', hair: 'buzz', hairCol: '#5a4a3a', outfit: 'apron', build: 1.25, eye: '#3a2a1e' } },
-  pruitt: { name: 'Mr. Pruitt', role: 'Campus security', spec: { fem: false, skin: '#9a6a4c', hair: 'buzz', hairCol: '#222', outfit: 'guard', build: 1.15, eye: '#2a1a10' } },
-  maddie: { name: 'Maddie', full: 'Maddie Delaney', role: 'Lions dancer', spec: { fem: true, skin: '#e9c9a6', hair: 'long', hairCol: '#0e0b0a', outfit: 'lions', team: '#6e1519', eye: '#2a1a10' } },
-  bridget: { name: 'Bridget', role: 'Lions dancer', spec: { fem: true, skin: '#f3d6c1', hair: 'ponytail', hairCol: '#d8b878', outfit: 'lions', team: '#6e1519', eye: '#4a6a8a' } },
-  nora: { name: 'Nora', role: 'Lions dancer, sophomore', spec: { fem: true, skin: '#e8bfa0', hair: 'bun', hairCol: '#5a3a22', outfit: 'lions', team: '#6e1519', eye: '#3a4a2a' } },
+  dale: { name: 'Dale', role: "Owner, Dale's Diner", spec: { fem: false, skin: '#b07a58', hair: 'short', hairCol: '#1a1410', outfit: 'apron', build: 1.1, eye: '#3a2a1e' } },
+  pruitt: { name: 'Mr. Pruitt', role: 'Campus security', spec: { fem: false, skin: '#e0b090', hair: 'buzz', hairCol: '#9a9a9a', outfit: 'guard', build: 1.15, eye: '#2a1a10' } },
+  maddie: { name: 'Maddie', full: 'Maddie Delaney', role: 'Lions dancer', spec: { fem: true, skin: '#e6c39e', hair: 'curly', hairCol: '#0c0908', outfit: 'lions', team: '#6e1519', eye: '#2a1a10' } },
+  bailey: { name: 'Bailey', full: 'Bailey Bradley', role: 'Lions dancer · Brit’s twin', spec: { fem: true, skin: '#5a3626', hair: 'long', hairCol: '#0c0908', outfit: 'lions', team: '#6e1519', eye: '#2a1a10' } },
+  brit: { name: 'Brit', full: 'Brit Bradley', role: 'Lions dancer · Bailey’s twin', spec: { fem: true, skin: '#5d3828', hair: 'long', hairCol: '#0c0908', outfit: 'lions', team: '#6e1519', eye: '#2a1a10' } },
+  // the families
+  catherine: { name: 'Mrs. Anderson', full: 'Catherine Anderson', role: "Lisbeth's mother", spec: { fem: true, skin: '#f2d6c4', hair: 'bob', hairCol: '#e8dcc2', outfit: 'coach', eye: '#4a6a8a', height: 1.02 } },
+  leo: { name: 'Leo', full: 'Leo Anderson', role: "Lisbeth's little brother", spec: { fem: false, skin: '#efcbb0', hair: 'curly', hairCol: '#4a3020', outfit: 'hoodie', accent: '#3a4a5a', eye: '#4a3a2a', height: .94 } },
+  michael: { name: 'Mr. Franklin', full: 'Michael Franklin', role: "Grace's father", spec: { fem: false, skin: '#4e3022', hair: 'buzz', hairCol: '#0e0a08', outfit: 'uniformM', eye: '#2a1a10', build: 1.12 } },
+  theresa: { name: 'Mrs. Franklin', full: 'Theresa Franklin', role: "Grace's mother", spec: { fem: true, skin: '#a8724c', hair: 'curly', hairCol: '#1a120d', outfit: 'uniformF', accent: '#4a3a3a', eye: '#2a1a10' } },
   // Grace Franklin lies in a coma at Mercy General. Something that looks exactly like her keeps walking out of the woods.
-  ghost: { name: 'Grace?', full: 'Grace Franklin', role: '', spec: { fem: true, skin: '#aaa', hair: 'curly', hairCol: '#0c0c0e', outfit: 'ghost', height: 1.0 } }
+  ghost: { name: 'Grace?', full: 'Grace Franklin', role: '', spec: { fem: true, skin: '#aaa', hair: 'curly', hairCol: '#86603c', outfit: 'ghost', height: 1.0 } }
 };
 for (const [id, c] of Object.entries(CAST)) c.spec.real = id;

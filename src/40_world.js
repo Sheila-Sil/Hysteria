@@ -941,7 +941,7 @@ function buildBoathouse(B) {
   B.add(new THREE.CylinderGeometry(.006, .006, .9, 4), MAT.black, M(x, fy + h - .45, z)); B.box(.2, .28, .2, MAT.lampGlass, x, fy + h - 1.0, z);
   // a white ribbon nailed to the doorframe, and the initials scratched into it
   B.box(.04, .5, .02, MAT.paper, x + w / 2 - .2, fy + 2.2, z - 1.8, 0, 1);
-  addLightSource(x, fy + h - 1.1, z, 0xffa860, 8, 9, false, .3);
+  addLightSource(x, fy + h - 1.1, z, 0xffa860, 26, 12, false, .15);
   PLACES.boathouse = { x: x - 1, z: z + 1, r: 2.5, label: 'Boathouse' };
 }
 function buildClearing(B) {
@@ -1046,6 +1046,12 @@ function shadeLeaf(g) { // fake canopy occlusion: darker underneath and inside, 
   g.setAttribute('color', new THREE.BufferAttribute(c, 3)); return g;
 }
 // Point every normal of a leaf geometry away from the crown centre: cards then light like a soft volume instead of flat planes.
+// a zero-length or NaN normal turns into NaN in the lighting shader, and bloom smears one NaN pixel over the whole frame (the black flicker)
+function fixNormals(g) {
+  const n = g.attributes.normal; if (!n) return g;
+  for (let i = 0; i < n.count; i++) { const x = n.getX(i), y = n.getY(i), z = n.getZ(i), l = Math.hypot(x, y, z); if (!(l > .01)) n.setXYZ(i, 0, 1, 0); else n.setXYZ(i, x / l, y / l, z / l); }
+  n.needsUpdate = true; return g;
+}
 function crownNormals(g, cx, cy, cz, k = .8) {
   const p = g.attributes.position, n = g.attributes.normal, v = new THREE.Vector3(), o = new THREE.Vector3();
   for (let i = 0; i < p.count; i++) { v.set(p.getX(i) - cx, (p.getY(i) - cy) * 1.3, p.getZ(i) - cz).normalize(); o.set(n.getX(i), n.getY(i), n.getZ(i)).lerp(v, k).normalize(); n.setXYZ(i, o.x, o.y, o.z); }
@@ -1137,6 +1143,7 @@ function buildTrees() {
     const chunks = new Map();
     for (const t of list[kind]) { const k = Math.floor(t.x / CH) + ',' + Math.floor(t.z / CH); if (!chunks.has(k)) chunks.set(k, []); chunks.get(k).push(t); addCircleC(t.x, t.z, kind === 'oak' ? .45 : .35, 8); }
     for (const arr of chunks.values()) {
+      for (const k of ['trunk', 'fill', 'leaf']) if (!geo[k].userData.fixed) { fixNormals(geo[k]); geo[k].userData.fixed = true; }
       const tm = new THREE.InstancedMesh(geo.trunk, kind === 'birch' ? birchMat : trunkMat, arr.length);
       const fm = new THREE.InstancedMesh(geo.fill, leafMat, arr.length);
       const lm = new THREE.InstancedMesh(geo.leaf, cardMat[kind], arr.length);

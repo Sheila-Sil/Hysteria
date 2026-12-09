@@ -9,7 +9,7 @@ Story
   Play as Anya Butler (captain), Elise Zakaria (co-captain), Lisbeth Anderson (the girl who
   lost the spot and now has it), Steven Maxwell (Anya's boyfriend), or a transfer student
   with a camcorder. Each has four chapters and three endings.
-  Also in town: Tyler, Father Samuel Franklin, Coach Shauna Miller, Maddie Delaney,
+  Also in town: Tyler Santos, Father Franklin, Coach Miller, Maddie Delaney, Bailey and Brit Bradley, Grace's parents Michael and Theresa Franklin, Lisbeth's mother Catherine and brother Leo,
   Dale (Dale's Diner), Ruth Kowalski (The St. Mark's Herald) and Mr. Pruitt (campus security).
 
 Places you can walk into

@@ -107,13 +107,17 @@ const CHAT = {
   ruth: { custom: ['Tape. Quotes. Truth. In that order.', "If anyone asks, the camcorder is for the yearbook."], any: ["The Herald doesn't print rumors. We print sources who have rumors.", "Funny how the whole team has the exact same version of Halloween."] },
   dale: { any: ["Kitchen's open till two. Fries are always on.", "Half the Lions were in here Halloween night till midnight. Then none of them were. Then the ambulance went by.", "Sit anywhere. Not the corner booth. That was the Franklin girl's booth."] },
   pruitt: { any: ['After ten, these grounds are closed. I mean that.', "Saw candles in the woods on Halloween. Called it in. By the time anyone came, there was a girl on a stretcher."] },
-  dancer: { anya: ["Captain. Are we still doing the halftime show?", "I keep dreaming about the clearing. Do you dream about it?", "Nora won't stop crying in the bathroom."], elise: ["Elise, did you really see her? Don't answer. I don't want to know.", "Coach says if you fall again you're off the team."], lisbeth: ["Nice of you to join us. Again.", "We're all supposed to be nice to you now. Anya said."], steven: ["Steven! Tell Anya we need her. She's not picking up.", "Hi Steven. Bye Steven."], custom: ["We're not allowed to talk to the Herald.", "Ask Anya. Everyone always asks Anya."] },
-  student: { anya: ['Captain! Is it true about Grace?', 'Go Lions, I guess.', "My mom says you're lucky nobody's been arrested."], elise: ["...That's her. She's the one who keeps seeing things.", "Hey, are you okay? Like actually okay?", 'Witch. ...Sorry. Kevin dared me.'], lisbeth: ["You're the one who got Grace's spot, right?", 'Pretty convenient, is all anyone is saying.', 'Do they really do a whole devil thing in the woods?'], steven: ['Nice game Friday, twelve.', 'Dude. Your girlfriend is scary right now.', "Heard you don't remember Halloween. Lucky."], custom: ["You're the new kid, right? Pick a side fast.", 'Herald? Nobody reads the Herald.', "Rule one at St. Mark's: the woods are off limits. Rule two: everyone goes anyway."] }
+  catherine: { lisbeth: ["Honey, you were out late again. Don't tell me it was practice.", "A police officer called. I told him you were home on Halloween. You were home. Weren't you?", "Your father would have known what to say to you. I never do."], any: ["Lisbeth doesn't tell me anything anymore. Is she eating? Is she sleeping? Does anyone know?", "We moved to Everett for a fresh start. It was supposed to be quiet here.", "If you see Leo, send him home. It's getting dark so early now."] },
+  leo: { lisbeth: ["Mom's on the phone with Grandma again. About you.", "I heard you crying last night. I won't tell.", "There was a girl at the edge of the woods behind our yard. She was looking at your window."], any: ["My sister's been weird since Halloween. Weirder.", "I saw a girl standing by the trees last night. No coat. It was freezing.", "Are you on the dance team? Lisbeth says the dance team is basically a cult."] },
+  michael: { anya: ["You were her captain. You were supposed to look out for her.", "Grace thought the world of you. I hope you know that."], any: ["The doctors say to talk to her. So we talk to her. Every night.", "Somebody was with my daughter in those woods. Somebody knows what happened.", "Thank you for the candles. Grace would be embarrassed by all the fuss."] },
+  theresa: { elise: ["Elise. Grace talked about you all the time. She said you were kind to her.", "Will you come see her? At Mercy? I think she'd know you were there."], any: ["She practised that routine in our living room every night for a month.", "Grace kept a diary. The police have it now. I keep wondering what's in it.", "Please. If you know anything, anything at all..."] },
+  dancer: { anya: ["Captain. Are we still doing the halftime show?", "I keep dreaming about the clearing. Do you dream about it?", "Brit won't stop crying in the bathroom."], elise: ["Elise, did you really see her? Don't answer. I don't want to know.", "Coach says if you fall again you're off the team."], lisbeth: ["Nice of you to join us. Again.", "We're all supposed to be nice to you now. Anya said."], steven: ["Steven! Tell Anya we need her. She's not picking up.", "Hi Steven. Bye Steven."], custom: ["We're not allowed to talk to the Herald.", "Ask Anya. Everyone always asks Anya."] },
+  student: { anya: ['Captain! Is it true about Grace?', 'Go Lions, I guess.', "My mom says you're lucky nobody's been arrested."], elise: ["...That's her. She's the one who keeps seeing things.", "Hey, are you okay? Like actually okay?", 'Witch. ...Sorry. Benji dared me.'], lisbeth: ["You're the one who got Grace's spot, right?", 'Pretty convenient, is all anyone is saying.', 'Do they really do a whole devil thing in the woods?'], steven: ['Nice game Friday, twelve.', 'Dude. Your girlfriend is scary right now.', "Heard you don't remember Halloween. Lucky."], custom: ["You're the new kid, right? Pick a side fast.", 'Herald? Nobody reads the Herald.', "Rule one at St. Mark's: the woods are off limits. Rule two: everyone goes anyway."] }
 };
 function chatterFor(npc) {
   const r = Game.role; const id = npc.id;
   let pool = CHAT[id] ? (CHAT[id][r] || CHAT[id].any) : null;
-  if (!pool && ['maddie', 'bridget', 'nora', 'lisbeth'].includes(id)) pool = CHAT.dancer[r];
+  if (!pool && ['maddie', 'bailey', 'brit', 'lisbeth'].includes(id)) pool = CHAT.dancer[r];
   if (!pool) pool = CHAT.student[r] || CHAT.student.custom;
   const line = pool[npc.lineIdx++ % pool.length];
   return [[id, line]];
@@ -136,13 +140,13 @@ function talkPlace(id) { return () => NPCS[id] ? { x: NPCS[id].pos.x, z: NPCS[id
 const MISSIONS = {
   anya: [
     { title: 'Captain', blurb: 'Three days since Halloween. Grace Franklin is still in a coma at Mercy General. The Lions still have a halftime show on Friday.', hour: 16.6, spawn: [-10, 18, Math.PI / 2],
-      cast: N => { N.coach.place(...SPOT.gymCoach); N.lisbeth.place(56, 8, Math.PI / 2); ['maddie', 'bridget', 'nora'].forEach((k, i) => N[k].place(SPOT.dancers[i][0], SPOT.dancers[i][1], Math.PI / 2)); },
+      cast: N => { N.coach.place(...SPOT.gymCoach); N.lisbeth.place(56, 8, Math.PI / 2); ['maddie', 'bailey', 'brit'].forEach((k, i) => N[k].place(SPOT.dancers[i][0], SPOT.dancers[i][1], Math.PI / 2)); },
       obj: [
         { type: 'goto', place: () => P.gym_floor, text: 'Get to the gym. Practice started five minutes ago.' },
         { type: 'talk', npc: 'coach', text: 'Talk to Coach Miller', dlg: [
           ['coach', 'Captain. Nice of you to join us.'], ['me', 'Sorry, Coach.'],
           ['coach', "I talked to Grace's mother this morning. No change. They're saying it could be weeks."],
-          ['coach', "Half your girls look like they haven't slept since Sunday. Nora threw up in the locker room. And the police want a list of who was at the Halloween party. Is there anything you want to tell me before they ask you?"],
+          ['coach', "Half your girls look like they haven't slept since Sunday. Brit threw up in the locker room. And the police want a list of who was at the Halloween party. Is there anything you want to tell me before they ask you?"],
           { choice: [{ t: "She took something at a party. We didn't know.", rel: { lions: 1 }, flag: 'toldStory', then: [['coach', "...Okay. That's what everyone keeps saying. Word for word."], ['coach', 'From the top. For Grace.']] }, { t: "Can we just dance, Coach? Please.", rel: { lions: -1 }, then: [['coach', 'You get one routine to make me believe you. Lead it.']] }] }
         ] },
         { type: 'rhythm', diff: 1, text: 'Lead the routine' },
@@ -202,7 +206,7 @@ const MISSIONS = {
   ],
   elise: [
     { title: 'Rehearsal', blurb: "Practice. Eight counts at a time. Don't look at the corner where Grace used to stand.", hour: 16.6, spawn: [30, 2, Math.PI / 2],
-      cast: N => { N.coach.place(...SPOT.gymCoach); N.anya.place(64, -3, -2.6); ['maddie', 'bridget', 'lisbeth', 'nora'].forEach((k, i) => N[k].place(SPOT.dancers[i][0], SPOT.dancers[i][1], Math.PI / 2)); },
+      cast: N => { N.coach.place(...SPOT.gymCoach); N.anya.place(64, -3, -2.6); ['maddie', 'bailey', 'lisbeth', 'brit'].forEach((k, i) => N[k].place(SPOT.dancers[i][0], SPOT.dancers[i][1], Math.PI / 2)); },
       obj: [
         { type: 'goto', place: () => P.gym_floor, text: 'Get to practice in the gym' },
         { type: 'rhythm', diff: 2, text: 'Dance the routine' },
@@ -221,11 +225,11 @@ const MISSIONS = {
         { type: 'vision', place: () => P.clearing, text: 'Stay in the clearing', after: 'You signed it. You remember signing it. You do not remember what happened after.' }
       ], end: 'You look at the Polaroid again on the walk home. In it, Grace is looking straight at the camera. In the one you remember, she was looking at Anya.' },
     { title: 'Rumors', blurb: "Thursday lunch. Everyone at St. Mark's has a theory about Grace, and most of them are about you.", hour: 12.4, spawn: [0, 34, Math.PI],
-      cast: N => { N.kevin.place(-6, 14, 2, { wander: false }); N.lauren.place(14, -2, -1, { wander: false }); N.tyler.place(-22, -22, 0, { wander: false }); N.steven.place(...SPOT.bleacherSit, { sit: true, y: 1.35 }); },
+      cast: N => { N.benji.place(-6, 14, 2, { wander: false }); N.melanie.place(14, -2, -1, { wander: false }); N.tyler.place(-22, -22, 0, { wander: false }); N.steven.place(...SPOT.bleacherSit, { sit: true, y: 1.35 }); },
       obj: [
-        { type: 'talkN', npcs: ['kevin', 'lauren', 'tyler'], text: 'Find out what people are saying', dlgs: {
-          kevin: [['kevin', "Is it true you guys did a devil thing in the woods? Like, a real one? With a goat?"], { choice: [{ t: 'There was no goat, Kevin.' }, { t: 'Ask yourself where you were Halloween night.', then: [['kevin', '...At home. Watching a movie. Why are you looking at me like that?']] }] }],
-          lauren: [['lauren', "My mom says Grace's parents are going to sue the school. Or the diocese. Or the whole team."], { choice: [{ t: 'They should.' }, { t: "It wasn't the school's fault.", then: [['lauren', "Then whose was it?"], ['narr', "You don't answer. She steps back from you like it's catching."]] }] }],
+        { type: 'talkN', npcs: ['benji', 'melanie', 'tyler'], text: 'Find out what people are saying', dlgs: {
+          benji: [['benji', "Is it true you guys did a devil thing in the woods? Like, a real one? With a goat?"], { choice: [{ t: 'There was no goat, Benji.' }, { t: 'Ask yourself where you were Halloween night.', then: [['benji', '...At home. Watching a movie. Why are you looking at me like that?']] }] }],
+          melanie: [['melanie', "My mom says Grace's parents are going to sue the school. Or the diocese. Or the whole team."], { choice: [{ t: 'They should.' }, { t: "It wasn't the school's fault.", then: [['melanie', "Then whose was it?"], ['narr', "You don't answer. She steps back from you like it's catching."]] }] }],
           tyler: [['tyler', "Steven's telling everyone you girls made it all up. The ghost stuff. For attention."], ['tyler', "Between us? He doesn't remember anything after ten that night. It's freaking him out."], { choice: [{ t: 'Steven says a lot of things.', rel: { steven: -1 } }, { t: 'Maybe we did make it up.', then: [['tyler', '...Seriously?'], ['narr', 'You let him wonder.']] }] }]
         } },
         { type: 'talk', npc: 'steven', text: 'Find Steven on the bleachers', dlg: [
@@ -252,7 +256,7 @@ const MISSIONS = {
   ],
   lisbeth: [
     { title: 'The Open Spot', blurb: "Two girls tried out for one spot on the Lions. Grace got it. Now Grace is at Mercy General and Coach Miller has put you in her place.", hour: 16.6, spawn: [30, 2, Math.PI / 2],
-      cast: N => { N.coach.place(...SPOT.gymCoach); N.anya.place(64, -3, -2.6); ['maddie', 'bridget', 'nora'].forEach((k, i) => N[k].place(SPOT.dancers[i][0], SPOT.dancers[i][1], Math.PI / 2)); },
+      cast: N => { N.coach.place(...SPOT.gymCoach); N.anya.place(64, -3, -2.6); ['maddie', 'bailey', 'brit'].forEach((k, i) => N[k].place(SPOT.dancers[i][0], SPOT.dancers[i][1], Math.PI / 2)); },
       obj: [
         { type: 'goto', place: () => P.gym_floor, text: 'Get to practice. Your first one in Grace\'s spot.' },
         { type: 'talk', npc: 'coach', text: 'Report to Coach Miller', dlg: [
@@ -596,7 +600,7 @@ const Missions = {
   async runRhythm(o) {
     Game.busy = true; Player.frozen = true;
     const sp = SPOT.gymMe; placePlayer(sp[0], sp[1], sp[2]);
-    const dancers = ['maddie', 'bridget', 'lisbeth', 'nora', 'anya', 'elise'].map(k => NPCS[k]).filter(n => n.visible && Math.hypot(n.pos.x - 60, n.pos.z) < 12);
+    const dancers = ['maddie', 'bailey', 'lisbeth', 'brit', 'anya', 'elise'].map(k => NPCS[k]).filter(n => n.visible && Math.hypot(n.pos.x - 60, n.pos.z) < 12);
     dancers.forEach((n, i) => { const d = SPOT.dancers[i % SPOT.dancers.length]; n.place(d[0], d[1], Math.PI / 2); n.dancing = true; });
     letterbox(true); Player.dancing = true;
     const res = await Rhythm.play(o.diff);

@@ -2,7 +2,7 @@
 /* ============================== real assets (photo textures, HDR skies, rigged models) ============================== */
 const ASSETS = { base: 'assets/', env: {}, envKey: null, clips: {}, models: {}, ready: false, progress: 0 };
 // Character id -> rigged (Mixamo-style skeleton) glTF file in assets/. Any id from CAST works:
-// anya, elise, steven, father, coach, ruth, dale, pruitt, maddie, bridget, lisbeth, nora, ghost, plus 'photoreal' for the custom student.
+// any CAST id, plus 'photoreal' for the custom student.
 // Each one replaces the stylized model and is animated with the shared Mixamo library in assets/Xbot.glb.
 const REAL_MODELS = {};
 const texLoader = new THREE.TextureLoader(), rgbeLoader = new RGBELoader(), gltfLoader = new GLTFLoader();
@@ -191,11 +191,32 @@ class RealCharacter {
 
 /* ---------- realistic people: Microsoft Rocketbox avatars (MIT) with Rocketbox motion capture ---------- */
 // assets/people/<id>.glb, converted from the Rocketbox FBX files; anims_f / anims_m hold the shared clips.
-const PEOPLE_IDS = ['anya', 'elise', 'lisbeth', 'steven', 'coach', 'nora', 'maddie', 'bridget', 'tyler', 'father', 'ruth', 'pruitt', 'dale', 'ghost',
-  'kevin', 'lauren', 'marcus', 'priya', 'tom', 'sofia', 'custom_f', 'custom_m'];
-// which Rocketbox avatar each character wears (the files keep their original names)
-const PEOPLE_FILE = { steven: 'marcus', marcus: 'steven', tyler: 'danny', maddie: 'jen', lisbeth: 'tasha', ghost: 'marisol', coach: 'lauren', lauren: 'coach' };
-const PEOPLE_MALE = new Set(['steven', 'tyler', 'father', 'dale', 'pruitt', 'kevin', 'marcus', 'tom', 'custom_m']);
+// Who wears which Rocketbox body, and how it is recoloured to match the show's cast:
+// [avatar file, skin tone, hair colour, recolour hair painted on the scalp too]. Tones are sRGB; null keeps the avatar's own.
+const LOOKS = {
+  anya: ['bridget', '#ecc9ad', '#a88152', true],      // wavy dark-blonde
+  elise: ['anya', '#d9ae8e', '#2a1c14', true],        // dark brown, curtain bangs
+  lisbeth: ['elise', '#f1d3bf', '#4c3324', true],     // long straight brown, centre part
+  steven: ['marcus', '#93603f', '#120d0a', false],    // short dark curls
+  tyler: ['steven', '#c4946c', '#100b09', true],      // black, shaggy
+  father: ['father', '#5e3a28', '#0f0b09', true],     // close-cropped, clean-shaven
+  coach: ['coach', '#d8a47c', '#9e7448', true],       // long honey-brown waves, tanned
+  maddie: ['marisol', '#e6c39e', '#0c0908', true],    // long black hair
+  bailey: ['sofia', '#5a3626', '#0c0908', true],      // the Bradley twins: long black braids
+  brit: ['sofia', '#5d3828', '#0c0908', true],
+  ghost: ['tasha', '#be8c64', '#86603c', false],      // Grace: big light-brown curls
+  catherine: ['lauren', '#f2d6c4', '#e8dcc2', true],  // Lisbeth's mother, platinum blonde
+  leo: ['custom_m', '#efcbb0', null, false],          // Lisbeth's brother, dark brown hair
+  michael: ['dale', '#4e3022', '#0e0a08', true],      // Grace's father, full beard
+  theresa: ['priya', '#a8724c', '#1a120d', true],     // Grace's mother, dark curls
+  ruth: ['ruth', null, null], pruitt: ['pruitt', null, null], dale: ['danny', null, null],
+  // background students, named after the show's extras
+  benji: ['kevin', '#e9c6aa', '#c7a46a', true], melanie: ['jen', '#ecc8ac', '#7a5236', true], olivia: ['nora', '#f0d0b8', '#d2b07a', true],
+  claire: ['custom_f', '#e8c4a6', '#3a2618', true], eden: ['elise', '#eccab0', '#24170f', true], amy: ['coach', '#f0cfb8', '#7a3a1e', true],
+  custom_f: ['custom_f', null, null], custom_m: ['custom_m', null, null]
+};
+const PEOPLE_IDS = Object.keys(LOOKS);
+const PEOPLE_MALE = new Set(['steven', 'tyler', 'father', 'dale', 'pruitt', 'leo', 'michael', 'benji', 'custom_m']);
 const PEOPLE_GAIT = { f: { walk: 1.21, run: 2.77 }, m: { walk: 1.01, run: 2.88 } }; // metres per second the clips were captured at
 async function loadPeople(tick) {
   const [af, am] = await Promise.all([loadGLB('people/anims_f.glb'), loadGLB('people/anims_m.glb')]);
@@ -206,7 +227,7 @@ async function loadPeople(tick) {
   const first = Game.role ? [Game.role === 'custom' ? 'custom_' + (Game.custom?.build || 'f') : Game.role] : [];
   const order = [...new Set([...first, ...PEOPLE_IDS])];
   for (const id of order) {
-    const g = await loadGLB('people/' + (PEOPLE_FILE[id] || id) + '.glb'); tick();
+    const g = await loadGLB('people/' + (LOOKS[id] ? LOOKS[id][0] : id) + '.glb'); tick();
     if (!g) continue;
     ASSETS.models[id] = preparePerson(g, PEOPLE_MALE.has(id) ? 'm' : 'f');
     applyRealModel(id, ASSETS.models[id]);
@@ -223,30 +244,67 @@ function preparePerson(gltf, sex) {
     if (t.name !== 'Bip01.position') return t;
     const v = t.values.slice(); for (let i = 1; i < v.length; i += 3) v[i] *= k; return new THREE.VectorKeyframeTrack(t.name, t.times, v);
   }));
-  return { rb: true, scene: gltf.scene, clips, sex, gait: PEOPLE_GAIT[sex] };
+  return Object.assign({ rb: true, scene: gltf.scene, clips, sex, gait: PEOPLE_GAIT[sex] }, calibratePerson(gltf.scene));
 }
-// Recolour a Rocketbox texture in the shader: skin-coloured texels shift to the character's skin tone,
-// and on the body texture everything that isn't skin becomes the team colour (the Lions' warm-ups).
-const SKIN_REF = new THREE.Color('#d8a68c'); // the stock avatars' average skin, sRGB
-function tintPerson(m, tone, team) {
-  if (!tone && !team) return;
-  const uTone = new THREE.Vector3(1, 1, 1), uTeam = new THREE.Vector3(1, 1, 1);
-  if (tone) { const t = new THREE.Color(tone); uTone.set(t.r / SKIN_REF.r, t.g / SKIN_REF.g, t.b / SKIN_REF.b); }
+// Measure an avatar's own skin colour and hair brightness from its textures, so recolouring lands on the requested tone.
+const skinMask = (r, g, b) => { // r,g,b linear; mirrors the shader's mask
+  const sr = Math.sqrt(r), sg = Math.sqrt(g), sb = Math.sqrt(b), mx = Math.max(sr, sg, sb), mn = Math.min(sr, sg, sb);
+  const warm = sb <= sg + .02 && sg <= sr ? 1 : 0, hue = (sg - sb) / Math.max(sr - sb, 1e-3), sat = (mx - mn) / Math.max(mx, 1e-3);
+  return warm * smooth(.3, .42, mx) * (1 - smooth(.5, .66, hue)) * smooth(.07, .15, sat) * (1 - smooth(.6, .78, sat));
+};
+function texPixels(tex, n = 128) {
+  try { const c = document.createElement('canvas'); c.width = c.height = n; const g = c.getContext('2d', { willReadFrequently: true }); g.drawImage(tex.image, 0, 0, n, n); return g.getImageData(0, 0, n, n).data; } catch (e) { return null; }
+}
+function calibratePerson(root) {
+  let head = null, cards = null; const lin = v => Math.pow(v / 255, 2.2);
+  root.traverse(o => { if (!o.isMesh) return; for (const m of (Array.isArray(o.material) ? o.material : [o.material])) { if (/_head/i.test(m.name) && m.map) head = m.map; if (/opacity/i.test(m.name) && m.map) cards = m.map; } });
+  const out = { skinAvg: null, hairRef: .03 };
+  const hp = head && texPixels(head), n = 128;
+  if (hp) {
+    let w = 0, r = 0, g = 0, b = 0, hl = 0, hw = 0;
+    for (let i = 0; i < hp.length; i += 4) {
+      const R = lin(hp[i]), G = lin(hp[i + 1]), B = lin(hp[i + 2]); if (R + G + B < .004) continue;
+      const k = skinMask(R, G, B); w += k; r += R * k; g += G * k; b += B * k;
+      const px = (i / 4) % n, py = Math.floor(i / 4 / n); if (px < n * .3 && py < n * .3) continue;
+      const nk = 1 - k; hl += (.2126 * R + .7152 * G + .0722 * B) * nk; hw += nk;
+    }
+    if (w > 50) out.skinAvg = new THREE.Vector3(r / w, g / w, b / w);
+    if (hw > 50) out.hairRef = hl / hw;
+  }
+  const cp = cards && texPixels(cards);
+  if (cp) { let l = 0, c = 0; for (let i = 0; i < cp.length; i += 4) if (cp[i + 3] > 128) { l += .2126 * lin(cp[i]) + .7152 * lin(cp[i + 1]) + .0722 * lin(cp[i + 2]); c++; } if (c > 50) out.cardRef = l / c; }
+  return out;
+}
+// Recolour a Rocketbox texture in the shader. Skin-coloured texels shift to the character's skin tone; on the body texture
+// everything that isn't skin becomes the team colour (the Lions' warm-ups); hair (the cards, and the scalp painted on the head
+// texture outside the eye/mouth corner) takes the character's hair colour while keeping its strands' light and dark.
+const SKIN_REF = new THREE.Color('#d8a68c'); // fallback average skin of the stock avatars
+function tintPerson(m, o) {
+  const { tone, team, hair, hairRef = .03, skinAvg, part } = o; // part: 'card' | 'head' | 'body'
+  const doHair = hair && (part === 'card' || (part === 'head' && o.headHair));
+  if (!tone && !team && !doHair) return;
+  const uTone = new THREE.Vector3(1, 1, 1), uTeam = new THREE.Vector3(1, 1, 1), uHair = new THREE.Vector3(1, 1, 1);
+  if (tone) { const t = new THREE.Color(tone), ref = skinAvg || new THREE.Vector3(SKIN_REF.r, SKIN_REF.g, SKIN_REF.b); uTone.set(t.r / Math.max(ref.x, 1e-3), t.g / Math.max(ref.y, 1e-3), t.b / Math.max(ref.z, 1e-3)); }
   if (team) { const t = new THREE.Color(team); uTeam.set(t.r, t.g, t.b); }
+  if (doHair) { const t = new THREE.Color(hair); uHair.set(t.r, t.g, t.b); }
+  const card = part === 'card';
   m.onBeforeCompile = s => {
-    s.uniforms.uTone = { value: uTone }; s.uniforms.uTeam = { value: uTeam };
-    s.fragmentShader = 'uniform vec3 uTone; uniform vec3 uTeam;\n' + s.fragmentShader.replace('#include <map_fragment>', `#include <map_fragment>
+    s.uniforms.uTone = { value: uTone }; s.uniforms.uTeam = { value: uTeam }; s.uniforms.uHair = { value: uHair }; s.uniforms.uHairRef = { value: Math.max(hairRef, 1e-3) };
+    s.fragmentShader = 'uniform vec3 uTone; uniform vec3 uTeam; uniform vec3 uHair; uniform float uHairRef;\n' + s.fragmentShader.replace('#include <map_fragment>', `#include <map_fragment>
       {
         vec3 sg = sqrt(max(diffuseColor.rgb, vec3(0.)));
         float mx = max(sg.r, max(sg.g, sg.b)), mn = min(sg.r, min(sg.g, sg.b));
         float warm = step(sg.b, sg.g + .02) * step(sg.g, sg.r);
         float hue = (sg.g - sg.b) / max(sg.r - sg.b, 1e-3), sat = (mx - mn) / max(mx, 1e-3);
-        float skin = warm * smoothstep(.3, .42, mx) * (1. - smoothstep(.5, .66, hue)) * smoothstep(.07, .15, sat) * (1. - smoothstep(.6, .78, sat));
-        ${tone ? 'diffuseColor.rgb = mix(diffuseColor.rgb, diffuseColor.rgb * uTone, skin);' : ''}
-        ${team ? 'float lum = dot(diffuseColor.rgb, vec3(.2126, .7152, .0722)); diffuseColor.rgb = mix(diffuseColor.rgb, uTeam * clamp(.35 + lum * 5., .3, 2.2), 1. - skin);' : ''}
+        float skin = ${card ? '0.' : 'warm * smoothstep(.3, .42, mx) * (1. - smoothstep(.5, .66, hue)) * smoothstep(.07, .15, sat) * (1. - smoothstep(.6, .78, sat))'};
+        float lum = dot(diffuseColor.rgb, vec3(.2126, .7152, .0722));
+        ${tone && !card ? 'diffuseColor.rgb = mix(diffuseColor.rgb, diffuseColor.rgb * uTone, skin);' : ''}
+        ${team && part === 'body' ? 'diffuseColor.rgb = mix(diffuseColor.rgb, uTeam * clamp(.35 + lum * 5., .3, 2.2), 1. - skin);' : ''}
+        ${doHair ? `float hw = ${card ? '1.' : '(1. - skin) * (1. - step(vMapUv.x, .3) * step(vMapUv.y, .3)) * step(.002, lum)'};
+        diffuseColor.rgb = mix(diffuseColor.rgb, uHair * clamp(lum / uHairRef, .3, 2.4), hw);` : ''}
       }`);
   };
-  m.customProgramCacheKey = () => 'tint' + (tone || '') + (team || '');
+  m.customProgramCacheKey = () => ['tint', part, tone, team, doHair ? hair : '', hairRef.toFixed(4)].join('|');
 }
 class PersonCharacter {
   constructor(entry, spec = {}) {
@@ -264,8 +322,11 @@ class PersonCharacter {
         const c = m.clone();
         if (c.map) c.map.anisotropy = maxAniso;
         if (/opacity/i.test(c.name)) { c.transparent = false; c.alphaTest = .42; c.alphaToCoverage = true; c.side = THREE.DoubleSide; } // hair cards
-        if (ghost) { c.color.set(/opacity/i.test(c.name) ? '#1a1a1e' : '#8c96a2'); c.emissive = new THREE.Color('#2c3646'); c.emissiveIntensity = .45; c.roughness = .25; }
-        else if (!/opacity|equipment/i.test(c.name)) tintPerson(c, this.spec.skinTone, /_body/i.test(c.name) ? this.spec.team : null);
+        if (ghost) { c.color.set(/opacity/i.test(c.name) ? '#6a5a4c' : '#8c96a2'); c.emissive = new THREE.Color('#2c3646'); c.emissiveIntensity = .45; c.roughness = .25; }
+        else if (!/equipment/i.test(c.name)) {
+          const L = LOOKS[this.spec.real] || [], part = /opacity/i.test(c.name) ? 'card' : /_head/i.test(c.name) ? 'head' : 'body';
+          tintPerson(c, { tone: this.spec.skinTone || L[1], team: part === 'body' ? this.spec.team : null, hair: L[2], headHair: L[3], skinAvg: entry.skinAvg, hairRef: part === 'card' ? (entry.cardRef || entry.hairRef) : entry.hairRef, part });
+        }
         this.mats.push(c); return c;
       });
       if (o.material.length === 1) o.material = o.material[0];

@@ -67,8 +67,10 @@ function spawnNPCs() {
   new NPC('coach', CAST.coach, { story: true });
   new NPC('ruth', CAST.ruth, { story: true });
   new NPC('dale', CAST.dale, { story: true });
-  for (const k of ['maddie', 'bridget', 'nora']) new NPC(k, CAST[k], { wander: false });
-  const names = [['kevin', 'Kevin', false], ['lauren', 'Lauren', true], ['marcus', 'Marcus', false], ['priya', 'Priya', true], ['tom', 'Tom', false], ['sofia', 'Sofia', true]];
+  for (const k of ['maddie', 'bailey', 'brit']) new NPC(k, CAST[k], { wander: false });
+  // the families, at home on Maple Row: the Andersons' porch and the Franklins' vigil
+  for (const k of ['catherine', 'leo', 'michael', 'theresa']) new NPC(k, CAST[k], { story: true });
+  const names = [['benji', 'Benji', false], ['melanie', 'Melanie', true], ['olivia', 'Olivia', true], ['claire', 'Claire', true], ['eden', 'Eden', true], ['amy', 'Amy', true]];
   const r = mulberry32(99);
   names.forEach(([id, nm, fem], i) => {
     const sp = { fem, skin: SKINS[Math.floor(r() * SKINS.length)], hairCol: HAIRS[Math.floor(r() * 6)], hair: fem ? ['long', 'bob', 'ponytail', 'bun', 'curly'][i % 5] : ['short', 'buzz', 'curly', 'short'][i % 4], outfit: fem ? (i % 3 === 0 ? 'hoodie' : 'uniformF') : (i % 3 === 1 ? 'hoodie' : 'uniformM'), accent: i % 3 === 0 || i % 3 === 1 ? pick(['#5a5c60', '#2f4a36', '#5a4a6e', '#7e1d20']) : null, height: .96 + r() * .08, eye: '#3a2a1e' };
@@ -88,9 +90,11 @@ function defaultCast() {
   N.steven.place(-38, 66, -.6); N.father.place(-70, 0, Math.PI / 2); N.coach.place(70, 4, -Math.PI / 2);
   N.ruth.place(3, -24.5, 0); N.dale.place(-148, 165.4, Math.PI);
   const s0 = World.seats[0], s1 = World.seats[1];
-  N.maddie.place(s0.x, s0.z, s0.yaw, { sit: true, y: 0 }); N.bridget.place(s0.x + 1.6, s0.z + .9, s0.yaw + 2.4);
-  N.lisbeth.place(66, 57.85, 0, { sit: true, y: 1.35 }); N.tyler.place(-42.5, 67.5, 2.2); N.nora.place(s1.x, s1.z, s1.yaw, { sit: true, y: 0 });
+  N.maddie.place(s0.x, s0.z, s0.yaw, { sit: true, y: 0 }); N.bailey.place(s0.x + 1.6, s0.z + .9, s0.yaw + 2.4);
+  N.lisbeth.place(66, 57.85, 0, { sit: true, y: 1.35 }); N.tyler.place(-42.5, 67.5, 2.2); N.brit.place(s1.x, s1.z, s1.yaw, { sit: true, y: 0 });
   N.pruitt.place(-30, 62, 0);
+  N.catherine.place(-269.4, 123.4, 0); N.leo.place(-265.5, 127.5, .5);
+  N.michael.place(-201.9, 158.5, Math.PI); N.theresa.place(-205.3, 158.5, Math.PI);
   for (const n of NPCList) { n.setVisible(!['ghost', 'menuGirl'].includes(n.id)); n.dancing = false; n.talking = false; n.forceYaw = null; n.hidden = false; n.pending = null; if (n.def.role === 'Student') n.wander = true; }
 }
 

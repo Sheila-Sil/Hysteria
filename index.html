@@ -442,7 +442,7 @@ em{font-family:var(--f-serif);font-style:italic}
   <div class="panel">
     <span class="eyebrow">Credits</span>
     <h2>Hysteria</h2>
-    <p class="prose">An unofficial, non-commercial fan game inspired by the series <em>The Body</em>. Anya Butler, Elise Zakaria, Lisbeth Anderson, Grace Franklin, Steven Maxwell, Tyler, Father Samuel Franklin, Coach Shauna Miller, Maddie Delaney and the Lions belong to their creators. The town, every other character, all dialogue, art, music and code here are original to this project. Character bodies are generic stock 3D avatars and are not likenesses of any actor.</p>
+    <p class="prose">An unofficial, non-commercial fan game inspired by the series <em>The Body</em>. Anya Butler, Elise Zakaria, Lisbeth Anderson, Grace Franklin, Steven Maxwell, Tyler Santos, Father Franklin, Coach Miller, Maddie Delaney, Bailey and Brit Bradley, Michael and Theresa Franklin, Catherine and Leo Anderson, St. Mark's and the Lions belong to their creators. Every other character, all dialogue, art, music and code here are original to this project. Character bodies are generic stock 3D avatars and are not likenesses of any actor.</p>
     <p class="prose">Built with three.js. Brick, hardwood and water textures come from the three.js example library. People are Microsoft Rocketbox avatars with Rocketbox motion capture (MIT License, &copy; 2020 Microsoft). Grass texture from OpenGameArt (CC BY 3.0). HDR skies from Poly Haven (CC0). Everything else is generated in the browser.</p>
     <div class="row"><button class="ghost" data-close>Back</button></div>
   </div>
@@ -961,6 +961,18 @@ const GradeShader = {
     }`
 };
 
+// Scrubs NaN/Inf and clamps runaway HDR values before bloom: one bad pixel otherwise blurs into a black frame.
+const SanitizeShader = {
+  uniforms: { tDiffuse: { value: null } },
+  vertexShader: `varying vec2 vUv; void main(){ vUv = uv; gl_Position = projectionMatrix * modelViewMatrix * vec4(position,1.0); }`,
+  fragmentShader: `uniform sampler2D tDiffuse; varying vec2 vUv;
+    void main(){
+      vec4 c = texture2D(tDiffuse, vUv);
+      bool ok = c.r >= 0. && c.r < 6e4 && c.g >= 0. && c.g < 6e4 && c.b >= 0. && c.b < 6e4;
+      gl_FragColor = ok ? vec4(min(c.rgb, vec3(48.)), 1.) : vec4(0., 0., 0., 1.);
+    }`
+};
+let sanitizePass;
 let composer, renderPass, bloomPass, gradePass, outputPass, aoPass = null;
 function buildComposer() {
   const q = QUALITY[settings.quality];
@@ -988,6 +1000,7 @@ function buildComposer() {
     };
     composer.addPass(aoPass);
   }
+  sanitizePass = new ShaderPass(SanitizeShader); composer.addPass(sanitizePass);
   bloomPass = new UnrealBloomPass(new THREE.Vector2(w / 2, h / 2), .55, .55, .82); bloomPass.enabled = q.bloom; composer.addPass(bloomPass);
   outputPass = new OutputPass(); composer.addPass(outputPass);
   gradePass = new ShaderPass(GradeShader); gradePass.uniforms.uRes.value.set(w, h); composer.addPass(gradePass);
@@ -2048,7 +2061,7 @@ function buildBoathouse(B) {
   B.add(new THREE.CylinderGeometry(.006, .006, .9, 4), MAT.black, M(x, fy + h - .45, z)); B.box(.2, .28, .2, MAT.lampGlass, x, fy + h - 1.0, z);
   // a white ribbon nailed to the doorframe, and the initials scratched into it
   B.box(.04, .5, .02, MAT.paper, x + w / 2 - .2, fy + 2.2, z - 1.8, 0, 1);
-  addLightSource(x, fy + h - 1.1, z, 0xffa860, 8, 9, false, .3);
+  addLightSource(x, fy + h - 1.1, z, 0xffa860, 26, 12, false, .15);
   PLACES.boathouse = { x: x - 1, z: z + 1, r: 2.5, label: 'Boathouse' };
 }
 function buildClearing(B) {
@@ -2153,6 +2166,12 @@ function shadeLeaf(g) { // fake canopy occlusion: darker underneath and inside, 
   g.setAttribute('color', new THREE.BufferAttribute(c, 3)); return g;
 }
 // Point every normal of a leaf geometry away from the crown centre: cards then light like a soft volume instead of flat planes.
+// a zero-length or NaN normal turns into NaN in the lighting shader, and bloom smears one NaN pixel over the whole frame (the black flicker)
+function fixNormals(g) {
+  const n = g.attributes.normal; if (!n) return g;
+  for (let i = 0; i < n.count; i++) { const x = n.getX(i), y = n.getY(i), z = n.getZ(i), l = Math.hypot(x, y, z); if (!(l > .01)) n.setXYZ(i, 0, 1, 0); else n.setXYZ(i, x / l, y / l, z / l); }
+  n.needsUpdate = true; return g;
+}
 function crownNormals(g, cx, cy, cz, k = .8) {
   const p = g.attributes.position, n = g.attributes.normal, v = new THREE.Vector3(), o = new THREE.Vector3();
   for (let i = 0; i < p.count; i++) { v.set(p.getX(i) - cx, (p.getY(i) - cy) * 1.3, p.getZ(i) - cz).normalize(); o.set(n.getX(i), n.getY(i), n.getZ(i)).lerp(v, k).normalize(); n.setXYZ(i, o.x, o.y, o.z); }
@@ -2244,6 +2263,7 @@ function buildTrees() {
     const chunks = new Map();
     for (const t of list[kind]) { const k = Math.floor(t.x / CH) + ',' + Math.floor(t.z / CH); if (!chunks.has(k)) chunks.set(k, []); chunks.get(k).push(t); addCircleC(t.x, t.z, kind === 'oak' ? .45 : .35, 8); }
     for (const arr of chunks.values()) {
+      for (const k of ['trunk', 'fill', 'leaf']) if (!geo[k].userData.fixed) { fixNormals(geo[k]); geo[k].userData.fixed = true; }
       const tm = new THREE.InstancedMesh(geo.trunk, kind === 'birch' ? birchMat : trunkMat, arr.length);
       const fm = new THREE.InstancedMesh(geo.fill, leafMat, arr.length);
       const lm = new THREE.InstancedMesh(geo.leaf, cardMat[kind], arr.length);
@@ -2637,29 +2657,35 @@ class Character {
 
 /* ---------- cast ---------- */
 const CAST = {
-  // story cast, after Netflix's The Body (2004, the St. Mark's Lions). Looks follow the characters; bodies are stock avatars, not actor likenesses.
-  anya: { name: 'Anya', full: 'Anya Butler', role: 'Captain of the Lions', spec: { fem: true, skin: '#ecc8ac', hair: 'ponytail', hairCol: '#6e4a2c', outfit: 'lions', team: '#6e1519', eye: '#3e5a66' } },
-  elise: { name: 'Elise', full: 'Elise Zakaria', role: 'Co-captain of the Lions', spec: { fem: true, skin: '#c99a76', skinTone: '#c8976f', hair: 'long', hairCol: '#1d1511', outfit: 'lions', team: '#6e1519', eye: '#4a2e1c' } },
-  lisbeth: { name: 'Lisbeth', full: 'Lisbeth Anderson', role: 'New on the Lions', spec: { fem: true, skin: '#efd2bc', hair: 'long', hairCol: '#5a3a24', outfit: 'uniformF', accent: '#33293d', eye: '#4a5a3a' } },
-  steven: { name: 'Steven', full: 'Steven Maxwell', role: 'Varsity, #12', spec: { fem: false, skin: '#6a4330', hair: 'buzz', hairCol: '#120c0a', outfit: 'letterman', eye: '#2a1a10', build: 1.08 } },
-  tyler: { name: 'Tyler', full: 'Tyler', role: "Steven's best friend", spec: { fem: false, skin: '#b8865e', hair: 'short', hairCol: '#140e0b', outfit: 'letterman', eye: '#2a1a10', build: 1.04 } },
-  father: { name: 'Father Franklin', full: 'Father Samuel Franklin', role: "Chaplain · Grace's family", spec: { fem: false, skin: '#5e3a28', skinTone: '#6a432f', hair: 'buzz', hairCol: '#16110e', outfit: 'priest', height: 1.02, eye: '#2a1a10' } },
-  coach: { name: 'Coach Miller', full: 'Shauna Miller', role: 'Lions dance coach', spec: { fem: true, skin: '#f0cfb4', hair: 'ponytail', hairCol: '#d6b46e', outfit: 'coach', eye: '#4a6a8a', build: 1.0 } },
+  // story cast, after Netflix's The Body (2004, the St. Mark's Lions, Everett, New York). Hair, skin and build follow the
+  // characters (see LOOKS in 55_real.js); the bodies are stock Rocketbox avatars, not likenesses of the actors.
+  anya: { name: 'Anya', full: 'Anya Butler', role: 'Captain of the Lions', spec: { fem: true, skin: '#ecc9ad', hair: 'long', hairCol: '#a88152', outfit: 'lions', team: '#6e1519', eye: '#5a6a5a' } },
+  elise: { name: 'Elise', full: 'Elise Zakaria', role: 'Co-captain of the Lions', spec: { fem: true, skin: '#d9ae8e', hair: 'long', hairCol: '#2a1c14', outfit: 'lions', team: '#6e1519', eye: '#3a2a1c' } },
+  lisbeth: { name: 'Lisbeth', full: 'Lisbeth Anderson', role: 'New on the Lions', spec: { fem: true, skin: '#f1d3bf', hair: 'long', hairCol: '#4c3324', outfit: 'uniformF', accent: '#33293d', eye: '#4a3a2a' } },
+  steven: { name: 'Steven', full: 'Steven Maxwell', role: 'Varsity, #12', spec: { fem: false, skin: '#93603f', hair: 'curly', hairCol: '#120d0a', outfit: 'letterman', eye: '#2a1a10', build: 1.08 } },
+  tyler: { name: 'Tyler', full: 'Tyler Santos', role: "Steven's best friend", spec: { fem: false, skin: '#c4946c', hair: 'short', hairCol: '#100b09', outfit: 'letterman', eye: '#2a1a10', build: 1.0 } },
+  father: { name: 'Father Franklin', full: 'Father Franklin', role: 'Chaplain, St. Mark’s', spec: { fem: false, skin: '#5e3a28', hair: 'buzz', hairCol: '#0f0b09', outfit: 'priest', height: 1.03, eye: '#2a1a10' } },
+  coach: { name: 'Coach Miller', full: 'Coach Miller', role: 'Lions dance coach', spec: { fem: true, skin: '#d8a47c', hair: 'long', hairCol: '#9e7448', outfit: 'coach', eye: '#4a3a2a', build: 1.0 } },
   ruth: { name: 'Ruth Kowalski', role: "Editor, The St. Mark's Herald", spec: { fem: true, skin: '#f0d0b8', hair: 'bob', hairCol: '#a8461f', outfit: 'uniformF', accent: '#2f4a36', glasses: true, eye: '#3a5a3a' } },
-  dale: { name: 'Dale', role: "Owner, Dale's Diner", spec: { fem: false, skin: '#d09c7c', hair: 'buzz', hairCol: '#5a4a3a', outfit: 'apron', build: 1.25, eye: '#3a2a1e' } },
-  pruitt: { name: 'Mr. Pruitt', role: 'Campus security', spec: { fem: false, skin: '#9a6a4c', hair: 'buzz', hairCol: '#222', outfit: 'guard', build: 1.15, eye: '#2a1a10' } },
-  maddie: { name: 'Maddie', full: 'Maddie Delaney', role: 'Lions dancer', spec: { fem: true, skin: '#e9c9a6', hair: 'long', hairCol: '#0e0b0a', outfit: 'lions', team: '#6e1519', eye: '#2a1a10' } },
-  bridget: { name: 'Bridget', role: 'Lions dancer', spec: { fem: true, skin: '#f3d6c1', hair: 'ponytail', hairCol: '#d8b878', outfit: 'lions', team: '#6e1519', eye: '#4a6a8a' } },
-  nora: { name: 'Nora', role: 'Lions dancer, sophomore', spec: { fem: true, skin: '#e8bfa0', hair: 'bun', hairCol: '#5a3a22', outfit: 'lions', team: '#6e1519', eye: '#3a4a2a' } },
+  dale: { name: 'Dale', role: "Owner, Dale's Diner", spec: { fem: false, skin: '#b07a58', hair: 'short', hairCol: '#1a1410', outfit: 'apron', build: 1.1, eye: '#3a2a1e' } },
+  pruitt: { name: 'Mr. Pruitt', role: 'Campus security', spec: { fem: false, skin: '#e0b090', hair: 'buzz', hairCol: '#9a9a9a', outfit: 'guard', build: 1.15, eye: '#2a1a10' } },
+  maddie: { name: 'Maddie', full: 'Maddie Delaney', role: 'Lions dancer', spec: { fem: true, skin: '#e6c39e', hair: 'curly', hairCol: '#0c0908', outfit: 'lions', team: '#6e1519', eye: '#2a1a10' } },
+  bailey: { name: 'Bailey', full: 'Bailey Bradley', role: 'Lions dancer · Brit’s twin', spec: { fem: true, skin: '#5a3626', hair: 'long', hairCol: '#0c0908', outfit: 'lions', team: '#6e1519', eye: '#2a1a10' } },
+  brit: { name: 'Brit', full: 'Brit Bradley', role: 'Lions dancer · Bailey’s twin', spec: { fem: true, skin: '#5d3828', hair: 'long', hairCol: '#0c0908', outfit: 'lions', team: '#6e1519', eye: '#2a1a10' } },
+  // the families
+  catherine: { name: 'Mrs. Anderson', full: 'Catherine Anderson', role: "Lisbeth's mother", spec: { fem: true, skin: '#f2d6c4', hair: 'bob', hairCol: '#e8dcc2', outfit: 'coach', eye: '#4a6a8a', height: 1.02 } },
+  leo: { name: 'Leo', full: 'Leo Anderson', role: "Lisbeth's little brother", spec: { fem: false, skin: '#efcbb0', hair: 'curly', hairCol: '#4a3020', outfit: 'hoodie', accent: '#3a4a5a', eye: '#4a3a2a', height: .94 } },
+  michael: { name: 'Mr. Franklin', full: 'Michael Franklin', role: "Grace's father", spec: { fem: false, skin: '#4e3022', hair: 'buzz', hairCol: '#0e0a08', outfit: 'uniformM', eye: '#2a1a10', build: 1.12 } },
+  theresa: { name: 'Mrs. Franklin', full: 'Theresa Franklin', role: "Grace's mother", spec: { fem: true, skin: '#a8724c', hair: 'curly', hairCol: '#1a120d', outfit: 'uniformF', accent: '#4a3a3a', eye: '#2a1a10' } },
   // Grace Franklin lies in a coma at Mercy General. Something that looks exactly like her keeps walking out of the woods.
-  ghost: { name: 'Grace?', full: 'Grace Franklin', role: '', spec: { fem: true, skin: '#aaa', hair: 'curly', hairCol: '#0c0c0e', outfit: 'ghost', height: 1.0 } }
+  ghost: { name: 'Grace?', full: 'Grace Franklin', role: '', spec: { fem: true, skin: '#aaa', hair: 'curly', hairCol: '#86603c', outfit: 'ghost', height: 1.0 } }
 };
 for (const [id, c] of Object.entries(CAST)) c.spec.real = id;
 
 /* ============================== real assets (photo textures, HDR skies, rigged models) ============================== */
 const ASSETS = { base: 'assets/', env: {}, envKey: null, clips: {}, models: {}, ready: false, progress: 0 };
 // Character id -> rigged (Mixamo-style skeleton) glTF file in assets/. Any id from CAST works:
-// anya, elise, steven, father, coach, ruth, dale, pruitt, maddie, bridget, lisbeth, nora, ghost, plus 'photoreal' for the custom student.
+// any CAST id, plus 'photoreal' for the custom student.
 // Each one replaces the stylized model and is animated with the shared Mixamo library in assets/Xbot.glb.
 const REAL_MODELS = {};
 const texLoader = new THREE.TextureLoader(), rgbeLoader = new RGBELoader(), gltfLoader = new GLTFLoader();
@@ -2848,11 +2874,32 @@ class RealCharacter {
 
 /* ---------- realistic people: Microsoft Rocketbox avatars (MIT) with Rocketbox motion capture ---------- */
 // assets/people/<id>.glb, converted from the Rocketbox FBX files; anims_f / anims_m hold the shared clips.
-const PEOPLE_IDS = ['anya', 'elise', 'lisbeth', 'steven', 'coach', 'nora', 'maddie', 'bridget', 'tyler', 'father', 'ruth', 'pruitt', 'dale', 'ghost',
-  'kevin', 'lauren', 'marcus', 'priya', 'tom', 'sofia', 'custom_f', 'custom_m'];
-// which Rocketbox avatar each character wears (the files keep their original names)
-const PEOPLE_FILE = { steven: 'marcus', marcus: 'steven', tyler: 'danny', maddie: 'jen', lisbeth: 'tasha', ghost: 'marisol', coach: 'lauren', lauren: 'coach' };
-const PEOPLE_MALE = new Set(['steven', 'tyler', 'father', 'dale', 'pruitt', 'kevin', 'marcus', 'tom', 'custom_m']);
+// Who wears which Rocketbox body, and how it is recoloured to match the show's cast:
+// [avatar file, skin tone, hair colour, recolour hair painted on the scalp too]. Tones are sRGB; null keeps the avatar's own.
+const LOOKS = {
+  anya: ['bridget', '#ecc9ad', '#a88152', true],      // wavy dark-blonde
+  elise: ['anya', '#d9ae8e', '#2a1c14', true],        // dark brown, curtain bangs
+  lisbeth: ['elise', '#f1d3bf', '#4c3324', true],     // long straight brown, centre part
+  steven: ['marcus', '#93603f', '#120d0a', false],    // short dark curls
+  tyler: ['steven', '#c4946c', '#100b09', true],      // black, shaggy
+  father: ['father', '#5e3a28', '#0f0b09', true],     // close-cropped, clean-shaven
+  coach: ['coach', '#d8a47c', '#9e7448', true],       // long honey-brown waves, tanned
+  maddie: ['marisol', '#e6c39e', '#0c0908', true],    // long black hair
+  bailey: ['sofia', '#5a3626', '#0c0908', true],      // the Bradley twins: long black braids
+  brit: ['sofia', '#5d3828', '#0c0908', true],
+  ghost: ['tasha', '#be8c64', '#86603c', false],      // Grace: big light-brown curls
+  catherine: ['lauren', '#f2d6c4', '#e8dcc2', true],  // Lisbeth's mother, platinum blonde
+  leo: ['custom_m', '#efcbb0', null, false],          // Lisbeth's brother, dark brown hair
+  michael: ['dale', '#4e3022', '#0e0a08', true],      // Grace's father, full beard
+  theresa: ['priya', '#a8724c', '#1a120d', true],     // Grace's mother, dark curls
+  ruth: ['ruth', null, null], pruitt: ['pruitt', null, null], dale: ['danny', null, null],
+  // background students, named after the show's extras
+  benji: ['kevin', '#e9c6aa', '#c7a46a', true], melanie: ['jen', '#ecc8ac', '#7a5236', true], olivia: ['nora', '#f0d0b8', '#d2b07a', true],
+  claire: ['custom_f', '#e8c4a6', '#3a2618', true], eden: ['elise', '#eccab0', '#24170f', true], amy: ['coach', '#f0cfb8', '#7a3a1e', true],
+  custom_f: ['custom_f', null, null], custom_m: ['custom_m', null, null]
+};
+const PEOPLE_IDS = Object.keys(LOOKS);
+const PEOPLE_MALE = new Set(['steven', 'tyler', 'father', 'dale', 'pruitt', 'leo', 'michael', 'benji', 'custom_m']);
 const PEOPLE_GAIT = { f: { walk: 1.21, run: 2.77 }, m: { walk: 1.01, run: 2.88 } }; // metres per second the clips were captured at
 async function loadPeople(tick) {
   const [af, am] = await Promise.all([loadGLB('people/anims_f.glb'), loadGLB('people/anims_m.glb')]);
@@ -2863,7 +2910,7 @@ async function loadPeople(tick) {
   const first = Game.role ? [Game.role === 'custom' ? 'custom_' + (Game.custom?.build || 'f') : Game.role] : [];
   const order = [...new Set([...first, ...PEOPLE_IDS])];
   for (const id of order) {
-    const g = await loadGLB('people/' + (PEOPLE_FILE[id] || id) + '.glb'); tick();
+    const g = await loadGLB('people/' + (LOOKS[id] ? LOOKS[id][0] : id) + '.glb'); tick();
     if (!g) continue;
     ASSETS.models[id] = preparePerson(g, PEOPLE_MALE.has(id) ? 'm' : 'f');
     applyRealModel(id, ASSETS.models[id]);
@@ -2880,30 +2927,67 @@ function preparePerson(gltf, sex) {
     if (t.name !== 'Bip01.position') return t;
     const v = t.values.slice(); for (let i = 1; i < v.length; i += 3) v[i] *= k; return new THREE.VectorKeyframeTrack(t.name, t.times, v);
   }));
-  return { rb: true, scene: gltf.scene, clips, sex, gait: PEOPLE_GAIT[sex] };
+  return Object.assign({ rb: true, scene: gltf.scene, clips, sex, gait: PEOPLE_GAIT[sex] }, calibratePerson(gltf.scene));
 }
-// Recolour a Rocketbox texture in the shader: skin-coloured texels shift to the character's skin tone,
-// and on the body texture everything that isn't skin becomes the team colour (the Lions' warm-ups).
-const SKIN_REF = new THREE.Color('#d8a68c'); // the stock avatars' average skin, sRGB
-function tintPerson(m, tone, team) {
-  if (!tone && !team) return;
-  const uTone = new THREE.Vector3(1, 1, 1), uTeam = new THREE.Vector3(1, 1, 1);
-  if (tone) { const t = new THREE.Color(tone); uTone.set(t.r / SKIN_REF.r, t.g / SKIN_REF.g, t.b / SKIN_REF.b); }
+// Measure an avatar's own skin colour and hair brightness from its textures, so recolouring lands on the requested tone.
+const skinMask = (r, g, b) => { // r,g,b linear; mirrors the shader's mask
+  const sr = Math.sqrt(r), sg = Math.sqrt(g), sb = Math.sqrt(b), mx = Math.max(sr, sg, sb), mn = Math.min(sr, sg, sb);
+  const warm = sb <= sg + .02 && sg <= sr ? 1 : 0, hue = (sg - sb) / Math.max(sr - sb, 1e-3), sat = (mx - mn) / Math.max(mx, 1e-3);
+  return warm * smooth(.3, .42, mx) * (1 - smooth(.5, .66, hue)) * smooth(.07, .15, sat) * (1 - smooth(.6, .78, sat));
+};
+function texPixels(tex, n = 128) {
+  try { const c = document.createElement('canvas'); c.width = c.height = n; const g = c.getContext('2d', { willReadFrequently: true }); g.drawImage(tex.image, 0, 0, n, n); return g.getImageData(0, 0, n, n).data; } catch (e) { return null; }
+}
+function calibratePerson(root) {
+  let head = null, cards = null; const lin = v => Math.pow(v / 255, 2.2);
+  root.traverse(o => { if (!o.isMesh) return; for (const m of (Array.isArray(o.material) ? o.material : [o.material])) { if (/_head/i.test(m.name) && m.map) head = m.map; if (/opacity/i.test(m.name) && m.map) cards = m.map; } });
+  const out = { skinAvg: null, hairRef: .03 };
+  const hp = head && texPixels(head), n = 128;
+  if (hp) {
+    let w = 0, r = 0, g = 0, b = 0, hl = 0, hw = 0;
+    for (let i = 0; i < hp.length; i += 4) {
+      const R = lin(hp[i]), G = lin(hp[i + 1]), B = lin(hp[i + 2]); if (R + G + B < .004) continue;
+      const k = skinMask(R, G, B); w += k; r += R * k; g += G * k; b += B * k;
+      const px = (i / 4) % n, py = Math.floor(i / 4 / n); if (px < n * .3 && py < n * .3) continue;
+      const nk = 1 - k; hl += (.2126 * R + .7152 * G + .0722 * B) * nk; hw += nk;
+    }
+    if (w > 50) out.skinAvg = new THREE.Vector3(r / w, g / w, b / w);
+    if (hw > 50) out.hairRef = hl / hw;
+  }
+  const cp = cards && texPixels(cards);
+  if (cp) { let l = 0, c = 0; for (let i = 0; i < cp.length; i += 4) if (cp[i + 3] > 128) { l += .2126 * lin(cp[i]) + .7152 * lin(cp[i + 1]) + .0722 * lin(cp[i + 2]); c++; } if (c > 50) out.cardRef = l / c; }
+  return out;
+}
+// Recolour a Rocketbox texture in the shader. Skin-coloured texels shift to the character's skin tone; on the body texture
+// everything that isn't skin becomes the team colour (the Lions' warm-ups); hair (the cards, and the scalp painted on the head
+// texture outside the eye/mouth corner) takes the character's hair colour while keeping its strands' light and dark.
+const SKIN_REF = new THREE.Color('#d8a68c'); // fallback average skin of the stock avatars
+function tintPerson(m, o) {
+  const { tone, team, hair, hairRef = .03, skinAvg, part } = o; // part: 'card' | 'head' | 'body'
+  const doHair = hair && (part === 'card' || (part === 'head' && o.headHair));
+  if (!tone && !team && !doHair) return;
+  const uTone = new THREE.Vector3(1, 1, 1), uTeam = new THREE.Vector3(1, 1, 1), uHair = new THREE.Vector3(1, 1, 1);
+  if (tone) { const t = new THREE.Color(tone), ref = skinAvg || new THREE.Vector3(SKIN_REF.r, SKIN_REF.g, SKIN_REF.b); uTone.set(t.r / Math.max(ref.x, 1e-3), t.g / Math.max(ref.y, 1e-3), t.b / Math.max(ref.z, 1e-3)); }
   if (team) { const t = new THREE.Color(team); uTeam.set(t.r, t.g, t.b); }
+  if (doHair) { const t = new THREE.Color(hair); uHair.set(t.r, t.g, t.b); }
+  const card = part === 'card';
   m.onBeforeCompile = s => {
-    s.uniforms.uTone = { value: uTone }; s.uniforms.uTeam = { value: uTeam };
-    s.fragmentShader = 'uniform vec3 uTone; uniform vec3 uTeam;\n' + s.fragmentShader.replace('#include <map_fragment>', `#include <map_fragment>
+    s.uniforms.uTone = { value: uTone }; s.uniforms.uTeam = { value: uTeam }; s.uniforms.uHair = { value: uHair }; s.uniforms.uHairRef = { value: Math.max(hairRef, 1e-3) };
+    s.fragmentShader = 'uniform vec3 uTone; uniform vec3 uTeam; uniform vec3 uHair; uniform float uHairRef;\n' + s.fragmentShader.replace('#include <map_fragment>', `#include <map_fragment>
       {
         vec3 sg = sqrt(max(diffuseColor.rgb, vec3(0.)));
         float mx = max(sg.r, max(sg.g, sg.b)), mn = min(sg.r, min(sg.g, sg.b));
         float warm = step(sg.b, sg.g + .02) * step(sg.g, sg.r);
         float hue = (sg.g - sg.b) / max(sg.r - sg.b, 1e-3), sat = (mx - mn) / max(mx, 1e-3);
-        float skin = warm * smoothstep(.3, .42, mx) * (1. - smoothstep(.5, .66, hue)) * smoothstep(.07, .15, sat) * (1. - smoothstep(.6, .78, sat));
-        ${tone ? 'diffuseColor.rgb = mix(diffuseColor.rgb, diffuseColor.rgb * uTone, skin);' : ''}
-        ${team ? 'float lum = dot(diffuseColor.rgb, vec3(.2126, .7152, .0722)); diffuseColor.rgb = mix(diffuseColor.rgb, uTeam * clamp(.35 + lum * 5., .3, 2.2), 1. - skin);' : ''}
+        float skin = ${card ? '0.' : 'warm * smoothstep(.3, .42, mx) * (1. - smoothstep(.5, .66, hue)) * smoothstep(.07, .15, sat) * (1. - smoothstep(.6, .78, sat))'};
+        float lum = dot(diffuseColor.rgb, vec3(.2126, .7152, .0722));
+        ${tone && !card ? 'diffuseColor.rgb = mix(diffuseColor.rgb, diffuseColor.rgb * uTone, skin);' : ''}
+        ${team && part === 'body' ? 'diffuseColor.rgb = mix(diffuseColor.rgb, uTeam * clamp(.35 + lum * 5., .3, 2.2), 1. - skin);' : ''}
+        ${doHair ? `float hw = ${card ? '1.' : '(1. - skin) * (1. - step(vMapUv.x, .3) * step(vMapUv.y, .3)) * step(.002, lum)'};
+        diffuseColor.rgb = mix(diffuseColor.rgb, uHair * clamp(lum / uHairRef, .3, 2.4), hw);` : ''}
       }`);
   };
-  m.customProgramCacheKey = () => 'tint' + (tone || '') + (team || '');
+  m.customProgramCacheKey = () => ['tint', part, tone, team, doHair ? hair : '', hairRef.toFixed(4)].join('|');
 }
 class PersonCharacter {
   constructor(entry, spec = {}) {
@@ -2921,8 +3005,11 @@ class PersonCharacter {
         const c = m.clone();
         if (c.map) c.map.anisotropy = maxAniso;
         if (/opacity/i.test(c.name)) { c.transparent = false; c.alphaTest = .42; c.alphaToCoverage = true; c.side = THREE.DoubleSide; } // hair cards
-        if (ghost) { c.color.set(/opacity/i.test(c.name) ? '#1a1a1e' : '#8c96a2'); c.emissive = new THREE.Color('#2c3646'); c.emissiveIntensity = .45; c.roughness = .25; }
-        else if (!/opacity|equipment/i.test(c.name)) tintPerson(c, this.spec.skinTone, /_body/i.test(c.name) ? this.spec.team : null);
+        if (ghost) { c.color.set(/opacity/i.test(c.name) ? '#6a5a4c' : '#8c96a2'); c.emissive = new THREE.Color('#2c3646'); c.emissiveIntensity = .45; c.roughness = .25; }
+        else if (!/equipment/i.test(c.name)) {
+          const L = LOOKS[this.spec.real] || [], part = /opacity/i.test(c.name) ? 'card' : /_head/i.test(c.name) ? 'head' : 'body';
+          tintPerson(c, { tone: this.spec.skinTone || L[1], team: part === 'body' ? this.spec.team : null, hair: L[2], headHair: L[3], skinAvg: entry.skinAvg, hairRef: part === 'card' ? (entry.cardRef || entry.hairRef) : entry.hairRef, part });
+        }
         this.mats.push(c); return c;
       });
       if (o.material.length === 1) o.material = o.material[0];
@@ -3285,8 +3372,10 @@ function spawnNPCs() {
   new NPC('coach', CAST.coach, { story: true });
   new NPC('ruth', CAST.ruth, { story: true });
   new NPC('dale', CAST.dale, { story: true });
-  for (const k of ['maddie', 'bridget', 'nora']) new NPC(k, CAST[k], { wander: false });
-  const names = [['kevin', 'Kevin', false], ['lauren', 'Lauren', true], ['marcus', 'Marcus', false], ['priya', 'Priya', true], ['tom', 'Tom', false], ['sofia', 'Sofia', true]];
+  for (const k of ['maddie', 'bailey', 'brit']) new NPC(k, CAST[k], { wander: false });
+  // the families, at home on Maple Row: the Andersons' porch and the Franklins' vigil
+  for (const k of ['catherine', 'leo', 'michael', 'theresa']) new NPC(k, CAST[k], { story: true });
+  const names = [['benji', 'Benji', false], ['melanie', 'Melanie', true], ['olivia', 'Olivia', true], ['claire', 'Claire', true], ['eden', 'Eden', true], ['amy', 'Amy', true]];
   const r = mulberry32(99);
   names.forEach(([id, nm, fem], i) => {
     const sp = { fem, skin: SKINS[Math.floor(r() * SKINS.length)], hairCol: HAIRS[Math.floor(r() * 6)], hair: fem ? ['long', 'bob', 'ponytail', 'bun', 'curly'][i % 5] : ['short', 'buzz', 'curly', 'short'][i % 4], outfit: fem ? (i % 3 === 0 ? 'hoodie' : 'uniformF') : (i % 3 === 1 ? 'hoodie' : 'uniformM'), accent: i % 3 === 0 || i % 3 === 1 ? pick(['#5a5c60', '#2f4a36', '#5a4a6e', '#7e1d20']) : null, height: .96 + r() * .08, eye: '#3a2a1e' };
@@ -3306,9 +3395,11 @@ function defaultCast() {
   N.steven.place(-38, 66, -.6); N.father.place(-70, 0, Math.PI / 2); N.coach.place(70, 4, -Math.PI / 2);
   N.ruth.place(3, -24.5, 0); N.dale.place(-148, 165.4, Math.PI);
   const s0 = World.seats[0], s1 = World.seats[1];
-  N.maddie.place(s0.x, s0.z, s0.yaw, { sit: true, y: 0 }); N.bridget.place(s0.x + 1.6, s0.z + .9, s0.yaw + 2.4);
-  N.lisbeth.place(66, 57.85, 0, { sit: true, y: 1.35 }); N.tyler.place(-42.5, 67.5, 2.2); N.nora.place(s1.x, s1.z, s1.yaw, { sit: true, y: 0 });
+  N.maddie.place(s0.x, s0.z, s0.yaw, { sit: true, y: 0 }); N.bailey.place(s0.x + 1.6, s0.z + .9, s0.yaw + 2.4);
+  N.lisbeth.place(66, 57.85, 0, { sit: true, y: 1.35 }); N.tyler.place(-42.5, 67.5, 2.2); N.brit.place(s1.x, s1.z, s1.yaw, { sit: true, y: 0 });
   N.pruitt.place(-30, 62, 0);
+  N.catherine.place(-269.4, 123.4, 0); N.leo.place(-265.5, 127.5, .5);
+  N.michael.place(-201.9, 158.5, Math.PI); N.theresa.place(-205.3, 158.5, Math.PI);
   for (const n of NPCList) { n.setVisible(!['ghost', 'menuGirl'].includes(n.id)); n.dancing = false; n.talking = false; n.forceYaw = null; n.hidden = false; n.pending = null; if (n.def.role === 'Student') n.wander = true; }
 }
 
@@ -3493,13 +3584,17 @@ const CHAT = {
   ruth: { custom: ['Tape. Quotes. Truth. In that order.', "If anyone asks, the camcorder is for the yearbook."], any: ["The Herald doesn't print rumors. We print sources who have rumors.", "Funny how the whole team has the exact same version of Halloween."] },
   dale: { any: ["Kitchen's open till two. Fries are always on.", "Half the Lions were in here Halloween night till midnight. Then none of them were. Then the ambulance went by.", "Sit anywhere. Not the corner booth. That was the Franklin girl's booth."] },
   pruitt: { any: ['After ten, these grounds are closed. I mean that.', "Saw candles in the woods on Halloween. Called it in. By the time anyone came, there was a girl on a stretcher."] },
-  dancer: { anya: ["Captain. Are we still doing the halftime show?", "I keep dreaming about the clearing. Do you dream about it?", "Nora won't stop crying in the bathroom."], elise: ["Elise, did you really see her? Don't answer. I don't want to know.", "Coach says if you fall again you're off the team."], lisbeth: ["Nice of you to join us. Again.", "We're all supposed to be nice to you now. Anya said."], steven: ["Steven! Tell Anya we need her. She's not picking up.", "Hi Steven. Bye Steven."], custom: ["We're not allowed to talk to the Herald.", "Ask Anya. Everyone always asks Anya."] },
-  student: { anya: ['Captain! Is it true about Grace?', 'Go Lions, I guess.', "My mom says you're lucky nobody's been arrested."], elise: ["...That's her. She's the one who keeps seeing things.", "Hey, are you okay? Like actually okay?", 'Witch. ...Sorry. Kevin dared me.'], lisbeth: ["You're the one who got Grace's spot, right?", 'Pretty convenient, is all anyone is saying.', 'Do they really do a whole devil thing in the woods?'], steven: ['Nice game Friday, twelve.', 'Dude. Your girlfriend is scary right now.', "Heard you don't remember Halloween. Lucky."], custom: ["You're the new kid, right? Pick a side fast.", 'Herald? Nobody reads the Herald.', "Rule one at St. Mark's: the woods are off limits. Rule two: everyone goes anyway."] }
+  catherine: { lisbeth: ["Honey, you were out late again. Don't tell me it was practice.", "A police officer called. I told him you were home on Halloween. You were home. Weren't you?", "Your father would have known what to say to you. I never do."], any: ["Lisbeth doesn't tell me anything anymore. Is she eating? Is she sleeping? Does anyone know?", "We moved to Everett for a fresh start. It was supposed to be quiet here.", "If you see Leo, send him home. It's getting dark so early now."] },
+  leo: { lisbeth: ["Mom's on the phone with Grandma again. About you.", "I heard you crying last night. I won't tell.", "There was a girl at the edge of the woods behind our yard. She was looking at your window."], any: ["My sister's been weird since Halloween. Weirder.", "I saw a girl standing by the trees last night. No coat. It was freezing.", "Are you on the dance team? Lisbeth says the dance team is basically a cult."] },
+  michael: { anya: ["You were her captain. You were supposed to look out for her.", "Grace thought the world of you. I hope you know that."], any: ["The doctors say to talk to her. So we talk to her. Every night.", "Somebody was with my daughter in those woods. Somebody knows what happened.", "Thank you for the candles. Grace would be embarrassed by all the fuss."] },
+  theresa: { elise: ["Elise. Grace talked about you all the time. She said you were kind to her.", "Will you come see her? At Mercy? I think she'd know you were there."], any: ["She practised that routine in our living room every night for a month.", "Grace kept a diary. The police have it now. I keep wondering what's in it.", "Please. If you know anything, anything at all..."] },
+  dancer: { anya: ["Captain. Are we still doing the halftime show?", "I keep dreaming about the clearing. Do you dream about it?", "Brit won't stop crying in the bathroom."], elise: ["Elise, did you really see her? Don't answer. I don't want to know.", "Coach says if you fall again you're off the team."], lisbeth: ["Nice of you to join us. Again.", "We're all supposed to be nice to you now. Anya said."], steven: ["Steven! Tell Anya we need her. She's not picking up.", "Hi Steven. Bye Steven."], custom: ["We're not allowed to talk to the Herald.", "Ask Anya. Everyone always asks Anya."] },
+  student: { anya: ['Captain! Is it true about Grace?', 'Go Lions, I guess.', "My mom says you're lucky nobody's been arrested."], elise: ["...That's her. She's the one who keeps seeing things.", "Hey, are you okay? Like actually okay?", 'Witch. ...Sorry. Benji dared me.'], lisbeth: ["You're the one who got Grace's spot, right?", 'Pretty convenient, is all anyone is saying.', 'Do they really do a whole devil thing in the woods?'], steven: ['Nice game Friday, twelve.', 'Dude. Your girlfriend is scary right now.', "Heard you don't remember Halloween. Lucky."], custom: ["You're the new kid, right? Pick a side fast.", 'Herald? Nobody reads the Herald.', "Rule one at St. Mark's: the woods are off limits. Rule two: everyone goes anyway."] }
 };
 function chatterFor(npc) {
   const r = Game.role; const id = npc.id;
   let pool = CHAT[id] ? (CHAT[id][r] || CHAT[id].any) : null;
-  if (!pool && ['maddie', 'bridget', 'nora', 'lisbeth'].includes(id)) pool = CHAT.dancer[r];
+  if (!pool && ['maddie', 'bailey', 'brit', 'lisbeth'].includes(id)) pool = CHAT.dancer[r];
   if (!pool) pool = CHAT.student[r] || CHAT.student.custom;
   const line = pool[npc.lineIdx++ % pool.length];
   return [[id, line]];
@@ -3522,13 +3617,13 @@ function talkPlace(id) { return () => NPCS[id] ? { x: NPCS[id].pos.x, z: NPCS[id
 const MISSIONS = {
   anya: [
     { title: 'Captain', blurb: 'Three days since Halloween. Grace Franklin is still in a coma at Mercy General. The Lions still have a halftime show on Friday.', hour: 16.6, spawn: [-10, 18, Math.PI / 2],
-      cast: N => { N.coach.place(...SPOT.gymCoach); N.lisbeth.place(56, 8, Math.PI / 2); ['maddie', 'bridget', 'nora'].forEach((k, i) => N[k].place(SPOT.dancers[i][0], SPOT.dancers[i][1], Math.PI / 2)); },
+      cast: N => { N.coach.place(...SPOT.gymCoach); N.lisbeth.place(56, 8, Math.PI / 2); ['maddie', 'bailey', 'brit'].forEach((k, i) => N[k].place(SPOT.dancers[i][0], SPOT.dancers[i][1], Math.PI / 2)); },
       obj: [
         { type: 'goto', place: () => P.gym_floor, text: 'Get to the gym. Practice started five minutes ago.' },
         { type: 'talk', npc: 'coach', text: 'Talk to Coach Miller', dlg: [
           ['coach', 'Captain. Nice of you to join us.'], ['me', 'Sorry, Coach.'],
           ['coach', "I talked to Grace's mother this morning. No change. They're saying it could be weeks."],
-          ['coach', "Half your girls look like they haven't slept since Sunday. Nora threw up in the locker room. And the police want a list of who was at the Halloween party. Is there anything you want to tell me before they ask you?"],
+          ['coach', "Half your girls look like they haven't slept since Sunday. Brit threw up in the locker room. And the police want a list of who was at the Halloween party. Is there anything you want to tell me before they ask you?"],
           { choice: [{ t: "She took something at a party. We didn't know.", rel: { lions: 1 }, flag: 'toldStory', then: [['coach', "...Okay. That's what everyone keeps saying. Word for word."], ['coach', 'From the top. For Grace.']] }, { t: "Can we just dance, Coach? Please.", rel: { lions: -1 }, then: [['coach', 'You get one routine to make me believe you. Lead it.']] }] }
         ] },
         { type: 'rhythm', diff: 1, text: 'Lead the routine' },
@@ -3588,7 +3683,7 @@ const MISSIONS = {
   ],
   elise: [
     { title: 'Rehearsal', blurb: "Practice. Eight counts at a time. Don't look at the corner where Grace used to stand.", hour: 16.6, spawn: [30, 2, Math.PI / 2],
-      cast: N => { N.coach.place(...SPOT.gymCoach); N.anya.place(64, -3, -2.6); ['maddie', 'bridget', 'lisbeth', 'nora'].forEach((k, i) => N[k].place(SPOT.dancers[i][0], SPOT.dancers[i][1], Math.PI / 2)); },
+      cast: N => { N.coach.place(...SPOT.gymCoach); N.anya.place(64, -3, -2.6); ['maddie', 'bailey', 'lisbeth', 'brit'].forEach((k, i) => N[k].place(SPOT.dancers[i][0], SPOT.dancers[i][1], Math.PI / 2)); },
       obj: [
         { type: 'goto', place: () => P.gym_floor, text: 'Get to practice in the gym' },
         { type: 'rhythm', diff: 2, text: 'Dance the routine' },
@@ -3607,11 +3702,11 @@ const MISSIONS = {
         { type: 'vision', place: () => P.clearing, text: 'Stay in the clearing', after: 'You signed it. You remember signing it. You do not remember what happened after.' }
       ], end: 'You look at the Polaroid again on the walk home. In it, Grace is looking straight at the camera. In the one you remember, she was looking at Anya.' },
     { title: 'Rumors', blurb: "Thursday lunch. Everyone at St. Mark's has a theory about Grace, and most of them are about you.", hour: 12.4, spawn: [0, 34, Math.PI],
-      cast: N => { N.kevin.place(-6, 14, 2, { wander: false }); N.lauren.place(14, -2, -1, { wander: false }); N.tyler.place(-22, -22, 0, { wander: false }); N.steven.place(...SPOT.bleacherSit, { sit: true, y: 1.35 }); },
+      cast: N => { N.benji.place(-6, 14, 2, { wander: false }); N.melanie.place(14, -2, -1, { wander: false }); N.tyler.place(-22, -22, 0, { wander: false }); N.steven.place(...SPOT.bleacherSit, { sit: true, y: 1.35 }); },
       obj: [
-        { type: 'talkN', npcs: ['kevin', 'lauren', 'tyler'], text: 'Find out what people are saying', dlgs: {
-          kevin: [['kevin', "Is it true you guys did a devil thing in the woods? Like, a real one? With a goat?"], { choice: [{ t: 'There was no goat, Kevin.' }, { t: 'Ask yourself where you were Halloween night.', then: [['kevin', '...At home. Watching a movie. Why are you looking at me like that?']] }] }],
-          lauren: [['lauren', "My mom says Grace's parents are going to sue the school. Or the diocese. Or the whole team."], { choice: [{ t: 'They should.' }, { t: "It wasn't the school's fault.", then: [['lauren', "Then whose was it?"], ['narr', "You don't answer. She steps back from you like it's catching."]] }] }],
+        { type: 'talkN', npcs: ['benji', 'melanie', 'tyler'], text: 'Find out what people are saying', dlgs: {
+          benji: [['benji', "Is it true you guys did a devil thing in the woods? Like, a real one? With a goat?"], { choice: [{ t: 'There was no goat, Benji.' }, { t: 'Ask yourself where you were Halloween night.', then: [['benji', '...At home. Watching a movie. Why are you looking at me like that?']] }] }],
+          melanie: [['melanie', "My mom says Grace's parents are going to sue the school. Or the diocese. Or the whole team."], { choice: [{ t: 'They should.' }, { t: "It wasn't the school's fault.", then: [['melanie', "Then whose was it?"], ['narr', "You don't answer. She steps back from you like it's catching."]] }] }],
           tyler: [['tyler', "Steven's telling everyone you girls made it all up. The ghost stuff. For attention."], ['tyler', "Between us? He doesn't remember anything after ten that night. It's freaking him out."], { choice: [{ t: 'Steven says a lot of things.', rel: { steven: -1 } }, { t: 'Maybe we did make it up.', then: [['tyler', '...Seriously?'], ['narr', 'You let him wonder.']] }] }]
         } },
         { type: 'talk', npc: 'steven', text: 'Find Steven on the bleachers', dlg: [
@@ -3638,7 +3733,7 @@ const MISSIONS = {
   ],
   lisbeth: [
     { title: 'The Open Spot', blurb: "Two girls tried out for one spot on the Lions. Grace got it. Now Grace is at Mercy General and Coach Miller has put you in her place.", hour: 16.6, spawn: [30, 2, Math.PI / 2],
-      cast: N => { N.coach.place(...SPOT.gymCoach); N.anya.place(64, -3, -2.6); ['maddie', 'bridget', 'nora'].forEach((k, i) => N[k].place(SPOT.dancers[i][0], SPOT.dancers[i][1], Math.PI / 2)); },
+      cast: N => { N.coach.place(...SPOT.gymCoach); N.anya.place(64, -3, -2.6); ['maddie', 'bailey', 'brit'].forEach((k, i) => N[k].place(SPOT.dancers[i][0], SPOT.dancers[i][1], Math.PI / 2)); },
       obj: [
         { type: 'goto', place: () => P.gym_floor, text: 'Get to practice. Your first one in Grace\'s spot.' },
         { type: 'talk', npc: 'coach', text: 'Report to Coach Miller', dlg: [
@@ -3982,7 +4077,7 @@ const Missions = {
   async runRhythm(o) {
     Game.busy = true; Player.frozen = true;
     const sp = SPOT.gymMe; placePlayer(sp[0], sp[1], sp[2]);
-    const dancers = ['maddie', 'bridget', 'lisbeth', 'nora', 'anya', 'elise'].map(k => NPCS[k]).filter(n => n.visible && Math.hypot(n.pos.x - 60, n.pos.z) < 12);
+    const dancers = ['maddie', 'bailey', 'lisbeth', 'brit', 'anya', 'elise'].map(k => NPCS[k]).filter(n => n.visible && Math.hypot(n.pos.x - 60, n.pos.z) < 12);
     dancers.forEach((n, i) => { const d = SPOT.dancers[i % SPOT.dancers.length]; n.place(d[0], d[1], Math.PI / 2); n.dancing = true; });
     letterbox(true); Player.dancing = true;
     const res = await Rhythm.play(o.diff);
@@ -4402,7 +4497,7 @@ function setPreview(spec) {
 }
 function selectScene() {
   setHour(18.35); defaultCast(); for (const n of NPCList) n.setVisible(false);
-  ['maddie', 'bridget', 'nora', 'kevin', 'lauren'].forEach(k => NPCS[k].setVisible(true));
+  ['maddie', 'bailey', 'brit', 'benji', 'melanie'].forEach(k => NPCS[k].setVisible(true));
   World.spotPreview.intensity = 26; World.spotPreview.target.updateMatrixWorld();
   Shot.active = false;
   if (innerWidth < 720) camOverride(new THREE.Vector3(1.0, 1.5, 14.6), new THREE.Vector3(1.55, .55, 10.6), 3, true);
