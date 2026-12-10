@@ -100,7 +100,7 @@ function applyRealModel(id, m) {
   if (CAST[id]) CAST[id].spec.real = id;
   // every NPC built from this spec (story cast, students, the menu girl) swaps to the realistic body
   for (const n of NPCList) {
-    if ((n.def.spec.real || n.id) !== id || n.char.real) continue;
+    if ((n.def.spec.real || n.id) !== id || n.char.real || n.riding) continue;
     n.def.spec.real = id;
     const old = n.char, vis = old.root.visible; n.char = makeCharacter(n.def.spec); scene.add(n.char.root); n.char.root.visible = vis;
     n.char.root.position.copy(old.root.position); n.char.root.rotation.y = old.root.rotation.y;
@@ -193,16 +193,17 @@ class RealCharacter {
 // assets/people/<id>.glb, converted from the Rocketbox FBX files; anims_f / anims_m hold the shared clips.
 // Who wears which Rocketbox body, and how it is recoloured to match the show's cast:
 // [avatar file, skin tone, hair colour, recolour hair painted on the scalp too]. Tones are sRGB; null keeps the avatar's own.
+// Hairstyles can't move between bodies (most of the hair volume is part of each head mesh), so bodies are picked for their hair.
 const LOOKS = {
-  anya: ['bridget', '#ecc9ad', '#a88152', true],      // wavy dark-blonde
+  anya: ['elise', '#ecc9ad', '#b08a58', true],       // long, loose dark-blonde hair
   elise: ['anya', '#d9ae8e', '#2a1c14', true],        // dark brown, curtain bangs
-  lisbeth: ['elise', '#f1d3bf', '#4c3324', true],     // long straight brown, centre part
+  lisbeth: ['coach', '#f1d3bf', '#4c3324', true],    // brown hair pulled back for practice
   steven: ['marcus', '#93603f', '#120d0a', false],    // short dark curls
   tyler: ['steven', '#c4946c', '#100b09', true],      // black, shaggy
   father: ['father', '#5e3a28', '#0f0b09', true],     // close-cropped, clean-shaven
-  coach: ['coach', '#d8a47c', '#9e7448', true],       // long honey-brown waves, tanned
+  coach: ['custom_f', '#d8a47c', '#9e7448', true],   // honey-brown hair pinned up, tanned
   maddie: ['marisol', '#e6c39e', '#0c0908', true],    // long black hair
-  bailey: ['sofia', '#5a3626', '#0c0908', true],      // the Bradley twins: long black braids
+  bailey: ['sofia', '#5a3626', '#0c0908', true],      // the Bradley twins: long black hair
   brit: ['sofia', '#5d3828', '#0c0908', true],
   ghost: ['tasha', '#be8c64', '#86603c', false],      // Grace: big light-brown curls
   catherine: ['lauren', '#f2d6c4', '#e8dcc2', true],  // Lisbeth's mother, platinum blonde
@@ -212,7 +213,7 @@ const LOOKS = {
   ruth: ['ruth', null, null], pruitt: ['pruitt', null, null], dale: ['danny', null, null],
   // background students, named after the show's extras
   benji: ['kevin', '#e9c6aa', '#c7a46a', true], melanie: ['jen', '#ecc8ac', '#7a5236', true], olivia: ['nora', '#f0d0b8', '#d2b07a', true],
-  claire: ['custom_f', '#e8c4a6', '#3a2618', true], eden: ['elise', '#eccab0', '#24170f', true], amy: ['coach', '#f0cfb8', '#7a3a1e', true],
+  claire: ['nora', '#e8c4a6', '#3a2618', true], eden: ['custom_f', '#eccab0', '#24170f', true], amy: ['sofia', '#f0cfb8', '#7a3a1e', true],
   custom_f: ['custom_f', null, null], custom_m: ['custom_m', null, null]
 };
 const PEOPLE_IDS = Object.keys(LOOKS);
@@ -333,12 +334,21 @@ class PersonCharacter {
     });
     this.root.add(model); this.model = model;
     this.bones = {}; model.traverse(o => { if (o.isBone) this.bones[o.name] = o; });
+    if (this.spec.outfit === 'priest') this.addCollar();
     this.mixer = new THREE.AnimationMixer(model); this.actions = {}; this.w = {};
     for (const [k, clip] of Object.entries(entry.clips)) {
       const a = this.mixer.clipAction(clip); a.play(); a.time = Math.random() * clip.duration; a.setEffectiveWeight(k === 'idle' ? 1 : 0); this.actions[k] = a; this.w[k] = k === 'idle' ? 1 : 0;
     }
     this.lookT = 6 + Math.random() * 14; this.looking = 0;
     this.root.traverse(m => { if (m.isMesh) m.userData.char = this; });
+  }
+  // a white tab collar at the throat, and the suit dyed clerical black (see CAST.father.spec.team)
+  addCollar() {
+    const neck = this.bones.Bip01_Neck; if (!neck) return;
+    this.model.updateMatrixWorld(true);
+    const head = this.bones.Bip01_Head, hp = head.getWorldPosition(new THREE.Vector3()), np = neck.getWorldPosition(new THREE.Vector3());
+    const m = new THREE.Mesh(new THREE.BoxGeometry(.026, .02, .006), new THREE.MeshStandardMaterial({ color: 0xf4f2ec, roughness: .5 }));
+    m.position.set(np.x, lerp(np.y, hp.y, .55), np.z + .062); this.model.add(m); neck.attach(m); this.mats.push(m.material);
   }
   setOpacity(a) { for (const m of this.mats) { m.transparent = a < 1; m.opacity = a; m.depthWrite = true; } }
   dispose() { this.root.removeFromParent(); this.mixer.stopAllAction(); this.mats.forEach(m => m.dispose()); }

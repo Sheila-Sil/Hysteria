@@ -23,6 +23,7 @@ class NPC {
   goTo(x, z, speed, cb) { this.target = [x, z]; this.moveSpeed = speed || this.walkSpeed; this.onArrive = cb || null; this.sit = false; }
   update(dt) {
     if (!this.visible) return;
+    if (this.riding) { this.pos.copy(this.riding.pos); this.char.mode = 'sit'; this.char.speed = 0; this.char.update(dt); return; }
     if (this.pending) {
       const [x, z] = this.pending; const far = d => d > 35;
       const dHere = this.pos.distanceTo(camera.position), dThere = Math.hypot(x - camera.position.x, z - camera.position.z);
@@ -98,6 +99,39 @@ function defaultCast() {
   for (const n of NPCList) { n.setVisible(!['ghost', 'menuGirl'].includes(n.id)); n.dancing = false; n.talking = false; n.forceYaw = null; n.hidden = false; n.pending = null; if (n.def.role === 'Student') n.wander = true; }
 }
 
+// No two people on the same spot: anyone standing (or seated) inside someone the scene placed on purpose is moved
+// to the nearest free wander point. Run after every cast.
+function resolveOverlaps(keep = new Set()) {
+  const vis = NPCList.filter(n => n.visible && !n.ghost && n.id !== 'menuGirl');
+  const clash = (a, b) => Math.hypot(a.pos.x - b.pos.x, a.pos.z - b.pos.z) < .8 && Math.abs((a.sit ? a.seatY : a.pos.y) - (b.sit ? b.seatY : b.pos.y)) < 1.2;
+  const busy = (x, z, self) => vis.some(o => o !== self && Math.hypot(o.pos.x - x, o.pos.z - z) < 1.6) || Math.hypot(Player.pos.x - x, Player.pos.z - z) < 1.6;
+  for (let i = 0; i < vis.length; i++) for (let j = i + 1; j < vis.length; j++) {
+    const a = vis[i], b = vis[j]; if (!clash(a, b)) continue;
+    const mover = keep.has(a) && !keep.has(b) ? b : keep.has(b) && !keep.has(a) ? a : (b.story && !a.story ? a : b);
+    let spot = null;
+    for (let r = 1.4; r < 6 && !spot; r += .8) for (let k = 0; k < 8 && !spot; k++) { const an = k / 8 * TAU, x = mover.pos.x + Math.cos(an) * r, z = mover.pos.z + Math.sin(an) * r; if (!busy(x, z, mover) && Math.abs(groundAt(x, z) - groundAt(mover.pos.x, mover.pos.z)) < .4 && !inSolid(x, z)) spot = [x, z]; }
+    if (!spot) { const w = WANDER.filter(w => !busy(w[0], w[1], mover)).sort((p, q) => Math.hypot(p[0] - mover.pos.x, p[1] - mover.pos.z) - Math.hypot(q[0] - mover.pos.x, q[1] - mover.pos.z))[0]; if (w) spot = w; }
+    if (spot) mover.place(spot[0], spot[1], mover.yaw, { wander: mover.wander });
+  }
+}
+// is there a wall or prop at this point (feet height)?
+function inSolid(x, z) { const p = new THREE.Vector3(x, groundAt(x, z), z); const q = p.clone(); resolveCircle(q, .3, p.y, 1.7, .55); return Math.hypot(q.x - x, q.z - z) > .05; }
+// soft personal space while people walk around (and around you)
+function separateNPCs(dt) {
+  const L = NPCList; for (let i = 0; i < L.length; i++) {
+    const a = L[i]; if (!a.visible || a.sit || a.ghost || a.noCollide || a.talking || a.dancing || a.riding) continue;
+    for (let j = 0; j < L.length; j++) {
+      const b = L[j]; if (b === a || !b.visible || b.ghost || b.riding) continue;
+      const dx = a.pos.x - b.pos.x, dz = a.pos.z - b.pos.z, d = Math.hypot(dx, dz), min = .62;
+      if (d < min && d > 1e-4) { const push = (min - d) * (b.sit || b.talking ? 1 : .5); a.pos.x += dx / d * push; a.pos.z += dz / d * push; }
+      else if (d <= 1e-4) a.pos.x += .05;
+    }
+    if (!Player.car) { const dx = a.pos.x - Player.pos.x, dz = a.pos.z - Player.pos.z, d = Math.hypot(dx, dz); if (d < .6 && d > 1e-4) { a.pos.x += dx / d * (.6 - d); a.pos.z += dz / d * (.6 - d); } }
+    resolveCircle(a.pos, .3, a.pos.y, 1.7, .55);
+    a.char.root.position.x = a.pos.x; a.char.root.position.z = a.pos.z;
+  }
+}
+
 /* ============================== security guard ============================== */
 const Guard = { sus: 0, chase: false, lastSeen: null, route: [[-50, -20], [50, -20], [52, -60], [-52, -60], [-50, -20], [-20, 30], [20, 40], [50, 10], [20, 0], [-40, 10]], ri: 0, caughtT: 0, active: false, alerted: false };
 function campusZone(x, z) { return x > -100 && x < 120 && z > -70 && z < 110; }
@@ -120,7 +154,7 @@ function guardUpdate(dt) {
     const ang = Math.abs(wrapAngle(Math.atan2(dx, dz) - g.yaw));
     if (ang < .7 || d < 3) { const o = new THREE.Vector3(g.pos.x, g.pos.y + 1.6, g.pos.z); const dir = new THREE.Vector3(dx, Player.pos.y + 1.2 - o.y, dz); const L = dir.length(); dir.normalize(); seen = rayBoxes(o, dir, L) >= .98; }
   }
-  if (seen) { Guard.sus = Math.min(3, Guard.sus + dt * (d < 10 ? 1.1 : .55)); Guard.lastSeen = [Player.pos.x, Player.pos.z]; if (!Guard.alerted && Guard.sus > .3) { Guard.alerted = true; toast('Mr. Pruitt: "Hey! Who\'s out there?"'); AudioFX.alarm(); } }
+  if (seen) { Guard.sus = Math.min(3, Guard.sus + dt * (d < 10 ? 1.1 : .55) * (Game.flags.perk_pruitt ? .55 : 1)); Guard.lastSeen = [Player.pos.x, Player.pos.z]; if (!Guard.alerted && Guard.sus > .3) { Guard.alerted = true; toast('Mr. Pruitt: "Hey! Who\'s out there?"'); AudioFX.alarm(); } }
   else Guard.sus = Math.max(0, Guard.sus - dt * (Guard.chase ? .13 : .3));
   if (Guard.sus < .05) Guard.alerted = false;
   Guard.chase = Guard.sus >= 1;
