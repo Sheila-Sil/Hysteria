@@ -16,6 +16,17 @@ Places you can walk into
   The main hall (lockers, the Pray for Grace memorial, two classrooms), the chapel, the gym,
   Dale's Diner, the gas station shop, every house on the street, and the boathouse.
 
+Between chapters
+  When a chapter ends you get free time in Everett. The next chapter starts when you walk to the gold marker.
+  - Talk (E) to anyone in the cast. They remember you: topics open up as they warm to you, and your
+    choices move their friendships and relationships (Anya & Elise, Anya & Steven, Lisbeth & Tyler,
+    Steven & Tyler, the twins). You can flirt, hang out (Dale's, the bleachers, the dock, the chapel steps,
+    the water tower), or ask someone to walk with you. They'll ride along in the car and talk.
+  - Phone (T): texts, contacts (call someone to meet up), side jobs, and a shortcut to the next chapter.
+  - Car radio (R): two music stations and Everett's AM talk station.
+  - Ten side jobs from Ruth, Dale, Tyler, the twins, Coach, Father Franklin, Theresa, Leo, Mr. Pruitt and Maddie.
+  - Twelve secrets with no markers. The journal (J) tracks people, the web of relationships, side jobs and secrets.
+
 Build
   sh build.sh   (concatenates src/ into index.html)
 

@@ -128,7 +128,7 @@ class Car {
       let mx = 0, mz = 0, n = 0;
       for (const ci of this.circles()) { const p = { x: ci.x, z: ci.z }; resolveCircle(p, ci.r, this.pos.y + .2, 1.4, .35); if (p.x !== ci.x || p.z !== ci.z) { mx += p.x - ci.x; mz += p.z - ci.z; n++; } }
       for (const v of World.vehicles) { if (v === this) continue; if (Math.abs(v.pos.x - this.pos.x) > 7 || Math.abs(v.pos.z - this.pos.z) > 7) continue; for (const a of this.circles()) for (const b of v.circles()) { const dx = a.x - b.x, dz = a.z - b.z, d = Math.hypot(dx, dz), m = a.r + b.r; if (d < m && d > 1e-4) { mx += dx / d * (m - d) * .5; mz += dz / d * (m - d) * .5; n++; } } }
-      if (n) { this.pos.x += mx / Math.max(1, n * .7); this.pos.z += mz / Math.max(1, n * .7); if (Math.abs(this.speed) > 4) { AudioFX.thud(); Cam.shake = Math.min(.5, Math.abs(this.speed) / 40); } this.speed *= -.25; }
+      if (n) { this.pos.x += mx / Math.max(1, n * .7); this.pos.z += mz / Math.max(1, n * .7); if (Math.abs(this.speed) > 4) { AudioFX.thud(); Cam.shake = Math.min(.5, Math.abs(this.speed) / 40); if (this.driver === Player) Game.onEvent('crash', this); } this.speed *= -.25; }
       this.pos.x = clamp(this.pos.x, -470, 470); this.pos.z = clamp(this.pos.z, -470, 470);
     }
     // ground following
@@ -167,7 +167,7 @@ function setPlayerChar(spec) {
   if (Player.char) Player.char.dispose();
   Player.char = makeCharacter(spec); scene.add(Player.char.root);
 }
-function placePlayer(x, z, yaw = Math.PI) { if (Player.car) exitCar(true); Player.pos.set(x, groundAt(x, z), z); Player.vel.set(0, 0, 0); Player.yaw = yaw; Cam.yaw = yaw; Player.vy = 0; if (Player.char) { Player.char.root.position.copy(Player.pos); Player.char.root.rotation.y = yaw; } }
+function placePlayer(x, z, yaw = Math.PI) { if (Player.car) exitCar(true); Player.sitting = null; Player.pos.set(x, groundAt(x, z), z); Player.vel.set(0, 0, 0); Player.yaw = yaw; Cam.yaw = yaw; Player.vy = 0; if (Player.char) { Player.char.root.position.copy(Player.pos); Player.char.root.rotation.y = yaw; } }
 function groundAt(x, z) { let h = heightAt(x, z); for (const c of queryCol(x, z, .5)) if (!c.r && c.maxY < 1.2 && x >= c.minX && x <= c.maxX && z >= c.minZ && z <= c.maxZ) h = Math.max(h, c.maxY); return h; }
 function nearestCar(r = 3.4) { let best = null, bd = r; for (const v of World.vehicles) { if (v.ai) continue; const d = Math.hypot(v.pos.x - Player.pos.x, v.pos.z - Player.pos.z); if (d < bd) { bd = d; best = v; } } return best; }
 function enterCar(v) {
@@ -187,6 +187,7 @@ function exitCar(force = false) {
   Player.yaw = v.yaw; v.driver = null; Player.car = null; v.speed *= .3; v.lights(false);
   AudioFX.setEngine(false); World.spotCar.intensity = 0;
   AudioFX.noise(.15, { freq: 300, q: 1, gain: .3 });
+  Game.onEvent('exitCar', v);
   upgradePlayerChar();
 }
 function updatePlayer(dt) {
@@ -207,6 +208,7 @@ function updatePlayer(dt) {
     ch.update(dt);
     return;
   }
+  if (Player.sitting) { ch.mode = 'sit'; ch.speed = 0; ch.root.position.set(Player.pos.x, Player.sitting.y, Player.pos.z); ch.root.rotation.y = Player.yaw; ch.update(dt); return; }
   const f = new THREE.Vector3(Math.sin(Cam.yaw), 0, Math.cos(Cam.yaw)), r = new THREE.Vector3(-Math.cos(Cam.yaw), 0, Math.sin(Cam.yaw));
   const mv = f.multiplyScalar(iy).addScaledVector(r, ix); const ml = Math.min(1, mv.length()); if (ml > 0) mv.normalize();
   const sprint = (K.ShiftLeft || K.ShiftRight) && ml > .1;
@@ -218,7 +220,7 @@ function updatePlayer(dt) {
   const ground = resolveCircle(p, .34, p.y, 1.7, .55);
   // vehicles are solid
   for (const v of World.vehicles) { if (Math.abs(v.pos.x - p.x) > 5 || Math.abs(v.pos.z - p.z) > 5) continue; for (const c of v.circles()) { const dx = p.x - c.x, dz = p.z - c.z, d = Math.hypot(dx, dz), m = c.r + .34; if (d < m && d > 1e-4) { p.x = c.x + dx / d * m; p.z = c.z + dz / d * m; } } }
-  for (const n of NPCList) { if (!n.visible || n.noCollide) continue; const dx = p.x - n.pos.x, dz = p.z - n.pos.z, d = Math.hypot(dx, dz); if (d < .62 && d > 1e-4) { p.x = n.pos.x + dx / d * .62; p.z = n.pos.z + dz / d * .62; } }
+  for (const n of NPCList) { if (!n.visible || n.noCollide) continue; const dx = p.x - n.pos.x, dz = p.z - n.pos.z, d = Math.hypot(dx, dz); if (d < .62 && d > 1e-4) { p.x = n.pos.x + dx / d * .62; p.z = n.pos.z + dz / d * .62; if (Math.hypot(Player.vel.x, Player.vel.z) > 3.2 && !n.sit) Life.bump(n); } }
   p.x = clamp(p.x, -460, 460); p.z = clamp(p.z, -460, 460);
   if (Math.hypot(p.x - LAKE.x, p.z - LAKE.z) < LAKE.r - 2 && !FLOORS.some(fl => inRect(p.x, p.z, fl))) { const a = Math.atan2(p.z - LAKE.z, p.x - LAKE.x); p.x = LAKE.x + Math.cos(a) * (LAKE.r - 2); p.z = LAKE.z + Math.sin(a) * (LAKE.r - 2); }
   // vertical

@@ -283,6 +283,38 @@ em{font-family:var(--f-serif);font-style:italic}
 @media (prefers-reduced-motion:reduce){
   *{animation-duration:.01ms!important;transition-duration:.01ms!important}
 }
+
+/* free time: subtitles, overheard lines, the phone, journal extras */
+#sub{position:fixed;left:50%;bottom:calc(27vh + var(--sab));transform:translate(-50%,8px);z-index:11;max-width:min(720px,88vw);text-align:center;font-family:var(--f-serif);font-size:clamp(16px,1.5vw,19px);line-height:1.45;color:var(--bone);text-shadow:0 1px 3px #000,0 0 14px rgba(0,0,0,.9);opacity:0;pointer-events:none}
+#sub.on{opacity:1;transform:translate(-50%,0)}
+#sub b{display:block;font-family:var(--f-ui);font-weight:600;font-size:10px;letter-spacing:.3em;text-transform:uppercase;color:var(--brass);margin-bottom:2px}
+#bark{position:fixed;left:0;top:0;z-index:9;pointer-events:none;max-width:260px;padding:6px 11px;background:rgba(7,8,12,.66);border-left:2px solid var(--brass-dim);font-family:var(--f-serif);font-style:italic;font-size:14px;line-height:1.35;color:var(--bone);opacity:0;white-space:normal}
+#bark.on{opacity:1}
+.toast.sms{border-color:rgba(143,199,154,.45);color:#d6ecd8;font-family:ui-monospace,Menlo,Consolas,monospace;font-size:12px;letter-spacing:0}
+.hud-hint .badge{display:inline-grid;place-items:center;min-width:16px;height:16px;padding:0 4px;border-radius:8px;background:#8fc79a;color:#0b120c;font-size:10px;font-weight:700}
+#phone{position:fixed;right:calc(30px + var(--sar));bottom:calc(70px + var(--sab));z-index:30;width:236px;animation:phoneUp .25s ease both}
+@keyframes phoneUp{from{transform:translateY(40px);opacity:0}to{transform:none;opacity:1}}
+.ph-body{padding:16px 14px 18px;border-radius:26px 26px 30px 30px;background:linear-gradient(160deg,#5b5f66,#2a2d32 45%,#1a1c20);box-shadow:0 18px 40px rgba(0,0,0,.6),inset 0 1px 0 rgba(255,255,255,.25),inset 0 -2px 0 rgba(0,0,0,.5)}
+.ph-brand{text-align:center;font:700 9px/1 Arial,sans-serif;letter-spacing:.4em;color:#9aa0a8;margin-bottom:8px}
+.ph-scr{height:250px;display:flex;flex-direction:column;background:linear-gradient(180deg,#a9bd8f,#93a87a);border:3px solid #111;border-radius:6px;box-shadow:inset 0 0 18px rgba(0,0,0,.35);font-family:var(--f-cam);font-size:15px;color:#1d2616;overflow:hidden}
+.ph-top{display:flex;justify-content:space-between;padding:3px 6px;font-size:13px;border-bottom:1px solid rgba(29,38,22,.35)}
+.ph-title{padding:4px 6px 2px;font-size:15px;font-weight:700;letter-spacing:.14em}
+#ph-list{list-style:none;margin:0;padding:2px 0;flex:1;overflow-y:auto;scrollbar-width:none}
+#ph-list li{padding:2px 6px;font-size:16px;line-height:1.15;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#ph-list li.sel{background:#1d2616;color:#a9bd8f}
+#ph-list li.big{white-space:normal;font-size:17px;line-height:1.25}
+.ph-soft{display:flex;justify-content:space-between;padding:3px 6px;font-size:13px;border-top:1px solid rgba(29,38,22,.35)}
+.ph-keys{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;margin-top:12px}
+.ph-keys i{height:14px;border-radius:7px;background:linear-gradient(180deg,#6a6f77,#3a3d43);box-shadow:inset 0 1px 0 rgba(255,255,255,.2)}
+.j-web{list-style:none;margin:0;padding:0;display:grid;gap:2px}
+.j-web li{display:flex;justify-content:space-between;gap:12px;padding:7px 0;border-bottom:1px solid rgba(235,229,216,.07);font-size:14px}
+.j-web li span{font-family:var(--f-serif);font-style:italic;color:var(--bone-dim);text-align:right}
+.j-secrets{display:flex;flex-wrap:wrap;gap:6px}
+.j-secrets span{padding:4px 10px;border:1px solid var(--bone-faint);font-size:12px;color:var(--bone-dim)}
+.j-secrets span.on{border-color:var(--brass);color:var(--bone)}
+.hearts{font-style:normal;color:#d4707a;letter-spacing:.1em}
+.j-empty{margin:0;font-family:var(--f-serif);font-style:italic;color:var(--bone-dim)}
+#end-epi{white-space:pre-line;font-family:var(--f-serif);font-style:italic;color:var(--bone-dim);font-size:15px;line-height:1.6;margin:0}
 </style>
 
 <div id="app">
@@ -300,6 +332,9 @@ em{font-family:var(--f-serif);font-style:italic}
 <div id="nameplate"></div>
 <div id="prompt" hidden><kbd id="prompt-key">E</kbd><span id="prompt-text"></span></div>
 <div id="toasts"></div>
+<div id="sub"></div>
+<div id="bark"></div>
+<div id="phone" hidden><div class="ph-body"><div class="ph-brand">NOVA</div><div class="ph-scr"><div class="ph-top"><span>▂▄▆</span><span id="ph-time"></span><span>▮▮▯</span></div><div class="ph-title" id="ph-title"></div><ul id="ph-list"></ul><div class="ph-soft"><span>E Select</span><span>T Back</span></div></div><div class="ph-keys"><i></i><i></i><i></i><i></i><i></i><i></i></div></div></div>
 <div id="banner" hidden><span class="b-k" id="b-k"></span><div class="b-t" id="b-t"></div><div class="b-rule"></div><div class="b-s" id="b-s"></div></div>
 
 <div id="dlg" hidden><div class="dlg-box" id="dlg-box"><span class="dlg-name" id="dlg-name"></span><p class="dlg-text" id="dlg-text"></p><div class="dlg-choices" id="dlg-choices"></div><span class="dlg-next" id="dlg-next">Space ▸</span></div></div>
@@ -392,6 +427,7 @@ em{font-family:var(--f-serif);font-style:italic}
     <ul class="j-list" id="j-list"></ul>
     <span class="eyebrow">Where you stand</span>
     <div class="ties" id="j-ties"></div>
+    <div id="j-life" style="display:grid;gap:14px"></div>
     <div class="row"><button class="ghost" data-close>Back</button></div>
   </div>
 </section>
@@ -429,7 +465,7 @@ em{font-family:var(--f-serif);font-style:italic}
       <div>Sprint<b>Shift</b></div><div>Jump<b>Space</b></div>
       <div>Talk / use<b>E</b></div><div>Enter / exit car<b>F</b></div>
       <div>Drive<b>W S · A D · Space brake</b></div><div>Camcorder<b>C</b></div>
-      <div>Map<b>M</b></div><div>Journal<b>J</b></div>
+      <div>Map<b>M</b></div><div>Journal<b>J</b></div><div>Phone<b>T</b></div><div>Car radio<b>R</b></div>
       <div>Dialogue choice<b>1 2 3</b></div><div>Dance steps<b>← ↓ ↑ → or D F J K</b></div>
       <div>Pause<b>Esc / P</b></div><div>Touch<b>Stick · drag right side</b></div>
     </div>
@@ -453,6 +489,7 @@ em{font-family:var(--f-serif);font-style:italic}
     <span class="eyebrow" id="end-k">Ending</span>
     <h2 id="end-t"></h2>
     <p class="prose" id="end-s"></p>
+    <p id="end-epi"></p>
     <div class="row" style="justify-content:center"><button class="primary" id="end-again">Play as someone else</button><button class="ghost" id="end-free">Keep exploring</button></div>
   </div>
 </section>

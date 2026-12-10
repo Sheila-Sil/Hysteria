@@ -283,6 +283,38 @@ em{font-family:var(--f-serif);font-style:italic}
 @media (prefers-reduced-motion:reduce){
   *{animation-duration:.01ms!important;transition-duration:.01ms!important}
 }
+
+/* free time: subtitles, overheard lines, the phone, journal extras */
+#sub{position:fixed;left:50%;bottom:calc(27vh + var(--sab));transform:translate(-50%,8px);z-index:11;max-width:min(720px,88vw);text-align:center;font-family:var(--f-serif);font-size:clamp(16px,1.5vw,19px);line-height:1.45;color:var(--bone);text-shadow:0 1px 3px #000,0 0 14px rgba(0,0,0,.9);opacity:0;pointer-events:none}
+#sub.on{opacity:1;transform:translate(-50%,0)}
+#sub b{display:block;font-family:var(--f-ui);font-weight:600;font-size:10px;letter-spacing:.3em;text-transform:uppercase;color:var(--brass);margin-bottom:2px}
+#bark{position:fixed;left:0;top:0;z-index:9;pointer-events:none;max-width:260px;padding:6px 11px;background:rgba(7,8,12,.66);border-left:2px solid var(--brass-dim);font-family:var(--f-serif);font-style:italic;font-size:14px;line-height:1.35;color:var(--bone);opacity:0;white-space:normal}
+#bark.on{opacity:1}
+.toast.sms{border-color:rgba(143,199,154,.45);color:#d6ecd8;font-family:ui-monospace,Menlo,Consolas,monospace;font-size:12px;letter-spacing:0}
+.hud-hint .badge{display:inline-grid;place-items:center;min-width:16px;height:16px;padding:0 4px;border-radius:8px;background:#8fc79a;color:#0b120c;font-size:10px;font-weight:700}
+#phone{position:fixed;right:calc(30px + var(--sar));bottom:calc(70px + var(--sab));z-index:30;width:236px;animation:phoneUp .25s ease both}
+@keyframes phoneUp{from{transform:translateY(40px);opacity:0}to{transform:none;opacity:1}}
+.ph-body{padding:16px 14px 18px;border-radius:26px 26px 30px 30px;background:linear-gradient(160deg,#5b5f66,#2a2d32 45%,#1a1c20);box-shadow:0 18px 40px rgba(0,0,0,.6),inset 0 1px 0 rgba(255,255,255,.25),inset 0 -2px 0 rgba(0,0,0,.5)}
+.ph-brand{text-align:center;font:700 9px/1 Arial,sans-serif;letter-spacing:.4em;color:#9aa0a8;margin-bottom:8px}
+.ph-scr{height:250px;display:flex;flex-direction:column;background:linear-gradient(180deg,#a9bd8f,#93a87a);border:3px solid #111;border-radius:6px;box-shadow:inset 0 0 18px rgba(0,0,0,.35);font-family:var(--f-cam);font-size:15px;color:#1d2616;overflow:hidden}
+.ph-top{display:flex;justify-content:space-between;padding:3px 6px;font-size:13px;border-bottom:1px solid rgba(29,38,22,.35)}
+.ph-title{padding:4px 6px 2px;font-size:15px;font-weight:700;letter-spacing:.14em}
+#ph-list{list-style:none;margin:0;padding:2px 0;flex:1;overflow-y:auto;scrollbar-width:none}
+#ph-list li{padding:2px 6px;font-size:16px;line-height:1.15;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#ph-list li.sel{background:#1d2616;color:#a9bd8f}
+#ph-list li.big{white-space:normal;font-size:17px;line-height:1.25}
+.ph-soft{display:flex;justify-content:space-between;padding:3px 6px;font-size:13px;border-top:1px solid rgba(29,38,22,.35)}
+.ph-keys{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;margin-top:12px}
+.ph-keys i{height:14px;border-radius:7px;background:linear-gradient(180deg,#6a6f77,#3a3d43);box-shadow:inset 0 1px 0 rgba(255,255,255,.2)}
+.j-web{list-style:none;margin:0;padding:0;display:grid;gap:2px}
+.j-web li{display:flex;justify-content:space-between;gap:12px;padding:7px 0;border-bottom:1px solid rgba(235,229,216,.07);font-size:14px}
+.j-web li span{font-family:var(--f-serif);font-style:italic;color:var(--bone-dim);text-align:right}
+.j-secrets{display:flex;flex-wrap:wrap;gap:6px}
+.j-secrets span{padding:4px 10px;border:1px solid var(--bone-faint);font-size:12px;color:var(--bone-dim)}
+.j-secrets span.on{border-color:var(--brass);color:var(--bone)}
+.hearts{font-style:normal;color:#d4707a;letter-spacing:.1em}
+.j-empty{margin:0;font-family:var(--f-serif);font-style:italic;color:var(--bone-dim)}
+#end-epi{white-space:pre-line;font-family:var(--f-serif);font-style:italic;color:var(--bone-dim);font-size:15px;line-height:1.6;margin:0}
 </style>
 
 <div id="app">
@@ -300,6 +332,9 @@ em{font-family:var(--f-serif);font-style:italic}
 <div id="nameplate"></div>
 <div id="prompt" hidden><kbd id="prompt-key">E</kbd><span id="prompt-text"></span></div>
 <div id="toasts"></div>
+<div id="sub"></div>
+<div id="bark"></div>
+<div id="phone" hidden><div class="ph-body"><div class="ph-brand">NOVA</div><div class="ph-scr"><div class="ph-top"><span>▂▄▆</span><span id="ph-time"></span><span>▮▮▯</span></div><div class="ph-title" id="ph-title"></div><ul id="ph-list"></ul><div class="ph-soft"><span>E Select</span><span>T Back</span></div></div><div class="ph-keys"><i></i><i></i><i></i><i></i><i></i><i></i></div></div></div>
 <div id="banner" hidden><span class="b-k" id="b-k"></span><div class="b-t" id="b-t"></div><div class="b-rule"></div><div class="b-s" id="b-s"></div></div>
 
 <div id="dlg" hidden><div class="dlg-box" id="dlg-box"><span class="dlg-name" id="dlg-name"></span><p class="dlg-text" id="dlg-text"></p><div class="dlg-choices" id="dlg-choices"></div><span class="dlg-next" id="dlg-next">Space ▸</span></div></div>
@@ -392,6 +427,7 @@ em{font-family:var(--f-serif);font-style:italic}
     <ul class="j-list" id="j-list"></ul>
     <span class="eyebrow">Where you stand</span>
     <div class="ties" id="j-ties"></div>
+    <div id="j-life" style="display:grid;gap:14px"></div>
     <div class="row"><button class="ghost" data-close>Back</button></div>
   </div>
 </section>
@@ -429,7 +465,7 @@ em{font-family:var(--f-serif);font-style:italic}
       <div>Sprint<b>Shift</b></div><div>Jump<b>Space</b></div>
       <div>Talk / use<b>E</b></div><div>Enter / exit car<b>F</b></div>
       <div>Drive<b>W S · A D · Space brake</b></div><div>Camcorder<b>C</b></div>
-      <div>Map<b>M</b></div><div>Journal<b>J</b></div>
+      <div>Map<b>M</b></div><div>Journal<b>J</b></div><div>Phone<b>T</b></div><div>Car radio<b>R</b></div>
       <div>Dialogue choice<b>1 2 3</b></div><div>Dance steps<b>← ↓ ↑ → or D F J K</b></div>
       <div>Pause<b>Esc / P</b></div><div>Touch<b>Stick · drag right side</b></div>
     </div>
@@ -453,6 +489,7 @@ em{font-family:var(--f-serif);font-style:italic}
     <span class="eyebrow" id="end-k">Ending</span>
     <h2 id="end-t"></h2>
     <p class="prose" id="end-s"></p>
+    <p id="end-epi"></p>
     <div class="row" style="justify-content:center"><button class="primary" id="end-again">Play as someone else</button><button class="ghost" id="end-free">Keep exploring</button></div>
   </div>
 </section>
@@ -2664,7 +2701,7 @@ const CAST = {
   lisbeth: { name: 'Lisbeth', full: 'Lisbeth Anderson', role: 'New on the Lions', spec: { fem: true, skin: '#f1d3bf', hair: 'long', hairCol: '#4c3324', outfit: 'uniformF', accent: '#33293d', eye: '#4a3a2a' } },
   steven: { name: 'Steven', full: 'Steven Maxwell', role: 'Varsity, #12', spec: { fem: false, skin: '#93603f', hair: 'curly', hairCol: '#120d0a', outfit: 'letterman', eye: '#2a1a10', build: 1.08 } },
   tyler: { name: 'Tyler', full: 'Tyler Santos', role: "Steven's best friend", spec: { fem: false, skin: '#c4946c', hair: 'short', hairCol: '#100b09', outfit: 'letterman', eye: '#2a1a10', build: 1.0 } },
-  father: { name: 'Father Franklin', full: 'Father Franklin', role: 'Chaplain, St. Mark’s', spec: { fem: false, skin: '#5e3a28', hair: 'buzz', hairCol: '#0f0b09', outfit: 'priest', height: 1.03, eye: '#2a1a10' } },
+  father: { name: 'Father Franklin', full: 'Father Franklin', role: 'Chaplain, St. Mark’s', spec: { fem: false, skin: '#5e3a28', hair: 'buzz', hairCol: '#0f0b09', outfit: 'priest', team: '#141418', height: 1.03, eye: '#2a1a10' } },
   coach: { name: 'Coach Miller', full: 'Coach Miller', role: 'Lions dance coach', spec: { fem: true, skin: '#d8a47c', hair: 'long', hairCol: '#9e7448', outfit: 'coach', eye: '#4a3a2a', build: 1.0 } },
   ruth: { name: 'Ruth Kowalski', role: "Editor, The St. Mark's Herald", spec: { fem: true, skin: '#f0d0b8', hair: 'bob', hairCol: '#a8461f', outfit: 'uniformF', accent: '#2f4a36', glasses: true, eye: '#3a5a3a' } },
   dale: { name: 'Dale', role: "Owner, Dale's Diner", spec: { fem: false, skin: '#b07a58', hair: 'short', hairCol: '#1a1410', outfit: 'apron', build: 1.1, eye: '#3a2a1e' } },
@@ -2783,7 +2820,7 @@ function applyRealModel(id, m) {
   if (CAST[id]) CAST[id].spec.real = id;
   // every NPC built from this spec (story cast, students, the menu girl) swaps to the realistic body
   for (const n of NPCList) {
-    if ((n.def.spec.real || n.id) !== id || n.char.real) continue;
+    if ((n.def.spec.real || n.id) !== id || n.char.real || n.riding) continue;
     n.def.spec.real = id;
     const old = n.char, vis = old.root.visible; n.char = makeCharacter(n.def.spec); scene.add(n.char.root); n.char.root.visible = vis;
     n.char.root.position.copy(old.root.position); n.char.root.rotation.y = old.root.rotation.y;
@@ -2876,16 +2913,17 @@ class RealCharacter {
 // assets/people/<id>.glb, converted from the Rocketbox FBX files; anims_f / anims_m hold the shared clips.
 // Who wears which Rocketbox body, and how it is recoloured to match the show's cast:
 // [avatar file, skin tone, hair colour, recolour hair painted on the scalp too]. Tones are sRGB; null keeps the avatar's own.
+// Hairstyles can't move between bodies (most of the hair volume is part of each head mesh), so bodies are picked for their hair.
 const LOOKS = {
-  anya: ['bridget', '#ecc9ad', '#a88152', true],      // wavy dark-blonde
+  anya: ['elise', '#ecc9ad', '#b08a58', true],       // long, loose dark-blonde hair
   elise: ['anya', '#d9ae8e', '#2a1c14', true],        // dark brown, curtain bangs
-  lisbeth: ['elise', '#f1d3bf', '#4c3324', true],     // long straight brown, centre part
+  lisbeth: ['coach', '#f1d3bf', '#4c3324', true],    // brown hair pulled back for practice
   steven: ['marcus', '#93603f', '#120d0a', false],    // short dark curls
   tyler: ['steven', '#c4946c', '#100b09', true],      // black, shaggy
   father: ['father', '#5e3a28', '#0f0b09', true],     // close-cropped, clean-shaven
-  coach: ['coach', '#d8a47c', '#9e7448', true],       // long honey-brown waves, tanned
+  coach: ['custom_f', '#d8a47c', '#9e7448', true],   // honey-brown hair pinned up, tanned
   maddie: ['marisol', '#e6c39e', '#0c0908', true],    // long black hair
-  bailey: ['sofia', '#5a3626', '#0c0908', true],      // the Bradley twins: long black braids
+  bailey: ['sofia', '#5a3626', '#0c0908', true],      // the Bradley twins: long black hair
   brit: ['sofia', '#5d3828', '#0c0908', true],
   ghost: ['tasha', '#be8c64', '#86603c', false],      // Grace: big light-brown curls
   catherine: ['lauren', '#f2d6c4', '#e8dcc2', true],  // Lisbeth's mother, platinum blonde
@@ -2895,7 +2933,7 @@ const LOOKS = {
   ruth: ['ruth', null, null], pruitt: ['pruitt', null, null], dale: ['danny', null, null],
   // background students, named after the show's extras
   benji: ['kevin', '#e9c6aa', '#c7a46a', true], melanie: ['jen', '#ecc8ac', '#7a5236', true], olivia: ['nora', '#f0d0b8', '#d2b07a', true],
-  claire: ['custom_f', '#e8c4a6', '#3a2618', true], eden: ['elise', '#eccab0', '#24170f', true], amy: ['coach', '#f0cfb8', '#7a3a1e', true],
+  claire: ['nora', '#e8c4a6', '#3a2618', true], eden: ['custom_f', '#eccab0', '#24170f', true], amy: ['sofia', '#f0cfb8', '#7a3a1e', true],
   custom_f: ['custom_f', null, null], custom_m: ['custom_m', null, null]
 };
 const PEOPLE_IDS = Object.keys(LOOKS);
@@ -3016,12 +3054,21 @@ class PersonCharacter {
     });
     this.root.add(model); this.model = model;
     this.bones = {}; model.traverse(o => { if (o.isBone) this.bones[o.name] = o; });
+    if (this.spec.outfit === 'priest') this.addCollar();
     this.mixer = new THREE.AnimationMixer(model); this.actions = {}; this.w = {};
     for (const [k, clip] of Object.entries(entry.clips)) {
       const a = this.mixer.clipAction(clip); a.play(); a.time = Math.random() * clip.duration; a.setEffectiveWeight(k === 'idle' ? 1 : 0); this.actions[k] = a; this.w[k] = k === 'idle' ? 1 : 0;
     }
     this.lookT = 6 + Math.random() * 14; this.looking = 0;
     this.root.traverse(m => { if (m.isMesh) m.userData.char = this; });
+  }
+  // a white tab collar at the throat, and the suit dyed clerical black (see CAST.father.spec.team)
+  addCollar() {
+    const neck = this.bones.Bip01_Neck; if (!neck) return;
+    this.model.updateMatrixWorld(true);
+    const head = this.bones.Bip01_Head, hp = head.getWorldPosition(new THREE.Vector3()), np = neck.getWorldPosition(new THREE.Vector3());
+    const m = new THREE.Mesh(new THREE.BoxGeometry(.026, .02, .006), new THREE.MeshStandardMaterial({ color: 0xf4f2ec, roughness: .5 }));
+    m.position.set(np.x, lerp(np.y, hp.y, .55), np.z + .062); this.model.add(m); neck.attach(m); this.mats.push(m.material);
   }
   setOpacity(a) { for (const m of this.mats) { m.transparent = a < 1; m.opacity = a; m.depthWrite = true; } }
   dispose() { this.root.removeFromParent(); this.mixer.stopAllAction(); this.mats.forEach(m => m.dispose()); }
@@ -3192,7 +3239,7 @@ class Car {
       let mx = 0, mz = 0, n = 0;
       for (const ci of this.circles()) { const p = { x: ci.x, z: ci.z }; resolveCircle(p, ci.r, this.pos.y + .2, 1.4, .35); if (p.x !== ci.x || p.z !== ci.z) { mx += p.x - ci.x; mz += p.z - ci.z; n++; } }
       for (const v of World.vehicles) { if (v === this) continue; if (Math.abs(v.pos.x - this.pos.x) > 7 || Math.abs(v.pos.z - this.pos.z) > 7) continue; for (const a of this.circles()) for (const b of v.circles()) { const dx = a.x - b.x, dz = a.z - b.z, d = Math.hypot(dx, dz), m = a.r + b.r; if (d < m && d > 1e-4) { mx += dx / d * (m - d) * .5; mz += dz / d * (m - d) * .5; n++; } } }
-      if (n) { this.pos.x += mx / Math.max(1, n * .7); this.pos.z += mz / Math.max(1, n * .7); if (Math.abs(this.speed) > 4) { AudioFX.thud(); Cam.shake = Math.min(.5, Math.abs(this.speed) / 40); } this.speed *= -.25; }
+      if (n) { this.pos.x += mx / Math.max(1, n * .7); this.pos.z += mz / Math.max(1, n * .7); if (Math.abs(this.speed) > 4) { AudioFX.thud(); Cam.shake = Math.min(.5, Math.abs(this.speed) / 40); if (this.driver === Player) Game.onEvent('crash', this); } this.speed *= -.25; }
       this.pos.x = clamp(this.pos.x, -470, 470); this.pos.z = clamp(this.pos.z, -470, 470);
     }
     // ground following
@@ -3231,7 +3278,7 @@ function setPlayerChar(spec) {
   if (Player.char) Player.char.dispose();
   Player.char = makeCharacter(spec); scene.add(Player.char.root);
 }
-function placePlayer(x, z, yaw = Math.PI) { if (Player.car) exitCar(true); Player.pos.set(x, groundAt(x, z), z); Player.vel.set(0, 0, 0); Player.yaw = yaw; Cam.yaw = yaw; Player.vy = 0; if (Player.char) { Player.char.root.position.copy(Player.pos); Player.char.root.rotation.y = yaw; } }
+function placePlayer(x, z, yaw = Math.PI) { if (Player.car) exitCar(true); Player.sitting = null; Player.pos.set(x, groundAt(x, z), z); Player.vel.set(0, 0, 0); Player.yaw = yaw; Cam.yaw = yaw; Player.vy = 0; if (Player.char) { Player.char.root.position.copy(Player.pos); Player.char.root.rotation.y = yaw; } }
 function groundAt(x, z) { let h = heightAt(x, z); for (const c of queryCol(x, z, .5)) if (!c.r && c.maxY < 1.2 && x >= c.minX && x <= c.maxX && z >= c.minZ && z <= c.maxZ) h = Math.max(h, c.maxY); return h; }
 function nearestCar(r = 3.4) { let best = null, bd = r; for (const v of World.vehicles) { if (v.ai) continue; const d = Math.hypot(v.pos.x - Player.pos.x, v.pos.z - Player.pos.z); if (d < bd) { bd = d; best = v; } } return best; }
 function enterCar(v) {
@@ -3251,6 +3298,7 @@ function exitCar(force = false) {
   Player.yaw = v.yaw; v.driver = null; Player.car = null; v.speed *= .3; v.lights(false);
   AudioFX.setEngine(false); World.spotCar.intensity = 0;
   AudioFX.noise(.15, { freq: 300, q: 1, gain: .3 });
+  Game.onEvent('exitCar', v);
   upgradePlayerChar();
 }
 function updatePlayer(dt) {
@@ -3271,6 +3319,7 @@ function updatePlayer(dt) {
     ch.update(dt);
     return;
   }
+  if (Player.sitting) { ch.mode = 'sit'; ch.speed = 0; ch.root.position.set(Player.pos.x, Player.sitting.y, Player.pos.z); ch.root.rotation.y = Player.yaw; ch.update(dt); return; }
   const f = new THREE.Vector3(Math.sin(Cam.yaw), 0, Math.cos(Cam.yaw)), r = new THREE.Vector3(-Math.cos(Cam.yaw), 0, Math.sin(Cam.yaw));
   const mv = f.multiplyScalar(iy).addScaledVector(r, ix); const ml = Math.min(1, mv.length()); if (ml > 0) mv.normalize();
   const sprint = (K.ShiftLeft || K.ShiftRight) && ml > .1;
@@ -3282,7 +3331,7 @@ function updatePlayer(dt) {
   const ground = resolveCircle(p, .34, p.y, 1.7, .55);
   // vehicles are solid
   for (const v of World.vehicles) { if (Math.abs(v.pos.x - p.x) > 5 || Math.abs(v.pos.z - p.z) > 5) continue; for (const c of v.circles()) { const dx = p.x - c.x, dz = p.z - c.z, d = Math.hypot(dx, dz), m = c.r + .34; if (d < m && d > 1e-4) { p.x = c.x + dx / d * m; p.z = c.z + dz / d * m; } } }
-  for (const n of NPCList) { if (!n.visible || n.noCollide) continue; const dx = p.x - n.pos.x, dz = p.z - n.pos.z, d = Math.hypot(dx, dz); if (d < .62 && d > 1e-4) { p.x = n.pos.x + dx / d * .62; p.z = n.pos.z + dz / d * .62; } }
+  for (const n of NPCList) { if (!n.visible || n.noCollide) continue; const dx = p.x - n.pos.x, dz = p.z - n.pos.z, d = Math.hypot(dx, dz); if (d < .62 && d > 1e-4) { p.x = n.pos.x + dx / d * .62; p.z = n.pos.z + dz / d * .62; if (Math.hypot(Player.vel.x, Player.vel.z) > 3.2 && !n.sit) Life.bump(n); } }
   p.x = clamp(p.x, -460, 460); p.z = clamp(p.z, -460, 460);
   if (Math.hypot(p.x - LAKE.x, p.z - LAKE.z) < LAKE.r - 2 && !FLOORS.some(fl => inRect(p.x, p.z, fl))) { const a = Math.atan2(p.z - LAKE.z, p.x - LAKE.x); p.x = LAKE.x + Math.cos(a) * (LAKE.r - 2); p.z = LAKE.z + Math.sin(a) * (LAKE.r - 2); }
   // vertical
@@ -3328,6 +3377,7 @@ class NPC {
   goTo(x, z, speed, cb) { this.target = [x, z]; this.moveSpeed = speed || this.walkSpeed; this.onArrive = cb || null; this.sit = false; }
   update(dt) {
     if (!this.visible) return;
+    if (this.riding) { this.pos.copy(this.riding.pos); this.char.mode = 'sit'; this.char.speed = 0; this.char.update(dt); return; }
     if (this.pending) {
       const [x, z] = this.pending; const far = d => d > 35;
       const dHere = this.pos.distanceTo(camera.position), dThere = Math.hypot(x - camera.position.x, z - camera.position.z);
@@ -3403,6 +3453,39 @@ function defaultCast() {
   for (const n of NPCList) { n.setVisible(!['ghost', 'menuGirl'].includes(n.id)); n.dancing = false; n.talking = false; n.forceYaw = null; n.hidden = false; n.pending = null; if (n.def.role === 'Student') n.wander = true; }
 }
 
+// No two people on the same spot: anyone standing (or seated) inside someone the scene placed on purpose is moved
+// to the nearest free wander point. Run after every cast.
+function resolveOverlaps(keep = new Set()) {
+  const vis = NPCList.filter(n => n.visible && !n.ghost && n.id !== 'menuGirl');
+  const clash = (a, b) => Math.hypot(a.pos.x - b.pos.x, a.pos.z - b.pos.z) < .8 && Math.abs((a.sit ? a.seatY : a.pos.y) - (b.sit ? b.seatY : b.pos.y)) < 1.2;
+  const busy = (x, z, self) => vis.some(o => o !== self && Math.hypot(o.pos.x - x, o.pos.z - z) < 1.6) || Math.hypot(Player.pos.x - x, Player.pos.z - z) < 1.6;
+  for (let i = 0; i < vis.length; i++) for (let j = i + 1; j < vis.length; j++) {
+    const a = vis[i], b = vis[j]; if (!clash(a, b)) continue;
+    const mover = keep.has(a) && !keep.has(b) ? b : keep.has(b) && !keep.has(a) ? a : (b.story && !a.story ? a : b);
+    let spot = null;
+    for (let r = 1.4; r < 6 && !spot; r += .8) for (let k = 0; k < 8 && !spot; k++) { const an = k / 8 * TAU, x = mover.pos.x + Math.cos(an) * r, z = mover.pos.z + Math.sin(an) * r; if (!busy(x, z, mover) && Math.abs(groundAt(x, z) - groundAt(mover.pos.x, mover.pos.z)) < .4 && !inSolid(x, z)) spot = [x, z]; }
+    if (!spot) { const w = WANDER.filter(w => !busy(w[0], w[1], mover)).sort((p, q) => Math.hypot(p[0] - mover.pos.x, p[1] - mover.pos.z) - Math.hypot(q[0] - mover.pos.x, q[1] - mover.pos.z))[0]; if (w) spot = w; }
+    if (spot) mover.place(spot[0], spot[1], mover.yaw, { wander: mover.wander });
+  }
+}
+// is there a wall or prop at this point (feet height)?
+function inSolid(x, z) { const p = new THREE.Vector3(x, groundAt(x, z), z); const q = p.clone(); resolveCircle(q, .3, p.y, 1.7, .55); return Math.hypot(q.x - x, q.z - z) > .05; }
+// soft personal space while people walk around (and around you)
+function separateNPCs(dt) {
+  const L = NPCList; for (let i = 0; i < L.length; i++) {
+    const a = L[i]; if (!a.visible || a.sit || a.ghost || a.noCollide || a.talking || a.dancing || a.riding) continue;
+    for (let j = 0; j < L.length; j++) {
+      const b = L[j]; if (b === a || !b.visible || b.ghost || b.riding) continue;
+      const dx = a.pos.x - b.pos.x, dz = a.pos.z - b.pos.z, d = Math.hypot(dx, dz), min = .62;
+      if (d < min && d > 1e-4) { const push = (min - d) * (b.sit || b.talking ? 1 : .5); a.pos.x += dx / d * push; a.pos.z += dz / d * push; }
+      else if (d <= 1e-4) a.pos.x += .05;
+    }
+    if (!Player.car) { const dx = a.pos.x - Player.pos.x, dz = a.pos.z - Player.pos.z, d = Math.hypot(dx, dz); if (d < .6 && d > 1e-4) { a.pos.x += dx / d * (.6 - d); a.pos.z += dz / d * (.6 - d); } }
+    resolveCircle(a.pos, .3, a.pos.y, 1.7, .55);
+    a.char.root.position.x = a.pos.x; a.char.root.position.z = a.pos.z;
+  }
+}
+
 /* ============================== security guard ============================== */
 const Guard = { sus: 0, chase: false, lastSeen: null, route: [[-50, -20], [50, -20], [52, -60], [-52, -60], [-50, -20], [-20, 30], [20, 40], [50, 10], [20, 0], [-40, 10]], ri: 0, caughtT: 0, active: false, alerted: false };
 function campusZone(x, z) { return x > -100 && x < 120 && z > -70 && z < 110; }
@@ -3425,7 +3508,7 @@ function guardUpdate(dt) {
     const ang = Math.abs(wrapAngle(Math.atan2(dx, dz) - g.yaw));
     if (ang < .7 || d < 3) { const o = new THREE.Vector3(g.pos.x, g.pos.y + 1.6, g.pos.z); const dir = new THREE.Vector3(dx, Player.pos.y + 1.2 - o.y, dz); const L = dir.length(); dir.normalize(); seen = rayBoxes(o, dir, L) >= .98; }
   }
-  if (seen) { Guard.sus = Math.min(3, Guard.sus + dt * (d < 10 ? 1.1 : .55)); Guard.lastSeen = [Player.pos.x, Player.pos.z]; if (!Guard.alerted && Guard.sus > .3) { Guard.alerted = true; toast('Mr. Pruitt: "Hey! Who\'s out there?"'); AudioFX.alarm(); } }
+  if (seen) { Guard.sus = Math.min(3, Guard.sus + dt * (d < 10 ? 1.1 : .55) * (Game.flags.perk_pruitt ? .55 : 1)); Guard.lastSeen = [Player.pos.x, Player.pos.z]; if (!Guard.alerted && Guard.sus > .3) { Guard.alerted = true; toast('Mr. Pruitt: "Hey! Who\'s out there?"'); AudioFX.alarm(); } }
   else Guard.sus = Math.max(0, Guard.sus - dt * (Guard.chase ? .13 : .3));
   if (Guard.sus < .05) Guard.alerted = false;
   Guard.chase = Guard.sus >= 1;
@@ -3479,7 +3562,7 @@ const wait = ms => new Promise(r => setTimeout(r, ms));
 /* ============================== game state ============================== */
 const Game = {
   state: 'boot', role: null, custom: null, mi: 0, oi: 0, mission: null, obj: null, rel: {}, flags: {}, talking: false, uiBlock: false, busy: false, free: false, photo: false, collected: 0, snapped: new Set(),
-  onEvent(name, data) { Missions.event(name, data); }
+  onEvent(name, data) { Missions.event(name, data); Life.event(name, data); }
 };
 const ROLES = {
   anya: { k: 'Captain of the Lions', name: 'Anya', full: 'Anya Butler', desc: "Captain of the Lions. Dating Steven. On Halloween she led the initiation, and when Grace Franklin hit the ground she was the one who decided what everyone would say. She has kept a different secret, about Elise, for a lot longer.", ties: [['Elise', "Co-captain. It's complicated"], ['Steven', 'Boyfriend'], ['Lisbeth', 'Keeping the story straight']] },
@@ -3500,7 +3583,7 @@ function letterbox(on) { $('#letterbox').classList.toggle('on', on); }
 function banner(k, t, s, done = false) { const b = $('#banner'); $('#b-k').textContent = k; $('#b-t').textContent = t; $('#b-s').textContent = s || ''; b.hidden = false; b.classList.remove('show'); b.classList.toggle('done', done); void b.offsetWidth; b.classList.add('show'); clearTimeout(banner._t); banner._t = setTimeout(() => { b.hidden = true; }, 5000); }
 function showScreen(id) { for (const s of ['#scr-boot', '#scr-intro', '#scr-menu', '#scr-select', '#scr-custom']) $(s).hidden = s !== id; }
 function adjustTie(k, d) {
-  if (!d) return; Game.rel[k] = clamp((Game.rel[k] || 0) + d, -3, 3);
+  if (!d) return; Game.rel[k] = clamp((Game.rel[k] || 0) + d, -3, 3); Life.tieBond(k, d);
   if (TIE_KEYS[Game.role]?.includes(k)) toast(`${TIE_NAMES[k]} ${d > 0 ? 'will remember that.' : 'noticed.'}`, 'rel');
 }
 
@@ -3551,6 +3634,8 @@ async function runDialogue(steps, npc) {
         const o = opts[picked]; box.innerHTML = '';
         if (o.rel) for (const [k, d] of Object.entries(o.rel)) adjustTie(k, d);
         if (o.flag) Game.flags[o.flag] = true;
+        if (o.bond || o.romance || o.pair) Life.choice(o);
+        result.pick = o;
         if (o.end) { Game.flags.ending = o.end; result.end = o.end; }
         if (o.then) await run(o.then);
       }
@@ -3790,7 +3875,7 @@ const MISSIONS = {
   ],
   steven: [
     { title: 'Two-a-Days', blurb: "The coaches want sprints. Your head is still somewhere on Tyler's couch, Halloween night.", hour: 16.3, spawn: [40, 50, Math.PI / 2],
-      cast: N => { N.tyler.place(66, 57.85, 0, { sit: true, y: 1.35 }); },
+      cast: N => { N.tyler.place(61.5, 57.85, 0, { sit: true, y: 1.35 }); },
       obj: [
         { type: 'goto', place: () => ({ x: 30, z: 66, r: 4 }), text: 'Get to the start line on Lions Field' },
         { type: 'course', points: COURSE, time: 40, text: 'Sprint drill: hit every cone' },
@@ -3963,14 +4048,16 @@ function setAnomalies(on) {
 const Missions = {
   list() { return MISSIONS[Game.role] || []; },
   async start(mi, oi = 0, opts = {}) {
-    Game.mi = mi; Game.oi = oi; Game.free = false;
+    Game.mi = mi; Game.oi = oi; Game.free = false; Game.roam = false; Game.side = null; Life.dismiss(false); Life.meet = null;
     const m = Game.mission = this.list()[mi]; if (!m) return;
     Game.busy = true; Player.frozen = true;
     if (!opts.noFade) await fadeOut(700);
     this.clearItems();
     defaultCast();
     if (Game.role === 'custom') { /* everyone stays */ } else NPCS[Game.role]?.setVisible(false);
+    const snap = new Map(NPCList.map(n => [n, n.pos.clone()]));
     m.cast && m.cast(NPCS);
+    resolveOverlaps(new Set(NPCList.filter(n => n.pos.distanceToSquared(snap.get(n)) > 1e-4)));
     setHour(m.hour + (oi > 0 ? .3 : 0));
     const sp = m.spawn; placePlayer(sp[0], sp[1], sp[2]); Cam.yaw = sp[2]; Cam.pitch = .15;
     Guard.sus = 0; Guard.chase = false;
@@ -3988,7 +4075,7 @@ const Missions = {
     const o = Game.obj = m.obj[i];
     if (!o) return this.complete();
     o._done = false;
-    if (o.type === 'collect') o._items = o.items.map(([x, z]) => ({ x, z, mesh: makeRibbon(x, z), got: false }));
+    if (o.type === 'collect') o._items = o.items.map(([x, z]) => ({ x, z, mesh: o.style ? makeItem(o.style, x, z) : makeRibbon(x, z), got: false }));
     if (o.type === 'course') { o._idx = 0; o._t = o.time; o._rings = o.points.map(([x, z]) => makeRing(x, z)); }
     if (o.type === 'follow') { o._i = 0; const gh = NPCS.ghost; const [x, z] = o.path[0]; gh.place(x, z, 0); gh.ghost = true; gh.setVisible(true); gh.walkSpeed = 2.4; }
     if (o.type === 'talkN') o._talked = new Set();
@@ -3999,7 +4086,7 @@ const Missions = {
     this.save();
   },
   objPlace() {
-    const o = Game.obj; if (!o || Game.free) return null;
+    const o = Game.obj; if (Game.free) return Life.roamPlace(); if (!o) return null;
     if (o.type === 'talk') { const n = NPCS[o.npc]; return n ? { x: n.pos.x, z: n.pos.z, y: (n.sit ? n.seatY + 1.3 : n.pos.y + 2.1), r: 2.6 } : null; }
     if (o.type === 'talkN') { let best = null, bd = 1e9; for (const id of o.npcs) { if (o._talked.has(id)) continue; const n = NPCS[id]; const d = Math.hypot(n.pos.x - Player.pos.x, n.pos.z - Player.pos.z); if (d < bd) { bd = d; best = n; } } return best ? { x: best.pos.x, z: best.pos.z, y: best.pos.y + 2.1, r: 2.6 } : null; }
     if (o.type === 'collect') { let best = null, bd = 1e9; for (const it of o._items) { if (it.got) continue; const d = Math.hypot(it.x - Player.pos.x, it.z - Player.pos.z); if (d < bd) { bd = d; best = it; } } return best ? { x: best.x, z: best.z, y: heightAt(best.x, best.z) + 1.6, r: 2 } : null; }
@@ -4013,7 +4100,8 @@ const Missions = {
   },
   updateHud() {
     const o = Game.obj; let t = o ? o.text : '';
-    if (Game.free) { $('#hud-chap').textContent = 'Free roam'; $('#hud-mtitle').textContent = 'Everett'; t = 'Explore. Press J for your journal.'; }
+    if (Game.free && Game.roam) { const m = Life.nextChapter(); $('#hud-chap').textContent = 'Between chapters'; $('#hud-mtitle').textContent = `Everett · Day ${Game.day || 1}`; t = Life.meet ? `Meet ${NPCS[Life.meet.id].name} at the marker` : m ? `Free time. Chapter ${ROMAN[Game.mi]} starts at the gold marker.` : 'Explore.'; }
+    else if (Game.free) { $('#hud-chap').textContent = 'Free roam'; $('#hud-mtitle').textContent = 'Everett'; t = Life.meet ? `Meet ${NPCS[Life.meet.id].name} at the marker` : 'Explore. Press J for your journal.'; }
     else if (o?.type === 'collect') t += ` (${o._items.filter(i => i.got).length}/${o._items.length})`;
     else if (o?.type === 'talkN') t += ` (${o._talked.size}/${o.npcs.length})`;
     else if (o?.type === 'photo' && o.targets.length > 1) t += ` (${Game.snapped.size}/${o.targets.length})`;
@@ -4027,17 +4115,19 @@ const Missions = {
     if (o.type === 'goto' && near(typeof o.place === 'function' ? o.place() : o.place)) this.next();
     if (o.type === 'car' && Player.car) this.next();
     if (o.type === 'vision' && !o._running && near(o.place(), 4.5)) this.runVision(o);
-    if (o.type === 'collect') { for (const it of o._items) { if (it.got) continue; const tt = performance.now() / 1000; it.mesh.userData.tails.forEach((t, k) => t.rotation.z = Math.sin(tt * 2.4 + k) * .25); } }
+    if (o.type === 'collect') { for (const it of o._items) { if (it.got) continue; const tt = performance.now() / 1000; it.mesh.userData.tails?.forEach((t, k) => t.rotation.z = Math.sin(tt * 2.4 + k) * .25); } }
     if (o.type === 'course') {
       o._t -= dt; const pt = o.points[o._idx];
       o._rings.forEach((r, i) => { r.visible = i >= o._idx; r.material.opacity = i === o._idx ? .95 : .25; r.rotation.y += dt * (i === o._idx ? 1.5 : .3); });
       if (pt && Math.hypot(pt[0] - p.x, pt[1] - p.z) < 2.6) { o._idx++; AudioFX.tone(660 + o._idx * 60, .25, { gain: .08, type: 'triangle' }); if (o._idx >= o.points.length) { toast(`Drill complete · ${(o.time - o._t).toFixed(1)}s`); this.next(); return; } }
-      if (o._t <= 0) { toast('Too slow. Back to the start line.'); o._idx = 0; o._t = o.time; placePlayer(30, 64, 0); }
+      if (o._t <= 0) { toast('Too slow. Back to the start line.'); o._idx = 0; o._t = o.time; placePlayer(...(o.reset || [30, 64, 0])); }
       this.updateHud();
     }
     if (o.type === 'follow') {
       const gh = NPCS.ghost; const d = Math.hypot(gh.pos.x - p.x, gh.pos.z - p.z);
-      gh.hidden = Math.random() < (d > 14 ? .08 : .02);
+      // blink out now and then for a beat, never strobing frame to frame
+      o._blink = (o._blink ?? 2) - dt;
+      if (o._blink <= 0) { if (gh.hidden) { gh.hidden = false; o._blink = rr(1.6, 3.4); } else { gh.hidden = true; o._blink = .18; } }
       if (!gh.target) {
         if (o._i < o.path.length - 1 && d < 20) { o._i++; const [x, z] = o.path[o._i]; gh.goTo(x, z, 2.4); }
         else if (o._i >= o.path.length - 1 && d < 9) { gh.setVisible(false); AudioFX.whisper(2, .12); toast(o.lostText || 'She was standing right there. Now there is only the fire pit.'); this.next(); }
@@ -4054,15 +4144,16 @@ const Missions = {
     else this.complete();
   },
   async complete() {
+    if (Game.side) return Life.sideComplete();
     const m = Game.mission; const role = Game.role;
     Game.obj = null; this.clearItems(); $('#hud-obj').textContent = '';
     const last = Game.mi >= this.list().length - 1;
     if (last && Game.flags.ending) { await wait(800); return showEnding(role, Game.flags.ending); }
     AudioFX.success();
     banner('Chapter complete', m.title, m.end, true);
-    Game.mi++; Game.oi = 0; this.save();
-    await wait(5600);
-    if (Game.state === 'play' && !Game.free) this.start(Game.mi, 0);
+    Game.mi++; Game.oi = 0;
+    if (Game.mi >= this.list().length) { this.save(); await wait(5600); if (Game.state === 'play') { await fadeOut(600); startFree(TOD.hour); } return; }
+    Life.enterRoam();
   },
   event(name, data) {
     const o = Game.obj; if (!o) return;
@@ -4072,7 +4163,7 @@ const Missions = {
     const o = Game.obj;
     if (o && o.type === 'talk' && o.npc === npc.id && !Game.free) { await runDialogue(o.dlg, npc); this.event('talked', npc.id); return; }
     if (o && o.type === 'talkN' && o.npcs.includes(npc.id) && !o._talked.has(npc.id)) { await runDialogue(o.dlgs[npc.id], npc); o._talked.add(npc.id); this.updateHud(); if (o._talked.size >= o.npcs.length) this.next(); else AudioFX.pickup(); return; }
-    await runDialogue(chatterFor(npc), npc);
+    await Life.menu(npc);
   },
   async runRhythm(o) {
     Game.busy = true; Player.frozen = true;
@@ -4116,7 +4207,8 @@ const Missions = {
   clearItems() { while (ItemsLayer.children.length) ItemsLayer.remove(ItemsLayer.children[0]); const gh = NPCS.ghost; if (gh && gh.visible && !gh.anomaly) gh.setVisible(false); },
   save() {
     if (!Game.role) return;
-    store.set('save', { role: Game.role, custom: Game.custom, mi: Game.mi, oi: Game.oi, rel: Game.rel, flags: Game.flags, free: Game.free, hour: TOD.hour, t: Date.now() });
+    const side = !!Game.side;
+    store.set('save', { role: Game.role, custom: Game.custom, mi: Game.mi, oi: side ? 0 : Game.oi, rel: Game.rel, flags: Game.flags, free: side ? !Life.prev?.roam : Game.free && !Game.roam, roam: side ? !!Life.prev?.roam : !!Game.roam, hour: TOD.hour, life: Life.data(), t: Date.now() });
   }
 };
 
@@ -4134,7 +4226,8 @@ function findInteract() {
   const o = Game.obj;
   if (o && o.type === 'collect') for (const it of o._items) { if (it.got) continue; const d = Math.hypot(it.x - p.x, it.z - p.z); if (d < 2.4 && d < bd + 1) { bd = d; best = { kind: 'item', item: it, label: o.label, key: 'E' }; } }
   if (o && o.type === 'interact') { const pl = o.place(); if (Math.hypot(pl.x - p.x, pl.z - p.z) < (pl.r || 2.4)) best = { kind: 'objInteract', label: o.label, key: 'E' }; }
-  for (const it of World.interactables) { const d = Math.hypot(it.x - p.x, it.z - p.z); if (d < it.r && d < bd) { bd = d; best = { kind: 'world', it, label: it.label, key: 'E' }; } }
+  const lx = best ? null : Life.findExtra(p, bd); if (lx) { best = lx; bd = 1; }
+  for (const it of World.interactables) { if (it.enabled && !it.enabled()) continue; const d = Math.hypot(it.x - p.x, it.z - p.z); if (d < it.r && d < bd) { bd = d; best = { kind: 'world', it, label: it.label, key: 'E' }; } }
   if (!best) { const car = nearestCar(3.2); if (car) best = { kind: 'car', car, label: `Get in${car.name === 'Steven' ? (Game.role === 'steven' ? ' your car' : " Steven's car") : ''}`, key: 'F' }; }
   focusTarget = best; return best;
 }
@@ -4144,6 +4237,7 @@ async function doInteract(t) {
   else if (t.kind === 'item') { t.item.got = true; ItemsLayer.remove(t.item.mesh); AudioFX.pickup(); Vision.target = .25; setTimeout(() => Vision.target = 0, 1200); Missions.updateHud(); const o = Game.obj; if (o._items.every(i => i.got)) Missions.next(); }
   else if (t.kind === 'objInteract') { const o = Game.obj; if (o.dlg) await runDialogue(o.dlg, null); Missions.next(); }
   else if (t.kind === 'world') t.it.run();
+  else if (t.kind === 'life') await t.run();
   else if (t.kind === 'car') enterCar(t.car);
   else if (t.kind === 'exit') exitCar();
 }
@@ -4287,6 +4381,7 @@ function drawMinimap() {
   // markers in screen space
   const toMini = (x, z) => { const dx = (x - Player.pos.x) * zoom, dz = (z - Player.pos.z) * zoom; const a = Math.PI + Cam.yaw; const c = Math.cos(a), sn = Math.sin(a); return [R + dx * c - dz * sn, R + dx * sn + dz * c]; };
   for (const id of ['anya', 'elise', 'steven']) { const n = NPCS[id]; if (!n || !n.visible || id === Game.role) continue; const [mx, my] = toMini(n.pos.x, n.pos.z); if (Math.hypot(mx - R, my - R) > R - 8) continue; g.fillStyle = '#c46a5a'; g.beginPath(); g.arc(mx, my, 6, 0, TAU); g.fill(); }
+  for (const bl of Life.blips()) { const [mx, my] = toMini(bl.x, bl.z); if (Math.hypot(mx - R, my - R) > R - 8) continue; g.fillStyle = bl.c; g.beginPath(); g.arc(mx, my, 5, 0, TAU); g.fill(); g.strokeStyle = 'rgba(0,0,0,.6)'; g.lineWidth = 2; g.stroke(); }
   if (Guard.active && Guard.sus > .05) { const n = NPCS.pruitt; const [mx, my] = toMini(n.pos.x, n.pos.z); if (Math.hypot(mx - R, my - R) < R - 8) { g.fillStyle = '#ff3b3b'; g.beginPath(); g.arc(mx, my, 7, 0, TAU); g.fill(); } }
   const op = Missions.objPlace();
   if (op) { let [mx, my] = toMini(op.x, op.z); const d = Math.hypot(mx - R, my - R); if (d > R - 14) { mx = R + (mx - R) / d * (R - 14); my = R + (my - R) / d * (R - 14); } g.save(); g.translate(mx, my); g.rotate(Math.PI / 4); g.fillStyle = '#c9a35e'; g.shadowColor = '#c9a35e'; g.shadowBlur = 10; g.fillRect(-7, -7, 14, 14); g.restore(); }
@@ -4301,6 +4396,7 @@ function drawFullMap() {
   const cv = $('#map-canvas'), g = cv.getContext('2d'), W = cv.width, k = W / 1000; const X = x => (x + 500) * k, Z = z => (z + 500) * k;
   g.drawImage(MAPC, 0, 0, W, W); drawMapLabels(g, X, Z, 1.1);
   for (const id of ['anya', 'elise', 'steven']) { const n = NPCS[id]; if (!n || !n.visible || id === Game.role) continue; g.fillStyle = '#c46a5a'; g.beginPath(); g.arc(X(n.pos.x), Z(n.pos.z), 5, 0, TAU); g.fill(); g.fillStyle = '#ebe5d8'; g.font = '11px Archivo, sans-serif'; g.fillText(n.name, X(n.pos.x), Z(n.pos.z) + 16); }
+  for (const bl of Life.blips()) { g.fillStyle = bl.c; g.beginPath(); g.arc(X(bl.x), Z(bl.z), 4.5, 0, TAU); g.fill(); }
   const op = Missions.objPlace(); if (op) { g.save(); g.translate(X(op.x), Z(op.z)); g.rotate(Math.PI / 4); g.fillStyle = '#c9a35e'; g.fillRect(-7, -7, 14, 14); g.restore(); }
   g.save(); g.translate(X(Player.pos.x), Z(Player.pos.z)); g.rotate(Math.PI - Player.yaw); g.fillStyle = '#ebe5d8'; g.beginPath(); g.moveTo(0, -11); g.lineTo(8, 9); g.lineTo(0, 4); g.lineTo(-8, 9); g.closePath(); g.fill(); g.restore();
 }
@@ -4310,7 +4406,7 @@ function updateMarkers(t) {
   const mk = $('#obj-marker');
   if (!op) { mk.style.opacity = 0; beacon.visible = false; return; }
   const d = Math.hypot(op.x - Player.pos.x, op.z - Player.pos.z);
-  beacon.visible = d > 7 && Game.obj && !['follow', 'talk', 'talkN'].includes(Game.obj.type) && !(d < 45 && FLOORS.some(f => inRect(op.x, op.z, f)));
+  beacon.visible = d > 7 && (Game.obj ? !['follow', 'talk', 'talkN'].includes(Game.obj.type) : !!op.chapter || !!Life.meet) && !(d < 45 && FLOORS.some(f => inRect(op.x, op.z, f)));
   beacon.position.set(op.x, groundAt(op.x, op.z), op.z); beacon.material.opacity = .32 + Math.sin(t * 2.5) * .08;
   _mv.set(op.x, op.y, op.z).project(camera);
   let x = _mv.x, y = _mv.y; const behind = _mv.z > 1;
@@ -4327,8 +4423,797 @@ function updateStars() {
 }
 let lastHint = '';
 function updateHudHint() {
-  const h = Player.car ? '<span><kbd>W</kbd><kbd>S</kbd> Drive</span><span><kbd>Space</kbd> Brake</span><span><kbd>F</kbd> Get out</span><span><kbd>M</kbd> Map</span>' : '<span><kbd>E</kbd> Use</span><span><kbd>F</kbd> Car</span><span><kbd>C</kbd> Camcorder</span><span><kbd>M</kbd> Map</span><span><kbd>J</kbd> Journal</span>';
+  const h = Player.car ? `<span><kbd>W</kbd><kbd>S</kbd> Drive</span><span><kbd>Space</kbd> Brake</span><span><kbd>R</kbd> Radio</span><span><kbd>F</kbd> Get out</span>${Life.hint()}` : `<span><kbd>E</kbd> Use</span><span><kbd>F</kbd> Car</span><span><kbd>C</kbd> Camcorder</span><span><kbd>M</kbd> Map</span><span><kbd>J</kbd> Journal</span>${Life.hint()}`;
   if (h !== lastHint) { $('#hud-hint').innerHTML = h; lastHint = h; }
+}
+
+/* ============================== words: who says what, when (free roam, bonds, phone, radio) ============================== */
+// Everything here is data. Lines use {name} for the player's name. "roles" limits a topic to some playable characters.
+
+// people you can get close to. romance: which player characters this person might fall for
+const PEOPLE = {
+  anya: { romance: ['elise', 'steven', 'custom'], home: 'quad' },
+  elise: { romance: ['anya', 'custom'], home: 'chapel' },
+  steven: { romance: ['anya', 'lisbeth', 'custom'], home: 'lot' },
+  lisbeth: { romance: ['steven', 'custom'], home: 'bleachers' },
+  tyler: { romance: ['lisbeth', 'custom'], home: 'lot' },
+  father: {}, coach: {}, maddie: {}, bailey: {}, brit: {}, catherine: {}, leo: {}, michael: {}, theresa: {}, ruth: {}, dale: {}, pruitt: {}
+};
+const PHONEBOOK = ['anya', 'elise', 'steven', 'lisbeth', 'tyler', 'maddie', 'bailey', 'ruth', 'dale', 'leo', 'father'];
+
+// pairs between characters: your choices move them. The journal shows the web.
+const PAIR_INIT = { 'anya-steven': 'together', 'anya-elise': 'secret', 'anya-lisbeth': 'pact', 'steven-tyler': 'brothers', 'bailey-brit': 'twins' };
+const PAIR_TEXT = {
+  'anya-steven': { together: 'Together. Barely.', honest: 'Together, and honest for once', strained: 'Strained', over: 'Broken up' },
+  'anya-elise': { secret: 'A secret nobody says out loud', close: 'Closer than they let anyone see', open: 'Out in the open', over: 'Over before it started' },
+  'anya-lisbeth': { pact: 'Bound by the story', broken: 'The pact is broken' },
+  'steven-tyler': { brothers: 'Brothers since second grade', fight: 'Not speaking' },
+  'bailey-brit': { twins: 'Finish each other’s sentences', split: 'Not finishing anything' }
+};
+const PAIR_NAMES = { 'anya-steven': ['Anya', 'Steven'], 'anya-elise': ['Anya', 'Elise'], 'anya-lisbeth': ['Anya', 'Lisbeth'], 'steven-tyler': ['Steven', 'Tyler'], 'bailey-brit': ['Bailey', 'Brit'] };
+
+/* ---------- topics: unlock as people warm up to you; each one is a real conversation, once ---------- */
+const TOPICS = {
+  anya: [
+    { id: 'a_cap', label: 'Ask how she’s holding up', a: -100, roles: ['elise', 'lisbeth', 'steven', 'custom'], lines: [['anya', "I'm fine. I'm the captain. Captains are fine."], ['anya', "Coach calls me at home now. Every night. 'Just checking in.' Like I'm the one in the hospital."]],
+      choice: [{ t: "You don't have to be fine with me.", bond: { anya: 6 }, then: [['anya', '...Okay. Then I am so tired I could sleep for a year.']] }, { t: 'The team needs you fine.', bond: { anya: 2 }, then: [['anya', 'See? You get it.']] }] },
+    { id: 'a_grace', label: 'Ask about Grace', a: 10, roles: ['elise', 'lisbeth', 'custom'], lines: [['anya', "Grace wanted it so bad. The spot. Us. She practised the routine in the parking lot during lunch."], ['anya', "I picked her. Not Coach. Me. I told everyone she earned it."]],
+      choice: [{ t: 'Then you know it isn’t your fault she fell.', bond: { anya: 5 }, then: [['anya', "You weren't there. Don't tell me what's my fault."], ['narr', 'But she lets you stand next to her a little longer.']] }, { t: 'Why did you take her into the woods, then?', bond: { anya: -4 }, then: [['anya', 'Because that is what we do. That is what was done to me.']] }] },
+    { id: 'a_elise', label: 'Bring up Elise', a: 20, roles: ['steven', 'custom', 'lisbeth'], lines: [['anya', "What about her?"], ['me', 'People notice how you two look at each other.'], ['anya', '...People should mind their business.']],
+      choice: [{ t: 'Whoever you love, I’m not going anywhere.', bond: { anya: 8 }, pair: { 'anya-elise': 'close' }, then: [['narr', "She looks at you for a long time. She doesn't say thank you. She doesn't have to."]] }, { t: 'Steven deserves to know.', bond: { anya: -6 }, pair: { 'anya-steven': 'strained' }, then: [['anya', "Then you tell him. Watch what it does to him."]] }] },
+    { id: 'a_steven', label: 'Ask about Steven', a: 0, roles: ['elise'], lines: [['anya', "Steven is easy. Steven is the easiest thing in my life. Everybody loves Steven."], ['anya', "That's the problem, isn't it."]],
+      choice: [{ t: 'You could just tell him the truth.', bond: { anya: 3 }, pair: { 'anya-steven': 'honest' }, then: [['anya', 'Which one? There are about four.']] }, { t: 'Then stay with him. I mean it.', bond: { anya: -3 }, romance: { anya: -6 }, then: [['anya', "Don't do that. Don't be noble at me, Elise."]] }] },
+    { id: 'a_us', label: 'Talk about the two of you', a: 30, roles: ['elise'], lines: [['anya', "Not here."], ['me', "Then where, Anya? The boathouse? Your car with the radio up?"], ['anya', "...Anywhere nobody's looking."]],
+      choice: [{ t: 'I’m done hiding.', romance: { anya: 10 }, bond: { anya: 2 }, pair: { 'anya-elise': 'close' }, then: [['anya', "You say that like it costs nothing."], ['narr', 'She reaches for your sleeve, then remembers where she is.']] }, { t: 'Then we keep hiding. For now.', romance: { anya: 4 }, then: [['anya', 'For now.']] }] },
+    { id: 'a_boyfriend', label: 'Tell her you miss her', a: 15, roles: ['steven'], lines: [['me', "I miss you. And you're standing right there."], ['anya', "Steven..."], ['anya', "I miss me too."]],
+      choice: [{ t: 'Let me in. Whatever it is.', romance: { anya: 8 }, bond: { anya: 4 }, then: [['anya', 'Saturday. Dale’s. Just us. I’ll try.']] }, { t: 'Is there someone else?', bond: { anya: -5 }, pair: { 'anya-steven': 'strained' }, then: [['anya', "Why would you even ask me that?"], ['narr', 'She asks it too fast.']] }] },
+    { id: 'a_pact', label: 'Check the story is holding', a: -100, roles: ['lisbeth'], lines: [['anya', 'Police came to Coach today. She gave them the list. Our names are on it.'], ['anya', 'We say it the same way. Party. Pills. Nobody saw. Every time.']],
+      choice: [{ t: 'Every time.', bond: { anya: 6 }, then: [['anya', 'Good girl.'], ['narr', 'It is the first time she has sounded like your friend.']] }, { t: "I can't keep saying it.", bond: { anya: -6 }, pair: { 'anya-lisbeth': 'broken' }, then: [['anya', "Then you'd better start, because they'll believe the new girl did it."]] }] }
+  ],
+  elise: [
+    { id: 'e_see', label: 'Ask what she’s been seeing', a: -100, roles: ['anya', 'lisbeth', 'steven', 'custom'], lines: [['elise', 'Grace. White dress. Barefoot, which is the part that gets me. It’s October.'], ['elise', 'She stands at the edge of things. Yards. Parking lots. The tree line behind the gym.']],
+      choice: [{ t: 'I believe you.', bond: { elise: 7 }, then: [['elise', "...You're the first person who's said that like they meant it."]] }, { t: 'Grief does weird things.', bond: { elise: -2 }, then: [['elise', 'Grief. Sure. Grief that shows up on your security camera.']] }] },
+    { id: 'e_camera', label: 'Ask about the camera', a: 15, roles: ['anya', 'custom', 'steven'], lines: [['elise', "My dad put a camera on the porch after Halloween. For 'peace of mind.'"], ['elise', "Three nights in a row at 3:13 there's a girl on the lawn. He says it's a raccoon with a weird shape."]],
+      choice: [{ t: 'Show me the tape sometime.', bond: { elise: 5 }, flag: 'eliseTape', then: [['elise', "Sometime. When I can watch it without throwing up."]] }, { t: 'Your dad might be right.', bond: { elise: -3 }, then: [['elise', 'Raccoons don’t wave.']] }] },
+    { id: 'e_anya', label: 'Ask about Anya', a: 10, roles: ['lisbeth', 'steven', 'custom'], lines: [['elise', "Anya and I have been friends since we were nine. She taught me to do a split and how to lie to my mom in the same week."], ['elise', "She's the bravest person I know about everything except one thing."]],
+      choice: [{ t: 'You love her.', bond: { elise: 6 }, then: [['elise', '...'], ['elise', "Don't. Not here. But yeah."]] }, { t: "She doesn't deserve you.", bond: { elise: 2 }, then: [['elise', 'Probably not. Doesn’t change anything.']] }] },
+    { id: 'e_us', label: 'Talk about the two of you', a: 25, roles: ['anya'], lines: [['elise', "Are we going to talk about it, or are we going to keep doing the thing where we almost talk about it?"]],
+      choice: [{ t: 'I think about you all the time.', romance: { elise: 12 }, bond: { elise: 4 }, pair: { 'anya-elise': 'close' }, then: [['elise', "Oh."], ['elise', "Okay. Okay. That's... say it again sometime when there aren't sophomores watching."]] }, { t: "I'm with Steven, Elise.", romance: { elise: -8 }, bond: { elise: -4 }, then: [['elise', "I know. Everybody knows. That's why it's funny that you keep saying it."]] }] },
+    { id: 'e_steven', label: 'Talk to her about Anya', a: 20, roles: ['steven'], lines: [['elise', "If you're asking me whether something's going on with Anya: something is always going on with Anya."], ['elise', "Just don't make her choose between versions of herself. She'll pick the one that hurts the least, and it won't be you."]],
+      choice: [{ t: 'Is she with you?', bond: { elise: 3 }, pair: { 'anya-steven': 'strained' }, then: [['elise', "She's with herself, barely. Ask her. Kindly."]] }, { t: 'Thanks, Elise. Really.', bond: { elise: 6 }, then: [['elise', "You're a good one, Steven. It's actually annoying."]] }] }
+  ],
+  steven: [
+    { id: 's_night', label: 'Ask what he remembers', a: -100, roles: ['anya', 'elise', 'lisbeth', 'custom'], lines: [['steven', "Ten o'clock. Tyler's couch. A red cup. Then it's morning and my phone has eleven missed calls from Anya."], ['steven', "Eleven. She never calls twice."]],
+      choice: [{ t: 'You were asleep. You didn’t do anything.', bond: { steven: 6 }, then: [['steven', "Yeah? Then why does everybody look at me like I did?"]] }, { t: 'Ask Anya about the calls.', bond: { steven: 2 }, pair: { 'anya-steven': 'strained' }, then: [['steven', "I did. She said she pocket-dialed. Eleven times."]] }] },
+    { id: 's_anya', label: 'Ask about Anya', a: 10, roles: ['elise', 'lisbeth', 'custom'], lines: [['steven', "She's like a fist lately. Even when she laughs."], ['steven', "I keep thinking if I'm just patient enough she'll come back. Is that dumb?"]],
+      choice: [{ t: "It's not dumb. It's kind.", bond: { steven: 6 }, then: [['steven', 'Kind. Yeah. Kind guys finish... wherever.']] }, { t: 'Maybe stop waiting.', bond: { steven: 1 }, pair: { 'anya-steven': 'strained' }, then: [['steven', "...You know something."], ['narr', 'He doesn’t ask what.']] }] },
+    { id: 's_girl', label: 'Talk about the two of you', a: 25, roles: ['anya'], lines: [['steven', "Can I say something without you getting mad?"], ['steven', "I don't care what happened in the woods. I care that you won't look at me."]],
+      choice: [{ t: 'I’m looking at you now.', romance: { steven: 10 }, bond: { steven: 4 }, pair: { 'anya-steven': 'honest' }, then: [['steven', '...Hi.'], ['narr', 'He grins like it’s the first day of junior year.']] }, { t: "You'd care. Trust me.", romance: { steven: -4 }, then: [['steven', 'Try me sometime.']] }] },
+    { id: 's_lis', label: 'Ask him to the game', a: 20, roles: ['lisbeth'], lines: [['steven', "Lisbeth, right? New girl. You're dancing Friday."], ['me', "Are you coming? To watch, I mean."], ['steven', "I'm playing, so... yeah. Pretty much have to."]],
+      choice: [{ t: 'Watch for me at halftime.', romance: { steven: 8 }, pair: { 'anya-steven': 'strained' }, then: [['steven', "I'll... yeah. Okay. I will."], ['narr', 'He looks over his shoulder, like Anya might be standing there.']] }, { t: 'Good luck Friday.', bond: { steven: 3 }, then: [['steven', 'You too. Don’t let them haze you. Seriously.']] }] }
+  ],
+  lisbeth: [
+    { id: 'l_wv', label: 'Ask about West Virginia', a: -100, roles: ['anya', 'elise', 'steven', 'custom'], lines: [['lisbeth', 'We had a creek behind the house. My dad used to say you could hear God in it if you were quiet enough.'], ['lisbeth', "He died in April. I haven't heard anything since."]],
+      choice: [{ t: "I'm sorry. Really.", bond: { lisbeth: 7 }, then: [['lisbeth', 'Thanks. Nobody here says it. They just look at my mom like she’s contagious.']] }, { t: 'Everett has creeks.', bond: { lisbeth: 3 }, then: [['lisbeth', 'Ha. Yeah. Maybe I’ll try one.']] }] },
+    { id: 'l_spot', label: 'Ask about the spot', a: 10, roles: ['elise', 'steven', 'custom'], lines: [['lisbeth', "I lost tryouts by one point. Grace beat me fair."], ['lisbeth', "Then she fell, and Coach put me in, and everybody thinks I wanted it like that."]],
+      choice: [{ t: 'Nobody thinks that.', bond: { lisbeth: 4 }, then: [['lisbeth', 'Everybody thinks that. Including me, some nights.']] }, { t: 'Did you?', bond: { lisbeth: -3 }, then: [['lisbeth', '...Not like that. Never like that.']] }] },
+    { id: 'l_leo', label: 'Ask about her brother', a: 15, roles: ['anya', 'elise', 'steven', 'custom'], lines: [['lisbeth', "Leo's convinced our house is haunted. He leaves the walkie on all night in case Dad calls."], ['lisbeth', "Sometimes it crackles. I tell him it's truckers on Route 9."]],
+      choice: [{ t: 'Maybe it is truckers.', bond: { lisbeth: 3 }, then: [['lisbeth', 'Sure. Truckers who know his name.']] }, { t: "I'll hang out with him sometime.", bond: { lisbeth: 6, leo: 6 }, then: [['lisbeth', 'He would lose his mind. Do it.']] }] },
+    { id: 'l_ty', label: 'Talk to her about Tyler', a: 15, roles: ['custom', 'elise'], lines: [['lisbeth', "Tyler keeps offering me rides. Like, every day. I live four blocks from school."], ['lisbeth', "...I've said yes twice."]],
+      choice: [{ t: 'He likes you.', bond: { lisbeth: 4, tyler: 3 }, then: [['lisbeth', "He likes everybody. That's his whole deal."]] }, { t: 'Careful. He talks.', bond: { lisbeth: 2 }, then: [['lisbeth', 'Everybody here talks.']] }] }
+  ],
+  tyler: [
+    { id: 't_party', label: 'Ask about the party', a: -100, lines: [['tyler', "My mom thinks I threw a 'small get-together.' There were sixty people. I found a retainer in the fish tank."], ['tyler', "And then Grace. And then cops. It was a whole arc."]],
+      choice: [{ t: 'Did you see what Grace took?', bond: { tyler: 2 }, then: [['tyler', 'No. Swear to God. The girls left at ten. I was cleaning up puke by ten-oh-five.']] }, { t: "It's not your fault, man.", bond: { tyler: 6 }, then: [['tyler', "My house, my fault. That's how my dad sees it anyway."]] }] },
+    { id: 't_steve', label: 'Ask about Steven', a: 5, roles: ['anya', 'elise', 'lisbeth', 'custom'], lines: [['tyler', "Steve's been weird. Not, like, weird weird. He just stares at stuff."], ['tyler', "Last night he asked me if he'd ever hurt anybody. Like, ever."]],
+      choice: [{ t: 'Keep an eye on him.', bond: { tyler: 5, steven: 2 }, then: [['tyler', 'Always do. That’s my whole job since second grade.']] }, { t: 'Maybe he did.', bond: { tyler: -6 }, pair: { 'steven-tyler': 'fight' }, then: [['tyler', "Watch it. That's my brother you're talking about."]] }] },
+    { id: 't_bro', label: 'Ask Tyler for the truth', a: 10, roles: ['steven'], lines: [['tyler', "Okay. Real talk. You didn't pass out at ten. You went out back to call Anya. You came back at like eleven-thirty soaked to the knees."], ['tyler', "I didn't say anything because you didn't remember, and I figured that was a gift."]],
+      choice: [{ t: 'Soaked? From what?', flag: 'stevenLake', bond: { tyler: 4 }, then: [['tyler', "I dunno, man. The lake's the only water out back."], ['narr', 'The lake. The boathouse.']] }, { t: 'You should have told me.', bond: { tyler: -3 }, pair: { 'steven-tyler': 'fight' }, then: [['tyler', 'Yeah. Probably. Sorry.']] }] },
+    { id: 't_lis', label: 'Talk to him about Lisbeth', a: 15, roles: ['lisbeth'], lines: [['tyler', "So, uh. I'm driving to Dale's later. If you wanted fries. Or a ride. Or, like, a guy to sit across from."]],
+      choice: [{ t: "I'd like that.", romance: { tyler: 10 }, bond: { tyler: 4 }, then: [['tyler', "Cool. Cool cool cool. I'm gonna go be normal about this somewhere else."]] }, { t: 'Just friends, Tyler.', bond: { tyler: 2 }, then: [['tyler', 'Friends is huge. Friends is underrated.']] }] }
+  ],
+  father: [
+    { id: 'f_faith', label: 'Ask him about faith', a: -100, lines: [['father', "People think faith is certainty. It's the opposite. It's what you do with your hands while you don't know."], ['father', 'Right now I light candles. It keeps my hands busy.']],
+      choice: [{ t: 'Do you believe Grace will wake up?', bond: { father: 5 }, then: [['father', 'I believe she is not alone. Some days that is enough.']] }, { t: 'Does it help?', bond: { father: 3 }, then: [['father', 'Ask me again next week.']] }] },
+    { id: 'f_grace', label: 'Ask about Grace', a: 15, lines: [['father', "Grace used to ask me hard questions in religion class. 'If God sees everything, why doesn't He stop anything?'"], ['father', "I gave her a good answer. I don't remember it now."]],
+      choice: [{ t: 'She looked up to you.', bond: { father: 6 }, then: [['father', 'Then I owe her the truth about that night. Whoever has it.'], ['narr', 'He doesn’t look at you when he says it. He doesn’t have to.']] }, { t: 'What would you say now?', bond: { father: 4 }, then: [['father', "That He does stop things. Usually through somebody who is scared to."]] }] }
+  ],
+  coach: [
+    { id: 'c_team', label: 'Ask about the team', a: -100, lines: [['coach', "Sixteen girls, one routine, zero sleep. Halftime is Friday whether we're ready or not."], ['coach', "Grace's mom asked me to keep the spot open. I can't. The show is the only normal thing these girls have left."]],
+      choice: [{ t: "You're doing your best.", bond: { coach: 5 }, then: [['coach', 'My best got a fifteen-year-old into the woods. So.']] }, { t: 'The show matters more than the spot.', bond: { coach: 2 }, then: [['coach', 'Say that to Theresa Franklin. I couldn’t.']] }] },
+    { id: 'c_list', label: 'Ask about the police list', a: 15, lines: [['coach', "They asked me who was at that party. I gave them names. Every name."], ['coach', "I could've left some off. I didn't. That's the job."]],
+      choice: [{ t: 'Was my name on it?', bond: { coach: 2 }, then: [['coach', "Everyone's name was on it. Even mine. I was the one who said they could have Friday night off."]] }, { t: 'You did the right thing.', bond: { coach: 5 }, then: [['coach', 'Then why do I feel like I sold them out?']] }] }
+  ],
+  maddie: [
+    { id: 'm_mix', label: 'Ask about the halftime music', a: -100, lines: [['maddie', "I burned the halftime mix. Twelve versions. Coach hated eleven of them."], ['maddie', "Grace picked the song. I can't change it. I tried and my hands wouldn't."]],
+      choice: [{ t: 'Keep it. Dance it for her.', bond: { maddie: 6 }, then: [['maddie', 'Yeah. Yeah, okay. For her.']] }, { t: "It's just a song.", bond: { maddie: -3 }, then: [['maddie', "Nothing's just anything anymore."]] }] }
+  ],
+  bailey: [
+    { id: 'b_twin', label: 'Ask about Brit', a: -100, lines: [['bailey', "Brit won't sleep in our room since Halloween. She sleeps on the couch with every light on."], ['bailey', "We've shared a room for sixteen years. I can hear her not sleeping from upstairs."]],
+      choice: [{ t: 'Talk to her. Tonight.', bond: { bailey: 5, brit: 3 }, then: [['bailey', "You think I haven't? She says 'I'm fine' in Mom's voice."]] }, { t: 'What did she see?', bond: { bailey: 2 }, flag: 'britSaw', then: [['bailey', "Grace. Standing up. After. Brit says Grace stood up after."]] }] }
+  ],
+  brit: [
+    { id: 'br_saw', label: 'Ask what she saw', a: 10, lines: [['brit', "Everyone was screaming. Grace was on the ground. Then she wasn't."], ['brit', "I mean she was. Her body was. But someone was standing next to it. In the same dress."]],
+      choice: [{ t: 'I believe you.', bond: { brit: 7 }, then: [['brit', "Don't tell Bailey I told you. She thinks I'm going crazy. Maybe I am."]] }, { t: 'You were in shock.', bond: { brit: -2 }, then: [['brit', 'Yeah. That’s what the school counselor said too. Word for word.']] }] }
+  ],
+  catherine: [
+    { id: 'ca_lis', label: 'Ask about Lisbeth', a: -100, roles: ['anya', 'elise', 'steven', 'custom'], lines: [['catherine', "She used to tell me everything. Boys, teachers, what she dreamed about. Now I find out about her life from the parish bulletin."], ['catherine', "Are you a friend of hers? A real one?"]],
+      choice: [{ t: "I'm trying to be.", bond: { catherine: 6, lisbeth: 3 }, then: [['catherine', "Then come for dinner sometime. She smiles more when there's company."]] }, { t: "She'll come back to you.", bond: { catherine: 4 }, then: [['catherine', 'From your mouth to God’s ears.']] }] },
+    { id: 'ca_mom', label: 'Talk to your mom', a: -100, roles: ['lisbeth'], lines: [['catherine', "I made the pot roast. Your father's recipe. I burned the onions the way he did, on purpose."], ['catherine', "Sit with me tonight? We don't have to talk."]],
+      choice: [{ t: 'Okay, Mom. Tonight.', bond: { catherine: 8 }, then: [['narr', 'She smiles like you just handed her something heavy and warm.']] }, { t: 'I have practice.', bond: { catherine: -3 }, then: [['catherine', 'Of course. Practice.']] }] }
+  ],
+  leo: [
+    { id: 'le_walkie', label: 'Ask about the walkie-talkie', a: -100, lines: [['leo', "It's channel nine. Dad and me used it when he was on night shift at the plant."], ['leo', "Last night someone said 'is anyone there' on channel nine. A girl."]],
+      choice: [{ t: 'What did you say back?', bond: { leo: 6 }, then: [['leo', '"Over." That’s what you’re supposed to say. Over.']] }, { t: 'Probably a trucker.', bond: { leo: -2 }, then: [['leo', 'Truckers don’t cry.']] }] },
+    { id: 'le_sis', label: 'Ask about his sister', a: 10, roles: ['anya', 'elise', 'steven', 'custom'], lines: [['leo', "Lisbeth used to play Mario Kart with me. Now she just practices dancing in her room with the door locked."], ['leo', "Sometimes she practices really late. Like three in the morning."]],
+      choice: [{ t: 'I’ll get her to play again.', bond: { leo: 6, lisbeth: 2 }, then: [['leo', 'She’s Princess Peach. Always. It’s non-negotiable.']] }, { t: 'Three in the morning?', bond: { leo: 2 }, then: [['leo', 'Three thirteen. I checked the clock.']] }] }
+  ],
+  michael: [
+    { id: 'mi_grace', label: 'Ask about Grace', a: -100, lines: [['michael', "She's stubborn. Gets it from her mother. Wanted that dance spot more than she's wanted anything since her first bike."], ['michael', "The doctors say keep talking. So I tell her about the Giants. She hates football."]],
+      choice: [{ t: "She'd want you to keep going.", bond: { michael: 5 }, then: [['michael', "I know. I'm trying, son. Every day I'm trying."]] }, { t: 'Is there anything I can do?', bond: { michael: 6 }, then: [['michael', 'Tell the truth if you know it. That’s all. That’s everything.']] }] }
+  ],
+  theresa: [
+    { id: 'th_grace', label: 'Ask about Grace', a: -100, lines: [['theresa', "She sang in the shower every morning. Off key. Every single morning. The house is so quiet now I can hear the fridge."], ['theresa', "Somebody gave my baby something in those woods. And everybody's eyes go to the floor when I ask."]],
+      choice: [{ t: "I'm so sorry, Mrs. Franklin.", bond: { theresa: 5 }, then: [['theresa', 'Sorry is the only word anybody in this town knows.']] }, { t: "I'll find out what happened.", bond: { theresa: 8 }, then: [['theresa', "Don't promise me things. Just do them."]] }] }
+  ],
+  ruth: [
+    { id: 'r_paper', label: 'Ask about the Herald', a: -100, lines: [['ruth', "The Herald has a readership of two hundred and nine. Two hundred if you don't count the teachers who read it to correct my grammar."], ['ruth', "This story is the first thing anyone's actually read."]],
+      choice: [{ t: 'Is it worth it?', bond: { ruth: 4 }, then: [['ruth', 'Ask me after it runs. Or after I get expelled.']] }, { t: "You're good at this.", bond: { ruth: 6 }, then: [['ruth', "I know. But thank you. Put that in writing, I'll frame it."]] }] }
+  ],
+  dale: [
+    { id: 'd_night', label: 'Ask about Halloween night', a: -100, lines: [['dale', "Half the Lions were in that corner booth till eleven. Laughing. Kids laughing like that, you remember."], ['dale', "Then at eleven-forty a girl came in alone to use the phone. Wouldn't say who she was calling. Her hands were shaking so bad she dropped the quarter twice."]],
+      choice: [{ t: 'Which girl?', bond: { dale: 2 }, flag: 'daleCall', then: [['dale', "Blonde. Lions jacket. That's all I'm saying to anybody who isn't a cop."]] }, { t: 'Thanks, Dale.', bond: { dale: 4 }, then: [['dale', "Eat something. You look like a ghost yourself."]] }] }
+  ],
+  pruitt: [
+    { id: 'p_night', label: 'Ask about Halloween night', a: -100, lines: [['pruitt', "Twenty-two years on this campus. I've seen kids do dumb things in those woods. Never seen them run out like that."], ['pruitt', "One of them was carrying a camera. Little one. The kind you keep a tape in."]],
+      choice: [{ t: 'Who had the camera?', bond: { pruitt: 2 }, flag: 'pruittCam', then: [['pruitt', 'Too dark. Taller than the rest. That’s all I gave the police.']] }, { t: 'Must be hard, nights alone out here.', bond: { pruitt: 6 }, then: [['pruitt', 'Used to be peaceful. Now I keep the flashlight on even when I’m sitting down.']] }] }
+  ]
+};
+
+/* ---------- flirting: tiers by how far it's gone ---------- */
+const FLIRT = {
+  anya: [["Is that a compliment, {name}? It sounded like a compliment.", "Careful. People will talk.", "You've got grass on your sleeve. Hold still. ...There."], ["You keep doing that. Looking at me like I'm not a disaster.", "Walk me to my car. Slowly.", "If I smile, you can't tell anyone."], ["Come here. No, closer. Okay. Stay right there.", "I picked a stupid year to start feeling things.", "If I said I'd been thinking about you all day, would that ruin it?"]],
+  elise: [["Stop. I'm going to laugh in the middle of the hallway and then I'll have to explain myself.", "Smooth. Did you practise that?", "That's the nicest thing anyone's said to me since August."], ["You're kind of a lot today. I don't hate it.", "If you walk me to the chapel I'll pretend it was my idea.", "Okay, you're blushing. Now I'm blushing."], ["I'd follow you into the woods. Again. Which is saying something.", "Don't stop looking at me like that. Ever.", "I'm keeping this one. This exact moment."]],
+  steven: [["Ha. Okay. That was cute. You're cute.", "You're gonna make me miss practice.", "Is it weird that I like it when you're mean to me?"], ["Ride with me. I'll even let you pick the station.", "You're the only good part of this week.", "I'd skip the game for you. Don't tell Coach."], ["I mean it. Whatever's going on. I'm here.", "Can I hold your hand? Like, right now, in public.", "You make me feel like I didn't forget anything."]],
+  lisbeth: [["Oh. Um. Thank you. Nobody here says stuff like that.", "You're making fun of me. Wait. You're not?", "Back home that would've been a proposal."], ["I smile more when you're around. My mom noticed.", "Sit with me at lunch? I'll share my Fritos.", "You could walk me home. If you want. Four blocks."], ["I keep praying again. Just a little. Mostly about you.", "Stay. Five more minutes.", "I think I'm happy. Is that allowed?"]],
+  tyler: [["Whoa. Okay. Saving that one for later.", "You're flirting with me? Me? Tyler Santos?", "Don't do that, I'll tell everyone, I'm not built for secrets."], ["I'd give you my jacket but it smells like the locker room. Still want it?", "Fries are on me. Forever. Lifetime fries.", "You laugh at my jokes. Nobody laughs at my jokes."], ["I've liked you since the first day. Is that dumb?", "I'm gonna be so normal about this. Watch me be so normal.", "Okay, I'm officially not okay. In a good way."]]
+};
+
+/* ---------- hangouts ---------- */
+const HANGOUT_SPOTS = {
+  diner: { label: "Get fries at Dale's", me: [-147.7, 158.4, Math.PI / 2, { sit: true, y: .06 }], them: [-145.5, 158.4, -Math.PI / 2, { sit: true, y: .06 }], cam: [-146.6, 2.2, 160.6], look: [-146.6, .9, 158.4], night: false },
+  bleachers: { label: 'Watch the field from the bleachers', me: [72.6, 57.85, 0, { sit: true, y: 1.35 }], them: [74, 57.85, 0, { sit: true, y: 1.35 }], cam: [73.3, 2.6, 62.8], look: [73.3, 1.9, 57.85], night: true },
+  dock: { label: 'Sit out on the dock', me: [56.4, -205.4, Math.PI / 2], them: [56.4, -206.8, Math.PI / 2], cam: [52.5, 2.1, -206.1], look: [57.5, 1.1, -206.1], night: true },
+  chapel: { label: 'Sit on the chapel steps', me: [-44.2, -.4, Math.PI / 2], them: [-44.2, 1.6, Math.PI / 2], cam: [-38.6, 1.9, .6], look: [-44.2, 1.1, .6], night: true },
+  tower: { label: 'Climb to the water tower', me: [146.4, -32.6, 2.6], them: [147.8, -33.2, 2.6], cam: [142.5, 2.2, -27.8], look: [147.1, 1.4, -33], night: true }
+};
+const HANGOUT_TALK = {
+  any: [
+    [["{them}", "This is nice. Normal. I forgot what normal was."], { choice: [{ t: 'We should do this more.', bond: 5, romance: 3 }, { t: "Normal's overrated.", bond: 3, then: [["{them}", 'Says the person who keeps asking me out for fries.']] }] }],
+    [["{them}", "Can I tell you something weird? I keep counting things. Ceiling tiles. Steps. Like if I get the number right, Halloween un-happens."], { choice: [{ t: 'What number are you at?', bond: 6, then: [["{them}", 'Four hundred and twelve. Today.']] }, { t: "It's not weird.", bond: 4, romance: 2 }] }],
+    [["{them}", "If you could leave Everett tomorrow, where would you go?"], { choice: [{ t: 'Somewhere with an ocean.', bond: 4, romance: 3, then: [["{them}", "Take me with you. I'm serious. I'll bring snacks."]] }, { t: "I'd stay. Somebody has to.", bond: 5, then: [["{them}", "Yeah. Somebody does."]] }] }],
+    [["{them}", "Do you think we're bad people? Like, actually?"], { choice: [{ t: 'I think we did a bad thing.', bond: 5, then: [["{them}", "That's different. I think. I hope it's different."]] }, { t: "No. We're scared people.", bond: 4, romance: 2 }] }]
+  ],
+  anya: [[["anya", "When I was eight I wanted to be an astronaut. Then I wanted to be a Lion. Then I was one and I forgot to want anything else."], { choice: [{ t: 'What do you want now?', bond: 5, romance: 4, then: [["anya", "Honestly? This. Exactly this. Don't make it weird."]] }, { t: "You'd be a terrifying astronaut.", bond: 4, then: [["anya", "I would be the best astronaut. The moon would be so organized."]] }] }]],
+  elise: [[["elise", "I used to come here and draw. Before. I'm not even good. I just like the scratching sound."], { choice: [{ t: 'Draw me something.', bond: 4, romance: 5, then: [["narr", "She draws a lopsided lion on a napkin and signs it like it's worth something. You keep it."]] }, { t: 'You should start again.', bond: 5, then: [["elise", "Maybe. When I stop drawing her face without meaning to."]] }] }]],
+  steven: [[["steven", "My dad wants me to play at Syracuse. I don't even like football that much. I like the bus rides. Everyone's quiet on the way home."], { choice: [{ t: 'Then do what you like.', bond: 5, romance: 3, then: [["steven", "What, become a bus driver? ...Actually, not the worst."]] }, { t: "You're good at it, though.", bond: 3 }] }]],
+  lisbeth: [[["lisbeth", "Back home we'd lie in the truck bed and count satellites. They look like stars that forgot to blink."], { choice: [{ t: 'Show me one.', bond: 4, romance: 5, then: [["narr", "She points. You both watch a little light cross the whole sky without blinking once."]] }, { t: 'You miss it.', bond: 5, then: [["lisbeth", "I miss who I was there."]] }] }]],
+  tyler: [[["tyler", "Okay, don't laugh. I write songs. Bad ones. One's about Dale's fries. It's honestly my best work."], { choice: [{ t: 'Sing it.', bond: 5, romance: 4, then: [["tyler", "♪ Crinkle cut, crinkle cut, you never let me down... ♪"], ['narr', 'It is genuinely terrible. You laugh until your stomach hurts.']] }, { t: 'I knew you were deep.', bond: 4, then: [["tyler", 'Deep fried, maybe.']] }] }]]
+};
+// the night it tips over: shown once, when romance runs high on a night hangout
+const MOMENTS = {
+  anya: { anya: null, elise: [["elise", "Anya. Look at me."], ['narr', "The water slaps the dock. Nobody is watching. For once nobody is watching."], ["elise", "I'm not going to ask you to choose. I just need to know if this is real."]], steven: [["steven", "I know something's wrong. I'm not asking. I'm just... here."], ['narr', 'He takes your hand. His is warm. Yours is shaking.']] },
+  elise: { anya: [["anya", "I used to think if I never said it, it wasn't true."], ["anya", "It's true, Elise. It was always true."]] },
+  steven: { anya: [["anya", "Steven. Whatever you find out about me. About that night. Promise you'll let me tell you first."]], lisbeth: [["lisbeth", "This is a bad idea. You know that, right?"], ['narr', "She doesn't move away."]] },
+  lisbeth: { steven: [["steven", "I keep thinking about you. And then I feel like garbage, because Anya."], ['narr', 'He is close enough that you can count his eyelashes.']], tyler: [["tyler", "Okay. Serious Tyler. This is serious Tyler."], ["tyler", "I like you. A lot. Like, write-a-song-about-it a lot."]] },
+  custom: { any: [["{them}", "You're the only person in this town who doesn't want something from me."], ['narr', 'The night is very quiet. Neither of you looks away first.']] }
+};
+
+/* ---------- walking & driving together ---------- */
+const BANTER = {
+  any: { walk: ["Can we walk slower? My legs are still dead from practice.", "Everyone's staring. Let them stare.", "I haven't walked anywhere with anyone since Halloween.", "If Pruitt sees us after ten we're running. I'm faster than you, by the way."], drive: ["Pick a station. Not the AM one. That guy makes me sad.", "Route 9 at night always feels like the edge of the world.", "Do you even have a license? Don't answer that.", "Roll the window down. I want to feel cold."], fast: ["Slow down! I want to live to graduate!", "Okay, okay, OKAY, this is not a race!", "Jesus, {name}!"], crash: ["Are you trying to put us both in Mercy General?", "That was a mailbox. That was somebody's mailbox.", "Nobody saw that. Drive."], woods: ["I don't like it out here. Can we go back?", "Don't look at the trees. Just don't look at the trees.", "Do you hear that? ...Never mind. Never mind."], diner: ["Fries. Please. I'm begging.", "Dale always gives me extra pickles. He thinks I don't notice."], night: ["It's so quiet. Everett's always so quiet at night.", "My mom's going to kill me. Worth it."] },
+  anya: { walk: ["Walk on my left. That's my good side.", "If Steven asks, we were doing a team thing.", "Coach would make us run laps for standing this close."], drive: ["Don't tell Steven I let you drive.", "Turn it up. I love this one. Don't tell anyone I love this one."] },
+  elise: { walk: ["You're the only person who walks at my speed.", "I'm counting the trees again. Distract me."], drive: ["Drive to nowhere. I mean it. Just drive.", "The streetlights on Route 9 look like candles. I hate that I noticed that."] },
+  steven: { walk: ["People say hi to me like twelve times a block. It's exhausting being this beloved.", "Race you to the corner. Kidding. Bad knee."], drive: ["Careful with her. She's older than both of us.", "This car has a tape deck. Nobody respects the tape deck."] },
+  lisbeth: { walk: ["Everybody here walks so fast.", "My dad used to walk me to the bus. Every day till I was fourteen. I pretended to hate it."], drive: ["Back home I drove my uncle's truck through a cornfield once. On purpose.", "It's so flat here. I keep waiting for a hill."] },
+  tyler: { walk: ["I'm basically famous on this block. The mailman knows my name.", "We should get a dog. Like, the town. A town dog."], drive: ["I'm DJing. Don't fight me on this.", "If we pass a cop, act natural. What's natural? I don't know anymore."] }
+};
+
+/* ---------- strangers on the street ---------- */
+const BARKS = {
+  any: ["Did you hear they found her shoe? Somebody said they found her shoe.", "My mom won't let me out after dark anymore.", "Lions are gonna win Friday. For Grace.", "That's one of them. One of the girls.", "Ugh, midterms. Like we can think about midterms.", "Mercy General won't even let her friends in.", "Pruitt chased my cousin halfway to Route 9 last night.", "Who still uses a camcorder? Oh. Right. The Herald.", "Has anyone actually seen the boathouse light on?", "Dale's fries, then the movies? No? Fine."],
+  anya: ["That's Anya Butler. Don't stare.", "Captain! ...She didn't even look.", "Is it true you called the ambulance?"], elise: ["Elise, are you okay? You look pale.", "There's the girl who sees things.", "Hey, Elise! ...Never mind."],
+  lisbeth: ["New girl got the spot. Convenient.", "Hey, West Virginia!", "She's nice, actually. Like, weirdly nice."], steven: ["Twelve! Big game Friday!", "Steven, my man!", "He seriously doesn't remember? Must be nice."],
+  custom: ["Is that the Herald kid? Point the camera somewhere else.", "Are you new? You look new.", "You're filming? Don't film me. Okay, film me."],
+  night: ["Should we even be out here?", "Did you see that? By the trees. Never mind.", "Walk faster."], bump: ["Watch it!", "Hey! Eyes up!", "Ow. Seriously?", "Sorry! Wait. YOU should be sorry."]
+};
+
+/* ---------- the phone ---------- */
+const TEXTS = {
+  chapter: {
+    anya: [['steven', "dales later? i'll save u a booth"], ['elise', 'boathouse. ten. dont be late this time'], ['lisbeth', 'they asked me again today. i said it right. i think'], null],
+    elise: [['anya', 'stop looking at the tree line in practice. people notice'], ['maddie', 'r u ok?? u ran out of the gym'], ['anya', "don't text me after 10. my mom reads them"], null],
+    lisbeth: [['leo', 'mom made pot roast. come home pls'], ['anya', 'good job today. say it the same way tomorrow'], ['tyler', 'hey its tyler. from the lot. u need a ride ever?'], null],
+    steven: [['tyler', 'dude ur mom called MY mom'], ['anya', 'sorry about tonight. tomorrow?'], ['elise', 'be kind to her. she wont tell u why'], null],
+    custom: [['ruth', 'good tape today. more tomorrow'], ['ruth', 'someone left a note in my locker. it says STOP. so obviously we keep going'], ['ruth', 'meet me after. dont bring the camera to class'], null]
+  },
+  spam: [['WEVR 98.1', 'TXT WIN to 4040 for 2 tix to the Fall Fest! msg&data rates apply'], ['Mom', 'are you eating? call me back'], ['Unknown', '...is anyone there'], ['Dale', 'fries are free for Lions this week. tell the girls']],
+  romance40: { any: ['{them}', "can't stop thinking about today"] },
+  romance70: { any: ['{them}', 'come find me tonight. somewhere nobody looks'] },
+  jealous: ['steven', 'why does everyone keep telling me to talk to elise'],
+  lead: { ruth: 'got a job for u. find me in the main hall', dale: 'need a favor. come by the diner', tyler: 'bro. help. my moms home sunday', bailey: 'bet u cant run route 9 faster than us', coach: 'extra reps. gym. bring water', father: 'the chapel is open late tonight', theresa: 'please come by the house if you can', leo: 'its leo. i have a ghost plan. come over', pruitt: 'this is mr pruitt. i need a hand', maddie: 'SOS. lost the halftime cd' }
+};
+
+/* ---------- car radio ---------- */
+const RADIO = [
+  { name: 'WEVR 98.1 · The River', music: { bpm: 96, shift: 1 }, songs: ["'Paper Lanterns' · The Saltines", "'Route 9 Lullaby' · Halfway House", "'Lake Effect' · Kelsey & The Quiet", "'Static Hearts' · The Lowland Kids"], talk: ["You're on The River, 98.1. Fall Fest this Saturday at the fairgrounds, rain or shine.", "Shout out to the St. Mark's Lions. Friday night, under the lights. Bring a candle for Grace."] },
+  { name: 'Z104 · Hits & Heat', music: { bpm: 118, shift: 1.19 }, songs: ["'Blur My Name' · Jada K", "'Flip Phone' · DJ Halo feat. Mona", "'Summer Ended Wrong' · The Varsity", "'Window Down' · Ashlee & The Kicks"], talk: ["Z104 has your hits! Caller number nine wins Usher tickets. Nine!", "It is Friday somewhere, Everett. It is not Friday here."] },
+  { name: '1340 AM · Everett Talk', music: null, songs: [], talk: ["...and the Franklin family thanks everyone for the casseroles. They ask for privacy, and for anyone who knows anything to call the sheriff.", "Weather tonight: clear and cold, low of thirty-eight. Frost by morning in the low spots by the lake.", "The school board meets Tuesday on the curfew question. Mr. Pruitt will be there with, quote, a flashlight and opinions.", "Caller, you're on the air. — Yeah, hi, I just wanna say those kids know what happened. Everybody knows they know.", "Mercy General reports no change in the condition of Grace Franklin, fifteen. Prayers are being held nightly at St. Mark's chapel.", "Lost dog on Maple Row: answers to Biscuit. Afraid of the woods. Smart dog."] },
+  { name: 'Off', music: null, songs: [], talk: [] }
+];
+
+/* ============================== life: bonds, the talk menu, hangouts, company, phone, radio, side jobs, secrets ============================== */
+PAIR_INIT['lisbeth-tyler'] = 'strangers';
+HANGOUT_SPOTS.diner.out = [-147.4, 159.9]; HANGOUT_SPOTS.diner.themOut = [-145.8, 159.9]; HANGOUT_SPOTS.bleachers.out = [72.6, 61.8]; HANGOUT_SPOTS.bleachers.themOut = [73.8, 61.8];
+HANGOUT_SPOTS.dock.me[1] = -205.5; HANGOUT_SPOTS.dock.them[1] = -206.6;
+PAIR_TEXT['lisbeth-tyler'] = { strangers: 'Barely know each other', crush: 'Something starting', dating: 'Together. Everybody saw it coming.' };
+PAIR_NAMES['lisbeth-tyler'] = ['Lisbeth', 'Tyler'];
+// each pair can be nudged one step up or down this ladder
+const PAIR_STEPS = { 'anya-steven': ['over', 'strained', 'together', 'honest'], 'anya-elise': ['over', 'secret', 'close', 'open'], 'anya-lisbeth': ['broken', 'pact'], 'steven-tyler': ['fight', 'brothers'], 'bailey-brit': ['split', 'twins'], 'lisbeth-tyler': ['strangers', 'crush', 'dating'] };
+const PAIR_BARKS = {
+  'anya-elise': { close: [['elise', 'Stop smiling at me. People will notice.'], ['anya', "Sit closer. No, I don't care who's looking."]], open: [['anya', 'Hold my hand. Right here. Let them look.'], ['elise', "We're the talk of St. Mark's. Again."]] },
+  'anya-steven': { strained: [['steven', 'Can we just talk? Five minutes.'], ['anya', 'Not now, Steven.']], honest: [['steven', "Whatever it is, we'll figure it out."], ['anya', "You're too good for me. You know that?"]] },
+  'lisbeth-tyler': { crush: [['tyler', 'So the fries offer stands. Forever. Just so you know.'], ['lisbeth', 'You talk a lot when you’re nervous.']], dating: [['lisbeth', 'You have ketchup on your face. No. Other side.'], ['tyler', 'My girlfriend is from West Virginia. Ask me anything about it.']] },
+  'steven-tyler': { fight: [['tyler', 'Whatever, man.'], ['steven', "Fine. Don't talk to me."]] },
+  'bailey-brit': { split: [['bailey', 'Are you even listening to me?'], ['brit', 'Leave me alone, Bailey.']] }
+};
+const WING = {
+  'anya-elise': { anya: "Elise? Elise is... Elise. Why are you asking me that with your face?", elise: 'Whatever you think you know, keep it in your pocket. Please.' },
+  'anya-steven': { anya: "Steven's fine. We're fine. Everything is fine.", steven: 'I just want her to talk to me. Is that so much?' },
+  'lisbeth-tyler': { lisbeth: "Tyler? He's... nice. Very loud. But nice.", tyler: "Lisbeth? Don't. I'm gonna say something dumb." },
+  'steven-tyler': { steven: 'Ty and me? We’re good. Mostly.', tyler: "Steve's my brother. Even when he's being a jerk." },
+  'bailey-brit': { bailey: "She won't talk to me. Twin telepathy's broken.", brit: "Bailey thinks I'm crazy. Maybe she's right." },
+  'anya-lisbeth': { anya: 'Lisbeth knows what she has to say. That’s all we are.', lisbeth: "Anya's... I don't know what we are. Co-conspirators?" }
+};
+const BOND_START = {
+  anya: { elise: 22, steven: 20, lisbeth: 10, tyler: 8, maddie: 10, bailey: 8, brit: 8, coach: 12 },
+  elise: { anya: 25, steven: 8, maddie: 12, theresa: 6 },
+  lisbeth: { anya: 6, leo: 24, catherine: 20, tyler: 4 },
+  steven: { anya: 20, tyler: 30, elise: 8, michael: 4 },
+  custom: { ruth: 15 }
+};
+const SOCIAL = new Set(['anya', 'elise', 'steven', 'lisbeth', 'tyler', 'maddie', 'bailey', 'brit', 'ruth', 'leo']);
+const GREET = [["What.", '...', 'Oh. It’s you.'], ['Hey.', 'Oh. Hi.', 'Hey, {name}.', 'Yeah?'], ['Hey, you.', '{name}! Hi.', 'There you are.', 'Hi. What’s up?'], ['Hi. ...Hi.', "I was hoping I'd run into you.", 'There you are. Finally.']];
+const MY_FLIRT = ['You look good today. Like, actually good.', 'Is it weird that I look for you in the hallway?', "You have a really good laugh. I'm trying to earn it.", 'Sit with me sometime?', "I keep thinking of reasons to talk to you. This is one."];
+const REBUFF = ['Okay, that was a lot.', 'Is this a bit? Are you doing a bit?', 'Not today, {name}.', "Ha. No. But points for trying."];
+const JEALOUS = { anya: { elise: [['steven', 'anya-steven']], steven: [['elise', 'anya-elise']] }, elise: { anya: [['steven', 'anya-steven']] }, steven: { lisbeth: [['anya', 'anya-steven']] }, lisbeth: { steven: [['anya', 'anya-steven']] }, custom: { anya: [['steven', 'anya-steven'], ['elise', 'anya-elise']], steven: [['anya', 'anya-steven']], elise: [['anya', 'anya-elise']], lisbeth: [['tyler', 'lisbeth-tyler']] } };
+const WEEKDAY = ['SUN', 'MON', 'TUE', 'WED', 'THU', 'FRI', 'SAT'];
+
+/* ---------- side jobs: small missions people ask you for between chapters ---------- */
+const LEADS = [
+  { id: 'stringer', giver: 'ruth', title: 'Stringer', blurb: 'Ruth needs footage for the Herald: three places everybody is avoiding.',
+    ask: [['ruth', "I need B-roll. The memorial, the boathouse, the water tower. Everyone's avoiding them, which is exactly why."]],
+    obj: () => [{ type: 'photo', targets: [{ x: 0, y: 1.4, z: -51.4, label: 'the memorial' }, { x: 42, y: 2.6, z: -206, label: 'the boathouse' }, { x: 150, y: 14, z: -40, label: 'the water tower' }], text: 'Film the memorial, the boathouse and the water tower (C)' },
+      { type: 'talk', npc: 'ruth', text: 'Bring the tape to Ruth', dlg: [['ruth', 'This is... actually good. The boathouse shot is creepy. Why is there a light on?'], ['me', 'There was a light on?'], ['ruth', 'Frame two-twelve. Upstairs window. Somebody was in there.']] }],
+    reward: { bond: { ruth: 12 } } },
+  { id: 'nightshift', giver: 'dale', title: 'Night Shift', blurb: "Dale wants a hot meal taken to the Franklins. Nobody else will knock.",
+    ask: [['dale', "The Franklins haven't eaten a real meal in two weeks. I can't leave the grill. Take this to them? Knock. Don't just leave it on the step."]],
+    obj: () => [{ type: 'talk', npc: 'theresa', text: "Take Dale's food to the Franklins on Maple Row", dlg: [['theresa', 'Dale sent you? ...Of course he did.'], ['theresa', "Grace loved his pancakes. She'd order them at nine at night just to annoy the waitress."], { choice: [{ t: 'She sounds like a lot of fun.', bond: { theresa: 6, michael: 4 }, then: [['theresa', 'She is. Is. Thank you for saying it like that.']] }, { t: "I'm sorry. Here.", bond: { theresa: 3 } }] }] }],
+    reward: { bond: { dale: 10, theresa: 4 } } },
+  { id: 'cups', giver: 'tyler', title: 'Red Cups', minA: 5, blurb: "People kept partying in the park after the cops broke up Tyler's. Every cup has his name on it.",
+    ask: [['tyler', "Okay, emergency. People kept the party going in the park after the cops left my house. There are cups everywhere, and every single one says SANTOS on it because I'm an idiot."]],
+    obj: () => [{ type: 'collect', style: 'cup', items: [[-30, 52], [-12, 58], [-22, 76], [-56, 86], [-8, 42], [-50, 48]], label: 'Grab the red cup', text: 'Collect the SANTOS cups around the student lot' },
+      { type: 'talk', npc: 'tyler', text: "Tell Tyler it's handled", dlg: [['tyler', 'You are a saint. A literal saint. I would name a child after you.'], ['tyler', "Also, I found Steven's phone in my couch. Eleven calls to Anya. Halloween night. He doesn't remember making them."]] }],
+    reward: { bond: { tyler: 12 }, flag: 'stevenCalls' } },
+  { id: 'sprint', giver: 'bailey', title: 'Twin Sprint', blurb: "The twins have a bet about who's faster. Beat them both and they stop fighting about it.",
+    ask: [['bailey', "Brit ran the ladder in thirty-two. I ran it in thirty-one. She says I cheated. Beat us both and we'll drop it."]],
+    obj: () => [{ type: 'course', points: [[34, 68], [48, 98], [64, 70], [80, 100], [96, 70], [108, 92]], time: 32, reset: [30, 64, 0], text: 'Beat the twins: hit every cone' },
+      { type: 'talk', npc: 'bailey', text: 'Rub it in to Bailey', dlg: [['bailey', 'No WAY.'], ['brit', 'Ha! She beat you!'], ['bailey', 'She beat you too, genius.'], ['narr', 'They are laughing. Both of them. For the first time since Halloween.']] }],
+    reward: { bond: { bailey: 10, brit: 10 }, pair: { 'bailey-brit': 'twins' } } },
+  { id: 'reps', giver: 'coach', title: 'Extra Reps', roles: ['anya', 'elise', 'lisbeth'], blurb: 'Coach wants one more clean run of the routine before Friday.',
+    ask: [['coach', 'You want to help? Gym. One more run. Clean this time.']],
+    obj: () => [{ type: 'goto', place: { x: 61, z: 0, r: 3 }, text: 'Go to the gym floor' }, { type: 'rhythm', diff: 2, text: 'Run the routine for Coach' },
+      { type: 'talk', npc: 'coach', text: 'Check in with Coach', dlg: [['coach', 'That. Do that on Friday.'], ['coach', 'Grace always nailed the turn on eight. You nailed it on eight. I needed to see someone nail it on eight.']] }],
+    reward: { bond: { coach: 12 } } },
+  { id: 'confess', giver: 'father', title: 'Confession', blurb: 'Father Franklin leaves the confessional open late. For anyone.',
+    ask: [['father', "The confessional is open tonight. I won't ask who's on the other side of the screen. I never do."]],
+    obj: () => [{ type: 'interact', place: () => ({ x: PLACES.confession.x, z: PLACES.confession.z, r: 2 }), label: 'Kneel', text: 'Go to the confessional in the chapel', dlg: [['narr', 'The wood creaks. Behind the screen, someone breathes.'], ['father', 'Whenever you are ready.'], { choice: [
+      { t: 'Tell him everything about Halloween.', flag: 'confessed', bond: { father: 12 }, then: [['narr', 'You say all of it. The candles. The pills. The sound she made when she hit the ground.'], ['father', '...Thank you.'], ['father', "I can't repeat what's said here. But I can pray you'll say it somewhere else, too."]] },
+      { t: "Tell him you're scared.", bond: { father: 6 }, then: [['father', 'Fear is honest. Start there.']] },
+      { t: 'Say nothing. Leave.', bond: { father: -2 }, then: [['narr', 'You leave before he can say your name.']] }] }] }],
+    reward: {} },
+  { id: 'bracelet', giver: 'theresa', title: "Grace's Bracelet", minA: 5, blurb: 'Theresa wants the charm bracelet Grace wore on Halloween. The police never found it.',
+    ask: [['theresa', "She had a charm bracelet. A lion, a music note, a little cross. The police gave me back her shoes and her jacket. Not the bracelet."], ['theresa', "I know where she was. I just can't go there."]],
+    obj: () => [{ type: 'collect', style: 'bracelet', items: [[-36.2, -168.4]], label: 'Pick up the bracelet', text: 'Find the bracelet in the clearing' },
+      { type: 'talk', npc: 'theresa', text: 'Bring the bracelet to Mrs. Franklin', dlg: [['theresa', 'Oh.'], ['theresa', 'Oh, baby.'], ['narr', 'She holds it so hard her knuckles go pale. The little lion is bent flat, like someone stepped on it.'], ['theresa', 'Thank you. Whatever you did that night. Thank you for this.']] }],
+    reward: { bond: { theresa: 15, michael: 8 } } },
+  { id: 'ghosthunt', giver: 'leo', title: 'Ghost Hunter', minA: 5, blurb: 'Leo wants proof. The girl at the trailhead, on tape.',
+    ask: [['leo', "I need proof. Real proof. She stands at the trail behind the school. Film her. Then they'll have to believe me."]],
+    obj: () => [{ type: 'photo', anomalies: true, hunt: true, targets: [{ x: 1, y: 1.3, z: -70.5, label: 'the girl at the trailhead' }], text: 'Film the trailhead through the camcorder (C)' },
+      { type: 'talk', npc: 'leo', text: 'Show Leo the tape', dlg: [['leo', 'Play it again. ...Again.'], ['leo', "That's her. That's the girl. She's not scary. She looks... lost."], { choice: [{ t: 'She is lost, I think.', bond: { leo: 8 }, then: [['leo', "Then somebody has to help her find the way. That's what Dad would say."]] }, { t: "It's probably a smudge on the lens.", bond: { leo: -4 }, then: [['leo', "Smudges don't blink."]] }] }] }],
+    reward: { bond: { leo: 10, lisbeth: 3 } } },
+  { id: 'keys', giver: 'pruitt', title: 'Keys', noGuard: true, blurb: 'Mr. Pruitt lost his key ring on campus. All three keys, somehow.',
+    ask: [['pruitt', 'Twenty-two years, never lost a key. Tonight I lost three. Master, chapel, boathouse. If the board hears about this...']],
+    obj: () => [{ type: 'collect', style: 'key', items: [[14, -30], [-48, -9], [44, 30]], label: 'Pick up the key', text: "Find Mr. Pruitt's three keys on campus" },
+      { type: 'talk', npc: 'pruitt', text: 'Return the keys to Mr. Pruitt', dlg: [['pruitt', "Well. I'll be."], ['pruitt', "Tell you what. After ten, I see you, I didn't see you. Once or twice."], ['narr', 'The boathouse key has a tag. Someone wrote HALLOWEEN on it in marker, then scribbled it out.']] }],
+    reward: { bond: { pruitt: 15 }, perk: 'pruitt' } },
+  { id: 'mixtape', giver: 'maddie', title: 'Mixtape', blurb: "Maddie lost the halftime CD. The only copy with Grace's song on it.",
+    ask: [['maddie', "I lost the CD. THE CD. It's at Dale's or the gas station. I was at both. I was crying at both. Please."]],
+    obj: () => [{ type: 'collect', style: 'cd', items: [[-146.6, 159.6], [-109, 174.2]], label: 'Check the CD case', text: "Check Dale's and the gas station for Maddie's CD" },
+      { type: 'talk', npc: 'maddie', text: 'Give Maddie the CD', dlg: [['maddie', "That's it. That's it! Track six. Grace's song."], ['maddie', 'The other one? "Now That\'s What I Call Music 9"? Not mine. Keep it. It\'s a crime against music anyway.']] }],
+    reward: { bond: { maddie: 12 } } }
+];
+
+/* ---------- secrets: no markers, no hints. You find them or you don't ---------- */
+const SECRETS = [
+  { id: 'carving', x: 46.6, z: -205.4, r: 1.6, title: 'A + E', label: 'Look at the scratches on the wall', steps: [['narr', 'Scratched into the boathouse wall, low, where you would only see it sitting on the deck: A + E. And a date. 06.03.04.'], ['narr', 'Under it, newer, in a different hand: SHE KNOWS.']] },
+  { id: 'vhs', x: 40.6, z: -202.95, r: 1.7, prop: 'tape', title: 'Tape #3', label: 'Pick up the VHS tape', fx: 'vision', steps: [['narr', 'A VHS tape on the workbench. Masking tape label: HALLOWEEN #3. DO NOT TAPE OVER.'], ['narr', 'There is no tape deck here. You can hear it anyway: laughing, a match, someone saying "okay, okay, she\'s ready."'], ['narr', 'Then a girl’s voice, very close to the microphone: "I don\'t feel good."']] },
+  { id: 'booth', x: -156.6, z: 159.6, r: 1.6, hours: [2, 4], title: 'Table for one', label: 'Look at the reserved booth', fx: 'ghost', steps: [['narr', 'The reserved booth. A plate of fries in front of the RESERVED card, still steaming.'], ['narr', 'Dale went home at two. The grill is cold. Nobody ordered these.']] },
+  { id: 'tower', x: 145.4, z: -35.4, r: 1.7, title: 'GF + ?', label: 'Read the graffiti on the leg', steps: [['narr', 'Spray paint on the tower leg, older than the rest: GF + ? 4EVER.'], ['narr', 'Somebody has written guesses in Sharpie all around the question mark. Eleven different names. One of them is yours.']] },
+  { id: 'locker', x: -30, z: -35, r: 1.4, title: 'Locker 113', label: 'Open locker 113', steps: [['narr', 'Locker 113 is not locked. It has not been locked since Halloween.'], ['narr', 'Inside: a Polaroid of the whole team, Grace in the middle. Someone has scratched one face out with a key.'], ['narr', 'You look for a long time before you are sure whose.']] },
+  { id: 'hymnal', x: -61, z: .6, r: 1.4, title: 'Psalm 23', label: 'Open the hymnal', steps: [['narr', 'A hymnal left open on the pew, folded back to Psalm 23. Yea, though I walk through the valley...'], ['narr', 'In the margin, in pencil, round handwriting: "I\'m sorry. I didn\'t want it like this. —L"']] },
+  { id: 'lotto', x: -108, z: 174.5, r: 1.4, prop: 'ticket', title: 'Scratch-off', label: 'Pick up the scratch-off', steps: [['narr', 'A scratch-off ticket on the floor of the gas station. Someone scratched every box. No winner.'], ['narr', 'The numbers: 10 31 04 11 52. Halloween. 11:52 PM.'], ['narr', "That's the minute the ambulance call came in."]] },
+  { id: 'mirror', x: 77, z: 6, r: 1.8, hours: [21, 5], title: 'Reflection', label: 'Look in the mirror', fx: 'vision', steps: [['narr', 'The gym mirror. Your reflection, the empty floor, the exit sign.'], ['narr', 'And behind your reflection, at the far end of the gym, a girl in a white dress, practising the turn on eight.'], ['narr', 'You turn around. Empty floor. Exit sign.']] },
+  { id: 'dock', x: 61.5, z: -206, r: 2, hours: [23.5, .5], title: 'Midnight', label: 'Look out at the water', fx: 'ghost', steps: [['narr', 'Midnight. The lake is flat as glass.'], ['narr', 'Something is standing on the water at the far end of the dock light. Not in it. On it.'], ['narr', 'It is gone before you can decide what it was.']] },
+  { id: 'stall', x: -158.2, z: 164.2, r: 1.4, title: 'Stall writing', label: 'Read the bathroom wall', steps: [['narr', 'The diner restroom. Decades of Sharpie. DALE\'S FRIES CURE GRIEF. LIONS \'98. K+M.'], ['narr', 'And, fresh, in eyeliner: WHO LEFT AT 11:40?']] },
+  { id: 'walkie', x: -266.2, z: 128.4, r: 1.5, prop: 'walkie', title: 'Channel nine', label: "Pick up Leo's walkie-talkie", fx: 'whisper', steps: [['narr', "Leo's walkie on the porch rail, set to channel nine. Static."], ['narr', 'Then, very faint: "...is anyone there? ...it\'s so cold. Over."'], { choice: [{ t: 'Press the button. "Who is this?"', then: [['narr', 'Static. Then the channel goes completely silent, like someone holding their breath.']] }, { t: 'Put it down.', then: [['narr', 'You put it down. It crackles once, like a sigh.']] }] }] },
+  { id: 'mailbox', x: -209, z: 153.6, r: 1.5, title: 'Get well soon', label: "Look in the Franklins' mailbox", steps: [['narr', "The Franklins' mailbox is stuffed with cards. GET WELL. PRAYING FOR YOU. One envelope has no stamp."], ['narr', 'Inside, a single line, no signature: "It wasn\'t supposed to be you."']] }
+];
+
+/* ============================== the system ============================== */
+const Life = {
+  comp: null, meet: null, phoneOpen: false, ph: { view: 'home', sel: 0, stack: [], item: null }, radio: { i: -1, end: 0, talkT: 0 },
+  barkT: 4, banterT: 10, textT: 140, leadT: 3, bumpT: 0, crashT: 0, lastHour: null, cool: {}, props: null, sub: null, bark: null, wantGhost: false,
+
+  /* ---------- state ---------- */
+  reset(role) {
+    Game.bond = {}; for (const [k, v] of Object.entries(BOND_START[role] || {})) Game.bond[k] = { a: v, r: 0 };
+    Game.pairs = { ...PAIR_INIT }; Game.topics = {}; Game.leads = {}; Game.leadSeen = {}; Game.inbox = []; Game.day = 1; Game.roam = false; Game.moments = {}; Game.hangs = {}; Game.wing = {}; Game.side = null;
+    this.dismiss(false); this.meet = null;
+  },
+  data() { return { bond: Game.bond, pairs: Game.pairs, topics: Game.topics, leads: Game.leads, leadSeen: Game.leadSeen, inbox: Game.inbox.slice(0, 30), day: Game.day, moments: Game.moments, hangs: Game.hangs, wing: Game.wing }; },
+  load(d, role) {
+    this.reset(role); if (!d) return;
+    Object.assign(Game, { bond: d.bond || Game.bond, pairs: { ...PAIR_INIT, ...(d.pairs || {}) }, topics: d.topics || {}, leads: d.leads || {}, leadSeen: d.leadSeen || {}, inbox: d.inbox || [], day: d.day || 1, moments: d.moments || {}, hangs: d.hangs || {}, wing: d.wing || {} });
+  },
+  b(id) { if (!Game.bond) Game.bond = {}; return Game.bond[id] || (Game.bond[id] = { a: 0, r: 0 }); },
+  nm(id) { return id === Game.role ? 'You' : NPCS[id]?.name || CAST[id]?.name || id; },
+  bond(id, d, quiet = false) {
+    if (!d || id === Game.role || id === 'lions') return; const b = this.b(id); const was = b.a; b.a = clamp(b.a + d, -50, 100);
+    if (!quiet && Math.abs(d) >= 5) toast(d > 0 ? `${this.nm(id)} will remember that.` : `${this.nm(id)} won't forget that.`, 'rel');
+    if (was < 10 && b.a >= 10 && LEADS.some(l => l.giver === id)) this.leadT = 1;
+  },
+  romance(id, d) {
+    if (!d || !this.canRomance(id)) return; const b = this.b(id); const was = b.r; b.r = clamp(b.r + d, 0, 100);
+    if (was < 40 && b.r >= 40) setTimeout(() => this.text(id, "can't stop thinking about today"), 22000);
+    if (was < 70 && b.r >= 70) setTimeout(() => this.text(id, 'come find me tonight. somewhere nobody looks'), 30000);
+  },
+  tieBond(k, d) { this.bond(k, d * 4, true); },
+  canRomance(id) { return !!PEOPLE[id]?.romance?.includes(Game.role); },
+  pairKey(a, b) { const k1 = `${a}-${b}`, k2 = `${b}-${a}`; return Game.pairs[k1] != null ? k1 : Game.pairs[k2] != null ? k2 : null; },
+  setPair(k, v, quiet = false) {
+    if (!Game.pairs || Game.pairs[k] === v || !PAIR_TEXT[k]?.[v]) return; Game.pairs[k] = v;
+    const [a, b] = k.split('-'); const who = a === Game.role ? `You & ${this.nm(b)}` : b === Game.role ? `You & ${this.nm(a)}` : `${this.nm(a)} & ${this.nm(b)}`;
+    if (!quiet) toast(`${who} · ${PAIR_TEXT[k][v]}`, 'rel');
+    if (k === 'anya-elise' && v === 'open' && ['together', 'honest', 'strained'].includes(Game.pairs['anya-steven'])) { setTimeout(() => { this.setPair('anya-steven', 'over'); if (Game.role !== 'steven') this.text('steven', 'so. anya and elise. everybody knew but me huh'); }, 9000); }
+  },
+  stepPair(k, dir) { const st = PAIR_STEPS[k]; if (!st) return; const i = st.indexOf(Game.pairs[k]); const j = clamp((i < 0 ? 1 : i) + dir, 0, st.length - 1); this.setPair(k, st[j]); },
+  choice(o) {
+    if (o.bond) for (const [k, d] of Object.entries(o.bond)) this.bond(k, d);
+    if (o.romance) for (const [k, d] of Object.entries(o.romance)) this.romance(k, d);
+    if (o.pair) for (const [k, v] of Object.entries(o.pair)) this.setPair(k, v);
+  },
+  // turn {them} placeholders and bare numbers into this person
+  norm(steps, id) {
+    const nm = NPCS[id]?.name || id;
+    return steps.map(st => {
+      if (Array.isArray(st)) return [st[0] === '{them}' ? id : st[0], st[1].replace(/\{them\}/g, nm)];
+      if (st.choice) return { choice: st.choice.map(o => ({ ...o, t: o.t.replace(/\{them\}/g, nm), bond: typeof o.bond === 'number' ? { [id]: o.bond } : o.bond, romance: typeof o.romance === 'number' ? { [id]: o.romance } : o.romance, then: o.then ? this.norm(o.then, id) : null })) };
+      return st;
+    });
+  },
+  freeTime() { return Game.free && !Game.side && Game.state === 'play'; },
+
+  /* ---------- the talk menu ---------- */
+  async menu(npc) {
+    const id = npc.id, b = this.b(id), role = Game.role;
+    if (!PEOPLE[id] && !SOCIAL.has(id)) { // students: a line, and they get to know you a little
+      const r = await runDialogue(chatterFor(npc), npc); this.coolBond(id, 1, 60); return r;
+    }
+    b.met = true;
+    const tier = b.a < 0 ? 0 : b.r >= 40 ? 3 : b.a >= 15 ? 2 : 1;
+    const greet = [id, pick(GREET[tier])];
+    const opts = [];
+    const topics = (TOPICS[id] || []).filter(t => !Game.topics[t.id] && b.a >= t.a && (!t.roles || t.roles.includes(role)));
+    for (const t of topics.slice(0, 2)) opts.push({ t: t.label, topic: true, fn: () => this.topic(npc, t) });
+    if (this.freeTime()) { const ld = this.leadFor(id); if (ld) opts.push({ t: `Ask about the favor · <i>${ld.title}</i>`, fn: () => this.offerLead(npc, ld) }); }
+    opts.push({ t: 'Small talk', fn: () => this.small(npc) });
+    if (this.canRomance(id) && b.a >= 6) opts.push({ t: 'Flirt', fn: () => this.flirt(npc) });
+    if (this.freeTime() && SOCIAL.has(id)) {
+      const wk = this.wingFor(id); if (wk) opts.push({ t: `What's going on with you and ${this.nm(wk[1])}?`, fn: () => this.wing(npc, wk[0], wk[1]) });
+      if (this.comp === npc) opts.push({ t: 'You can head home. Thanks for walking with me.', fn: () => { this.dismiss(true); } });
+      else if (b.a >= 8) opts.push({ t: 'Walk with me', fn: () => this.follow(npc) });
+      if (b.a >= 12) opts.push({ t: 'Hang out', fn: () => this.hangMenu(npc) });
+    }
+    opts.push({ t: 'Leave', fn: null });
+    while (opts.length > 8) opts.splice(opts.findIndex(o => o.topic) >= 0 ? opts.findIndex(o => o.topic) : 0, 1);
+    const r = await runDialogue([greet, { choice: opts }], npc);
+    if (r.pick?.fn) await r.pick.fn();
+  },
+  coolBond(id, d, s) { const now = performance.now() / 1000; if ((this.cool[id] || 0) < now) { this.cool[id] = now + s; this.bond(id, d, true); } },
+  async small(npc) { await runDialogue(chatterFor(npc), npc); this.coolBond(npc.id, 2, 90); },
+  async topic(npc, t) {
+    Game.topics[t.id] = true;
+    await runDialogue(this.norm([...t.lines, { choice: t.choice }], npc.id), npc); this.bond(npc.id, 2, true); Missions.save();
+  },
+  async flirt(npc) {
+    const id = npc.id, b = this.b(id); const now = performance.now() / 1000;
+    const me = ['me', pick(MY_FLIRT)];
+    if (b.a < 14 && Math.random() < .45) { await runDialogue([me, [id, pick(REBUFF)]], npc); this.bond(id, -1, true); return; }
+    if ((this.cool['f' + id] || 0) > now) { await runDialogue([me, [id, 'You literally just did that. ...It still worked a little.']], npc); return; }
+    this.cool['f' + id] = now + 35;
+    const tier = b.r < 25 ? 0 : b.r < 55 ? 1 : 2;
+    await runDialogue([me, [id, pick(FLIRT[id]?.[tier] || FLIRT.anya[0])]], npc);
+    this.romance(id, 5); this.bond(id, 1, true);
+    for (const [w, pk] of (JEALOUS[Game.role]?.[id] || [])) {
+      const n = NPCS[w]; if (!n || !n.visible || w === Game.role) continue;
+      if (Math.hypot(n.pos.x - Player.pos.x, n.pos.z - Player.pos.z) < 22) { this.bond(w, -5, true); toast(`${n.name} saw that.`, 'rel'); this.barkAt(n, pick(["Wow. Okay.", 'Seriously?', "Don't mind me."])); const st = PAIR_STEPS[pk]; if (st && Game.pairs[pk] && st.indexOf(Game.pairs[pk]) > 1) this.stepPair(pk, -1); }
+    }
+  },
+  wingFor(id) {
+    for (const k of Object.keys(PAIR_STEPS)) {
+      const [a, c] = k.split('-'); if (a !== id && c !== id) continue; const other = a === id ? c : a;
+      if (a === Game.role || c === Game.role || (Game.wing[k] || 0) >= Game.day || this.b(id).a < 10) continue;
+      return [k, other];
+    }
+    return null;
+  },
+  async wing(npc, k, other) {
+    Game.wing[k] = Game.day; const id = npc.id; const on = this.nm(other);
+    const r = await runDialogue([['me', `So. You and ${on}.`], [id, WING[k]?.[id] || 'What about us?'], { choice: [{ t: `Push: "Talk to ${on}. Tonight. Stop waiting."`, go: 1 }, { t: `Doubt: "Maybe ${on} isn't worth it. Just saying."`, go: -1 }, { t: 'Drop it.', go: 0 }] }], npc);
+    const go = r.pick?.go || 0; if (!go) return;
+    await runDialogue([[id, go > 0 ? pick(["...Maybe you're right.", 'Okay. Okay. Tonight.', "Don't tell anyone I listened to you."]) : pick(['Yeah. Maybe.', '...I hadn’t thought about it like that.', "Why would you say that? ...No, you're probably right."])]], npc);
+    this.stepPair(k, go); if (go < 0) this.bond(other, -2, true);
+  },
+
+  /* ---------- side jobs ---------- */
+  leadFor(id) { return LEADS.find(l => l.giver === id && this.leadOk(l)); },
+  leadOk(l) { return !Game.leads[l.id] && (!l.roles || l.roles.includes(Game.role)) && this.b(l.giver).a >= (l.minA || 0) && Game.mi >= 1 && NPCS[l.giver]?.visible && l.giver !== Game.role; },
+  async offerLead(npc, l) {
+    const r = await runDialogue([...l.ask, { choice: [{ t: "I'll do it.", go: 1 }, { t: 'Not now.', go: 0 }] }], npc);
+    if (r.pick?.go) this.startLead(l);
+  },
+  startLead(l) {
+    this.prev = { roam: Game.roam }; Game.side = l; Game.free = false; Game.oi = 0;
+    Game.mission = { title: l.title, obj: l.obj(), hour: TOD.hour, noGuard: l.noGuard, side: true };
+    $('#hud-chap').textContent = 'Side job'; $('#hud-mtitle').textContent = l.title;
+    banner('Side job', l.title, l.blurb); Missions.setObjective(0);
+  },
+  async sideComplete() {
+    const l = Game.side; Game.leads[l.id] = true; Game.side = null; Game.obj = null; Game.mission = null; Game.free = true; Game.roam = !!this.prev?.roam;
+    Missions.clearItems(); this.choice({ bond: l.reward.bond, pair: l.reward.pair }); if (l.reward.flag) Game.flags[l.reward.flag] = true; if (l.reward.perk) Game.flags.perk_pruitt = true;
+    AudioFX.success(); banner('Side job done', l.title, l.reward.perk ? 'Mr. Pruitt will look the other way. Sometimes.' : `${this.nm(l.giver)} won't forget it.`, true);
+    Missions.updateHud(); Missions.save();
+  },
+  leadPlaces() { return this.freeTime() ? LEADS.filter(l => this.leadOk(l)).map(l => NPCS[l.giver]) : []; },
+
+  /* ---------- between chapters ---------- */
+  async enterRoam() {
+    Game.roam = true; Game.free = true; Game.mission = null; Game.obj = null; Missions.save();
+    const prevText = TEXTS.chapter[Game.role]?.[Game.mi - 1]; if (prevText) setTimeout(() => this.text(prevText[0], prevText[1]), 9000);
+    await wait(3400); if (Game.state !== 'play' || !Game.roam) return;
+    while (Game.talking || Game.busy) { await wait(300); if (!Game.roam) return; }
+    Game.busy = true; await fadeOut(600);
+    setAnomalies(false); Vision.target = 0; defaultCast(); if (Game.role !== 'custom') NPCS[Game.role].setVisible(false); this.castFree(); resolveOverlaps();
+    Missions.updateHud(); Game.busy = false; await fadeIn(800);
+    toast(`Free time. Chapter ${ROMAN[Game.mi]} starts at the gold marker.`); setTimeout(() => toast('People will talk to you now. Press T for your phone.'), 4600);
+  },
+  nextChapter() { const m = Missions.list()[Game.mi]; return Game.roam && m ? m : null; },
+  roamPlace() {
+    if (this.meet) { const s = HANGOUT_SPOTS[this.meet.spot]; return { x: s.them[0], z: s.them[1], y: groundAt(s.them[0], s.them[1]) + 2.2, r: 3 }; }
+    const m = this.nextChapter(); if (!m) return null; return { x: m.spawn[0], z: m.spawn[1], y: groundAt(m.spawn[0], m.spawn[1]) + 1.4, r: 3, chapter: true };
+  },
+  startChapter() { Game.roam = false; this.dismiss(false); this.meet = null; Missions.start(Game.mi, 0); },
+  // who stands where in free time depends on what you've done to them
+  castFree() {
+    const N = NPCS, P2 = Game.pairs || {};
+    if (['close', 'open'].includes(P2['anya-elise']) && N.anya.visible && N.elise.visible) { N.elise.place(N.anya.pos.x - .2, N.anya.pos.z + 1.3, Math.PI); N.anya.yaw = 0; }
+    if (['crush', 'dating'].includes(P2['lisbeth-tyler']) && N.lisbeth.visible && N.tyler.visible) N.tyler.place(67.5, 57.85, 0, { sit: true, y: 1.35 });
+    if (P2['steven-tyler'] === 'fight' && N.tyler.visible && !['crush', 'dating'].includes(P2['lisbeth-tyler'])) N.tyler.place(-108, 168, 1.2);
+    if (P2['bailey-brit'] === 'split') N.bailey.place(14, -2, 2.4);
+    if (P2['anya-steven'] === 'over' && N.steven.visible) N.steven.place(30, 44, 3);
+  },
+
+  /* ---------- hangouts ---------- */
+  async hangMenu(npc) {
+    const keys = Object.keys(HANGOUT_SPOTS);
+    const near = this.meet && this.meet.id === npc.id ? this.meet.spot : null;
+    const opts = keys.map(k => ({ t: HANGOUT_SPOTS[k].label + (k === near ? ' · <i>here</i>' : ''), spot: k })); opts.push({ t: 'Never mind.', spot: null });
+    const r = await runDialogue([[npc.id, pick(['Where to?', 'Sure. Where?', 'Okay. Lead the way.', 'Anywhere but here.'])], { choice: opts }], npc);
+    if (r.pick?.spot) await this.hangout(npc, r.pick.spot);
+  },
+  async hangout(npc, key) {
+    const s = HANGOUT_SPOTS[key], id = npc.id, b = this.b(id); if (this.comp === npc) this.dismiss(false); if (this.meet?.id === id) this.meet = null;
+    Game.busy = true; Player.frozen = true; if (Game.photo) togglePhoto(false);
+    await fadeOut(650);
+    if (Player.car) exitCar(true);
+    placePlayer(s.me[0], s.me[1], s.me[2]); Player.sitting = s.me[3]?.sit ? { y: s.me[3].y } : null;
+    npc.place(s.them[0], s.them[1], s.them[2], s.them[3] || {}); npc.wander = false;
+    for (const n of NPCList) if (n !== npc && n.visible && !n.ghost && (Math.hypot(n.pos.x - s.me[0], n.pos.z - s.me[1]) < 1.2 || Math.hypot(n.pos.x - s.them[0], n.pos.z - s.them[1]) < 1.2)) { const w = WANDER[(NPCList.indexOf(n) * 5) % WANDER.length]; n.place(w[0], w[1], 0, { wander: n.def.role === 'Student' }); }
+    camOverride(new THREE.Vector3(...s.cam), new THREE.Vector3(...s.look), 3, true);
+    await fadeIn(700);
+    const first = !Game.hangs[id]; Game.hangs[id] = (Game.hangs[id] || 0) + 1;
+    const pool = first && HANGOUT_TALK[id] ? HANGOUT_TALK[id] : HANGOUT_TALK.any;
+    const steps = this.norm(pool[(Game.hangs[id] + (Game.day || 1)) % pool.length], id);
+    const opener = [['narr', key === 'diner' ? 'Dale drops a basket of fries between you without asking.' : key === 'dock' ? 'The water knocks against the posts. Somewhere across the lake a dog barks twice.' : key === 'bleachers' ? 'The field lights hum. Nobody is practising.' : key === 'tower' ? 'All of Everett from up here, porch lights and the dark line of the woods.' : 'The chapel door is open behind you. Candle smell.']];
+    await runDialogue([...opener, ...steps], null);
+    this.bond(id, 4, true); this.romance(id, 2);
+    // the night it tips over
+    const mo = MOMENTS[Game.role]?.[id] || (Game.role === 'custom' ? MOMENTS.custom.any : null);
+    if (mo && this.canRomance(id) && b.r >= 55 && !Game.moments[id] && (s.night && TOD.night > .4 || key === 'diner' && b.r >= 70)) {
+      camOverride(new THREE.Vector3(...s.cam).lerp(new THREE.Vector3(...s.look), .35), new THREE.Vector3(...s.look), 1.2);
+      const r = await runDialogue(this.norm([...mo, { choice: [{ t: `Kiss ${npc.name}.`, kiss: 1 }, { t: 'Take their hand. Not yet.', kiss: 0, romance: 4 }, { t: 'Pull away.', kiss: -1, romance: -12, bond: -3 }] }], id), null);
+      const k = r.pick?.kiss ?? 0;
+      if (k > 0) { Game.moments[id] = 'kiss'; AudioFX.success(); this.romance(id, 15); this.kissed(id); }
+      else if (k < 0) { Game.moments[id] = 'no'; }
+    }
+    await fadeOut(650);
+    setHour((TOD.hour + 1.5) % 24);
+    Player.sitting = null; const out = s.out || [s.me[0], s.me[1]];
+    placePlayer(out[0], out[1], s.me[2]);
+    const home = npc.home ? [...npc.home] : null; const to = s.themOut || [s.them[0], s.them[1]];
+    npc.place(to[0], to[1], s.them[2]);
+    camRelease(); Cam.yaw = s.me[2];
+    Game.busy = false; Player.frozen = false; Missions.save();
+    await fadeIn(700);
+    if (this.freeTime() && b.a >= 8) this.follow(npc, true); else if (home) npc.placeLater(home[0], home[1], home[2], { sit: home[3] });
+  },
+  kissed(id) {
+    const r = Game.role, P2 = Game.pairs;
+    const rumor = (fn, msg) => setTimeout(() => { if (msg) toast(msg, 'rel'); fn(); }, 40000);
+    if ((r === 'anya' && id === 'elise') || (r === 'elise' && id === 'anya')) { this.setPair('anya-elise', 'close'); if (['together', 'honest'].includes(P2['anya-steven'])) rumor(() => { this.setPair('anya-steven', 'strained'); this.text('steven', 'why does everyone keep telling me to talk to elise'); }, 'Somebody saw you two. By morning, half of St. Mark’s knows.'); }
+    if ((r === 'anya' && id === 'steven') || (r === 'steven' && id === 'anya')) { this.setPair('anya-steven', 'honest'); if (P2['anya-elise'] === 'close' && r === 'anya') rumor(() => { this.setPair('anya-elise', 'secret'); this.text('elise', 'ok. i get it. i really do.'); }); }
+    if ((r === 'steven' && id === 'lisbeth') || (r === 'lisbeth' && id === 'steven')) rumor(() => { this.setPair('anya-steven', 'strained'); if (r === 'lisbeth') { this.setPair('anya-lisbeth', 'broken'); this.text('anya', 'you have no idea what you just did'); } else this.text('anya', 'lisbeth?? LISBETH??'); }, 'Somebody saw. Everett is very small.');
+    if (r === 'lisbeth' && id === 'tyler') this.setPair('lisbeth-tyler', 'dating');
+    if (r === 'custom') { if (id === 'anya' || id === 'steven') rumor(() => this.setPair('anya-steven', 'strained'), 'Somebody saw. Everett is very small.'); if (id === 'lisbeth' || id === 'tyler') this.setPair('lisbeth-tyler', 'strangers', true); }
+    setTimeout(() => this.text(id, pick(['i keep thinking about it', 'so that happened', "don't make it weird tomorrow. ok you can make it a little weird"])), 60000);
+  },
+
+  /* ---------- company ---------- */
+  follow(npc, quiet = false) {
+    if (this.comp && this.comp !== npc) this.dismiss(true);
+    this.comp = npc; npc.wander = false; npc.pending = null; npc.sit = false; this.banterT = quiet ? 14 : 5;
+    if (!quiet) toast(`${npc.name} is with you. Talk to them again to send them home.`);
+  },
+  dismiss(say) {
+    const c = this.comp; if (!c) return; this.comp = null;
+    if (c.riding) this.unseat(c);
+    if (say) this.say(c, pick(['See you around.', 'Text me.', 'This was nice. Okay. Bye.', 'Later, {name}.']));
+    c.target = null; c.wander = c.def.role === 'Student';
+    if (c.home) c.placeLater(c.home[0], c.home[1], c.home[2], { sit: c.home[3] });
+  },
+  seat(car) {
+    const c = this.comp; c.riding = car; c.target = null; c.sit = false; car.group.add(c.char.root);
+    c.char.root.position.set(-.38, .12, -.15); c.char.root.rotation.set(0, 0, 0); c.char.root.scale.multiplyScalar(.96); c.char.mode = 'sit'; c.char.speed = 0; c.char.root.visible = true;
+    this.banterT = rr(5, 9);
+  },
+  unseat(c) {
+    const v = c.riding; if (!v) return; c.riding = null; scene.add(c.char.root); c.char.root.scale.setScalar(c.char.baseScale ?? 1);
+    const lx = -Math.cos(v.yaw), lz = Math.sin(v.yaw); const p = { x: v.pos.x + lx * 1.7, z: v.pos.z + lz * 1.7 }; resolveCircle(p, .35, v.pos.y, 1.7);
+    c.place(p.x, p.z, v.yaw); c.home = c.home || [p.x, p.z, v.yaw, false];
+  },
+  updateComp(dt) {
+    const c = this.comp; if (!c) return;
+    if (!c.visible || !this.freeTime()) { this.dismiss(false); return; }
+    if (c.riding) { if (Player.car !== c.riding) this.unseat(c); return; }
+    const p = Player.pos, d = Math.hypot(c.pos.x - p.x, c.pos.z - p.z);
+    if (Player.car) { const v = Player.car; const dv = Math.hypot(c.pos.x - v.pos.x, c.pos.z - v.pos.z); if (dv < 4.2 && Math.abs(v.speed) < 1) this.seat(v); else if (dv < 30) c.goTo(v.pos.x - Math.cos(v.yaw) * 1.8, v.pos.z + Math.sin(v.yaw) * 1.8, 4.6); return; }
+    if (d > 70) { toast(`You lost ${c.name}.`); this.dismiss(false); return; }
+    if (d > 2.4) { const bx = p.x - Math.sin(Player.yaw) * 1.1 + Math.cos(Player.yaw) * .9, bz = p.z - Math.cos(Player.yaw) * 1.1 - Math.sin(Player.yaw) * .9; c.goTo(bx, bz, d > 8 ? 5 : d > 4 ? 3.4 : 1.7); }
+    else if (c.target && d < 1.6) c.target = null;
+    if (c.stuckT > 1.2 && d > 12) { const a = Cam.yaw + Math.PI; const x = p.x + Math.sin(a) * 4, z = p.z + Math.cos(a) * 4; if (!inSolid(x, z)) c.place(x, z, Player.yaw); }
+  },
+  banter(dt) {
+    const c = this.comp; if (!c || Game.talking || Game.busy) return;
+    this.banterT -= dt; if (this.banterT > 0) return; this.banterT = rr(17, 30);
+    const p = Player.pos; let ctx = 'walk';
+    if (c.riding) ctx = Math.abs(Player.car.speed) > 22 ? 'fast' : 'drive';
+    else if (p.z < -72) ctx = 'woods'; else if (Math.hypot(p.x + 150, p.z - 162) < 20) ctx = 'diner'; else if (TOD.night > .6 && Math.random() < .4) ctx = 'night';
+    const pool = [...(BANTER[c.id]?.[ctx] || []), ...(BANTER.any[ctx] || [])]; if (pool.length) this.say(c, pick(pool));
+  },
+
+  /* ---------- voices: subtitles and overheard lines ---------- */
+  say(npc, line) { const s = this.sub; s.innerHTML = `<b>${npc.name}</b>${escHTML(line.replace(/\{name\}/g, playerName()))}`; s.style.opacity = 1; s.style.transform = 'translate(-50%,0)'; clearTimeout(this._subT); this._subT = setTimeout(() => { s.style.opacity = 0; s.style.transform = ''; }, 4600); },
+  caption(who, line, ms = 5200) { const s = this.sub; s.innerHTML = `<b>${who}</b>${escHTML(line)}`; s.style.opacity = 1; s.style.transform = 'translate(-50%,0)'; clearTimeout(this._subT); this._subT = setTimeout(() => { s.style.opacity = 0; s.style.transform = ''; }, ms); },
+  barkAt(n, line) { this.barkN = n; this.bark.textContent = line.replace(/\{name\}/g, playerName()); clearTimeout(this._bkT); this._bkT = setTimeout(() => { this.bark.style.opacity = 0; this.barkN = null; }, 3400); },
+  bump(n) {
+    if (this.bumpT > 0 || n.ghost) return; this.bumpT = 2.5; this.barkAt(n, pick(BARKS.bump)); if (PEOPLE[n.id]) this.bond(n.id, -1, true);
+  },
+  barks(dt) {
+    this.barkT -= dt; if (this.barkT > 0 || Game.talking || Game.busy || Player.car) return; this.barkT = rr(6, 11);
+    const p = Player.pos;
+    // people with each other first
+    for (const [k, by] of Object.entries(PAIR_BARKS)) {
+      const lines = by[Game.pairs?.[k]]; if (!lines) continue; const [a, c] = k.split('-'); const A = NPCS[a], C = NPCS[c];
+      if (!A?.visible || !C?.visible || a === Game.role || c === Game.role || A.riding || C.riding) continue;
+      if (Math.hypot(A.pos.x - C.pos.x, A.pos.z - C.pos.z) < 4 && Math.hypot(A.pos.x - p.x, A.pos.z - p.z) < 12 && Math.random() < .6) { const [who, l] = pick(lines); this.barkAt(NPCS[who], l); return; }
+    }
+    const near = NPCList.filter(n => n.visible && !n.hidden && !n.ghost && !n.talking && !n.riding && n !== this.comp && n.talkable && (n.def.role === 'Student' || ['maddie', 'bailey', 'brit'].includes(n.id)) && Math.hypot(n.pos.x - p.x, n.pos.z - p.z) < 9);
+    if (!near.length) return;
+    const n = pick(near); const r = Math.random();
+    const pool = TOD.night > .6 && r < .3 ? BARKS.night : r < .55 && BARKS[Game.role] ? BARKS[Game.role] : BARKS.any;
+    this.barkAt(n, pick(pool));
+  },
+  placeBark() {
+    const n = this.barkN, el = this.bark; if (!n) return;
+    _mv.set(n.pos.x, (n.sit ? n.seatY + 1.5 : n.pos.y + 2.15), n.pos.z).project(camera);
+    const off = _mv.z > 1 || Math.abs(_mv.x) > 1 || Math.abs(_mv.y) > 1 || Math.hypot(n.pos.x - Player.pos.x, n.pos.z - Player.pos.z) > 18;
+    el.style.opacity = off || Game.talking ? 0 : 1; el.style.transform = `translate(${(_mv.x * .5 + .5) * innerWidth}px, ${(-_mv.y * .5 + .5) * innerHeight}px) translate(-50%,-100%)`;
+  },
+
+  /* ---------- the phone ---------- */
+  text(from, body) {
+    if (!Game.inbox || Game.state === 'menu') return; Game.inbox.unshift({ from, body, read: false, day: Game.day, t: fmtTime(TOD.hour) }); Game.inbox.length = Math.min(Game.inbox.length, 30);
+    AudioFX.tone(1568, .09, { type: 'square', gain: .03, bus: 'ui' }); AudioFX.tone(1568, .09, { type: 'square', gain: .03, bus: 'ui', when: .16 });
+    toast(`✉ ${CAST[from]?.name || NPCS[from]?.name || from}: ${body.length > 38 ? body.slice(0, 36) + '…' : body}`, 'sms');
+  },
+  unread() { return (Game.inbox || []).filter(m => !m.read).length; },
+  openPhone() {
+    if (Player.car && Math.abs(Player.car.speed) > 3) { toast('Eyes on the road.'); return; }
+    this.phoneOpen = true; Game.uiBlock = true; this.ph = { view: 'home', sel: 0, stack: [], item: null }; this.drawPhone(); $('#phone').hidden = false; AudioFX.tone(988, .06, { type: 'square', gain: .03, bus: 'ui' });
+  },
+  closePhone() { this.phoneOpen = false; Game.uiBlock = false; $('#phone').hidden = true; },
+  phoneItems() {
+    const v = this.ph.view;
+    if (v === 'home') { const it = [{ t: `Messages${this.unread() ? ` (${this.unread()})` : ''}`, go: 'msgs' }, { t: 'Contacts', go: 'contacts' }, { t: 'Side jobs', go: 'leads' }]; const m = this.nextChapter(); if (m) it.push({ t: `Go: Chapter ${ROMAN[Game.mi]}`, act: () => { this.closePhone(); this.startChapter(); } }); it.push({ t: 'Close', act: () => this.closePhone() }); return it; }
+    if (v === 'msgs') return Game.inbox.length ? Game.inbox.map(m => ({ t: `${m.read ? '' : '● '}${CAST[m.from]?.name || m.from}: ${m.body}`, go: 'read', item: m })) : [{ t: '(no messages)' }];
+    if (v === 'read') return [{ t: this.ph.item.body, big: true }];
+    if (v === 'contacts') return PHONEBOOK.filter(id => id !== Game.role && (Game.bond?.[id] || Game.inbox.some(m => m.from === id))).map(id => ({ t: `${CAST[id]?.name || id}${this.b(id).r >= 40 ? ' ♥' : ''}`, act: () => this.call(id) }));
+    if (v === 'leads') { const L = LEADS.filter(l => !l.roles || l.roles.includes(Game.role)); return L.map(l => ({ t: `${Game.leads[l.id] ? '✓' : this.leadOk(l) ? '!' : '·'} ${l.title} · ${this.nm(l.giver)}` })); }
+    if (v === 'call') return [{ t: this.ph.item, big: true }];
+    return [];
+  },
+  drawPhone() {
+    const it = this.phoneItems(); this.ph.sel = clamp(this.ph.sel, 0, Math.max(0, it.length - 1));
+    const T = { home: 'MENU', msgs: 'INBOX', read: 'MESSAGE', contacts: 'CONTACTS', leads: 'FAVORS', call: 'CALLING' }[this.ph.view];
+    $('#ph-title').textContent = T; $('#ph-time').textContent = fmtTime(TOD.hour);
+    $('#ph-list').innerHTML = it.map((x, i) => `<li class="${i === this.ph.sel && !x.big ? 'sel' : ''}${x.big ? ' big' : ''}">${escHTML(x.t)}</li>`).join('');
+    const sel = $('#ph-list').children[this.ph.sel]; if (sel) sel.scrollIntoView({ block: 'nearest' });
+  },
+  phoneKeys() {
+    const it = this.phoneItems();
+    if (Input.hit('ArrowDown') || Input.hit('KeyS')) { this.ph.sel = (this.ph.sel + 1) % Math.max(1, it.length); AudioFX.ui(); }
+    else if (Input.hit('ArrowUp') || Input.hit('KeyW')) { this.ph.sel = (this.ph.sel + it.length - 1) % Math.max(1, it.length); AudioFX.ui(); }
+    else if (Input.hit('Enter') || Input.hit('KeyE') || Input.hit('Space')) {
+      const x = it[this.ph.sel]; if (x?.go) { if (x.item) { x.item.read = true; this.ph.item = x.item; } this.ph.stack.push([this.ph.view, this.ph.sel]); this.ph.view = x.go; this.ph.sel = 0; AudioFX.ui(); } else if (x?.act) { AudioFX.uiConfirm(); x.act(); }
+    } else if (Input.hit('Escape') || Input.hit('Backspace') || Input.hit('KeyT') || Input.hit('KeyQ')) {
+      if (this.ph.stack.length) { [this.ph.view, this.ph.sel] = this.ph.stack.pop(); AudioFX.ui(); } else { this.closePhone(); return; }
+    }
+    if (this.phoneOpen) this.drawPhone();
+  },
+  call(id) {
+    const n = NPCS[id], b = this.b(id); let line;
+    if (!this.freeTime()) line = `${CAST[id].name}: "can't talk right now. later?"`;
+    else if (!n?.visible) line = `${CAST[id].name}: (voicemail) "It's ${CAST[id].name}. Leave a message, or don't."`;
+    else if (b.a < 10) line = `${CAST[id].name}: "...who is this? How did you get this number?"`;
+    else if (this.comp === n) line = `${CAST[id].name}: "I'm literally right next to you."`;
+    else {
+      const keys = Object.keys(HANGOUT_SPOTS); const spot = keys[(Game.day + id.length) % keys.length];
+      this.meet = { id, spot }; const s = HANGOUT_SPOTS[spot]; n.wander = false; n.pending = null; n.placeLater(s.them[0], s.them[1], s.them[2]);
+      line = `${CAST[id].name}: "Yeah. Meet me at ${({ diner: "Dale's", bleachers: 'the bleachers', dock: 'the dock', chapel: 'the chapel steps', tower: 'the water tower' })[spot]}. Don't be weird about it."`;
+      Missions.updateHud();
+    }
+    this.ph.stack.push([this.ph.view, this.ph.sel]); this.ph.view = 'call'; this.ph.item = line; this.ph.sel = 0;
+    AudioFX.tone(440, .4, { type: 'square', gain: .02, bus: 'ui' }); AudioFX.tone(480, .4, { type: 'square', gain: .02, bus: 'ui' });
+  },
+
+  /* ---------- the car radio ---------- */
+  radioNext() {
+    const r = this.radio; r.i = (r.i + 1) % RADIO.length; this.tune(true);
+  },
+  tune(show) {
+    const r = this.radio, st = RADIO[r.i]; AudioFX.stopSong(); r.end = 0; r.talkT = st?.music ? rr(20, 35) : 2.5;
+    if (!st || !Player.car) return;
+    if (st.music) { const m = AudioFX.startSong(st.music.bpm, 24); if (m) { m.mg.gain.value = .42; r.end = m.start + m.spb * 4 * 24; } }
+    AudioFX.noise(.25, { freq: 2400, q: .4, gain: .08, bus: 'ui' });
+    if (show) this.caption(st.name, st.songs.length ? `♪ ${pick(st.songs)}` : st.talk.length ? '' : 'Radio off.', 3800);
+  },
+  radioUpdate(dt) {
+    const r = this.radio, st = RADIO[r.i]; if (!st || !Player.car) return;
+    if (st.music && r.end && AudioFX.ready && AudioFX.ctx.currentTime > r.end - .1) this.tune(false);
+    r.talkT -= dt; if (r.talkT <= 0 && st.talk.length && !Game.talking) { r.talkT = st.music ? rr(40, 70) : rr(9, 13); if (!this.comp?.riding || Math.random() < .5) this.caption(st.name, pick(st.talk), 6500); }
+  },
+
+  /* ---------- secrets ---------- */
+  found() { return store.get('secrets', {}); },
+  buildProps() {
+    this.props = new THREE.Group(); scene.add(this.props);
+    for (const s of SECRETS) if (s.prop) { const m = makeItem(s.prop, s.x, s.z, this.props); s.mesh = m; }
+  },
+  secretAt(p) {
+    for (const s of SECRETS) {
+      if (Math.hypot(s.x - p.x, s.z - p.z) > s.r) continue;
+      if (s.hours) { const h = TOD.hour, [a, b] = s.hours; if (a < b ? !(h >= a && h < b) : !(h >= a || h < b)) continue; }
+      if (s.prop && this.found()[s.id]) continue;
+      return s;
+    }
+    return null;
+  },
+  async secret(s) {
+    const f = this.found(); const fresh = !f[s.id];
+    if (s.fx === 'vision') { Vision.target = .45; AudioFX.whisper(3, .12); }
+    if (s.fx === 'whisper') AudioFX.whisper(2.5, .1);
+    if (s.fx === 'ghost') { const gh = NPCS.ghost; if (!gh.visible) { const a = Player.yaw; const gx = Player.pos.x + Math.sin(a) * 7, gz = Player.pos.z + Math.cos(a) * 7; gh.ghost = true; gh.place(gx, gz, a + Math.PI, { y: groundAt(gx, gz) }); gh.setVisible(true); gh.hidden = false; setTimeout(() => { if (!gh.anomaly) gh.setVisible(false); }, 1400); AudioFX.sting(); } }
+    await runDialogue(s.steps, null); Vision.target = 0;
+    if (fresh) { f[s.id] = true; store.set('secrets', f); if (s.mesh) s.mesh.visible = false; AudioFX.pickup(); toast(`Secret · ${s.title} · ${Object.keys(f).length}/${SECRETS.length}`, 'sms'); }
+  },
+
+  /* ---------- per-frame ---------- */
+  findExtra(p, bd) {
+    if (Game.state !== 'play') return null;
+    const s = this.secretAt(p); if (s) return { kind: 'life', label: s.label, key: 'E', run: () => this.secret(s) };
+    const rp = this.roamPlace(); if (rp?.chapter && Math.hypot(rp.x - p.x, rp.z - p.z) < 3) { const m = this.nextChapter(); return { kind: 'life', label: `Begin Chapter ${ROMAN[Game.mi]} · ${m.title}`, key: 'E', run: () => this.startChapter() }; }
+    void bd; return null;
+  },
+  update(dt) {
+    if (this.lastHour != null && TOD.hour < this.lastHour - 12) { Game.day = (Game.day || 1) + 1; Missions.updateHud(); }
+    this.lastHour = TOD.hour;
+    const dd = 13 + (Game.day || 1); const dt0 = new Date(2004, 9, dd); const ds = `${WEEKDAY[dt0.getDay()]} · OCT ${dd} · 2004`; if ($('#hud-date').textContent !== ds) $('#hud-date').textContent = ds;
+    this.bumpT -= dt; this.crashT -= dt;
+    this.updateComp(dt); this.banter(dt); this.barks(dt); this.placeBark(); this.radioUpdate(dt);
+    if (this.meet) { const s = HANGOUT_SPOTS[this.meet.spot]; const n = NPCS[this.meet.id]; if (!this.freeTime() || !n?.visible) this.meet = null; else if (Math.hypot(Player.pos.x - s.them[0], Player.pos.z - s.them[1]) < 4 && !n.pending) { toast(`${n.name} is waiting for you.`); this.meet = null; } }
+    // phone traffic
+    if (Game.inbox) {
+      this.textT -= dt; if (this.textT <= 0) { this.textT = rr(170, 300); if (!Game.talking) { const [f, t] = pick(TEXTS.spam); if (!Game.inbox.slice(0, 6).some(m => m.body === t)) this.text(f, t); } }
+      this.leadT -= dt; if (this.leadT <= 0) { this.leadT = 5; if (this.freeTime()) for (const l of LEADS) if (this.leadOk(l) && !Game.leadSeen[l.id] && TEXTS.lead[l.giver]) { Game.leadSeen[l.id] = true; this.text(l.giver, TEXTS.lead[l.giver]); break; } }
+    }
+    // Leo's ghost: only through the lens
+    const o = Game.obj; const want = !!(o && o.hunt && Game.photo && !Game.snapped.size);
+    if (want !== this.wantGhost) { this.wantGhost = want; const gh = NPCS.ghost; if (want) { gh.ghost = true; gh.anomaly = true; gh.place(1, -71.2, Math.atan2(Player.pos.x - 1, Player.pos.z + 71.2)); gh.setVisible(true); gh.hidden = false; } else { gh.anomaly = false; gh.setVisible(false); } }
+  },
+  event(name, data) {
+    if (name === 'enterCar') { if (this.radio.i >= 0) this.tune(true); }
+    if (name === 'exitCar') { AudioFX.stopSong(); }
+    if (name === 'crash' && this.comp?.riding && this.crashT <= 0) { this.crashT = 6; this.say(this.comp, pick([...(BANTER[this.comp.id]?.crash || []), ...BANTER.any.crash])); }
+    void data;
+  },
+  blips() { const L = this.leadPlaces().filter(Boolean).map(n => ({ x: n.pos.x, z: n.pos.z, c: '#e8c86a' })); if (this.comp && !this.comp.riding) L.push({ x: this.comp.pos.x, z: this.comp.pos.z, c: '#8fc79a' }); return L; },
+  hint() { const n = this.unread(); return `<span><kbd>T</kbd> Phone${n ? ` <b class="badge">${n}</b>` : ''}</span>`; },
+
+  /* ---------- journal & ending ---------- */
+  journal() {
+    const ppl = Object.entries(Game.bond || {}).filter(([id, b]) => id !== Game.role && CAST[id] && (b.a !== 0 || b.met)).sort((x, y) => y[1].a - x[1].a);
+    const word = a => a >= 60 ? 'Inseparable' : a >= 35 ? 'Close' : a >= 15 ? 'Friendly' : a >= 5 ? 'Warming up' : a <= -20 ? 'Done with you' : a < 0 ? 'Wary' : 'Acquaintance';
+    const people = ppl.map(([id, b]) => `<div class="tie"><span>${word(b.a)}${b.r >= 25 ? ` <em class="hearts">${'♥'.repeat(Math.min(4, Math.floor(b.r / 25)))}</em>` : ''}${Game.moments?.[id] === 'kiss' ? ' <em class="hearts">✦</em>' : ''}</span><b>${CAST[id].name}</b><div class="bar"><i style="width:${clamp((b.a + 50) / 150 * 100, 2, 100)}%"></i></div></div>`).join('') || '<p class="j-empty">Talk to people. They will start to remember you.</p>';
+    const web = Object.entries(Game.pairs || {}).map(([k, v]) => { const [a, c] = k.split('-'); return `<li><b>${this.nm(a)} &amp; ${this.nm(c)}</b><span>${PAIR_TEXT[k]?.[v] || v}</span></li>`; }).join('');
+    const f = this.found(); const sec = SECRETS.map(s => `<span class="${f[s.id] ? 'on' : ''}">${f[s.id] ? s.title : '?'}</span>`).join('');
+    const L = LEADS.filter(l => !l.roles || l.roles.includes(Game.role)).map(l => `<li class="${Game.leads?.[l.id] ? 'done' : this.leadOk(l) ? 'cur' : 'locked'}"><span class="n">${Game.leads?.[l.id] ? '✓' : '·'}</span><span class="t">${Game.leads?.[l.id] || this.leadOk(l) ? l.title : 'Someone needs a favor'}<small>${Game.leads?.[l.id] || this.leadOk(l) ? `${this.nm(l.giver)}. ${l.blurb}` : 'Get to know people. Check your phone.'}</small></span><span class="s">${Game.leads?.[l.id] ? 'Done' : this.leadOk(l) ? 'Open' : ''}</span></li>`).join('');
+    $('#j-life').innerHTML = `<span class="eyebrow">People</span><div class="ties">${people}</div><span class="eyebrow">The web</span><ul class="j-web">${web}</ul><span class="eyebrow">Side jobs</span><ul class="j-list">${L}</ul><span class="eyebrow">Secrets · ${Object.keys(f).length}/${SECRETS.length}</span><div class="j-secrets">${sec}</div>`;
+  },
+  epilogue() {
+    const lines = [];
+    for (const [k, v] of Object.entries(Game.pairs || {})) { if (PAIR_INIT[k] === v) continue; const [a, c] = k.split('-'); lines.push(`${this.nm(a)} & ${this.nm(c)}: ${PAIR_TEXT[k][v]}.`); }
+    const kiss = Object.entries(Game.moments || {}).filter(([, v]) => v === 'kiss').map(([id]) => CAST[id]?.name); if (kiss.length) lines.push(`You kissed ${kiss.join(' and ')}. Everett is still talking about it.`);
+    const best = Object.entries(Game.bond || {}).filter(([id]) => CAST[id] && id !== Game.role).sort((x, y) => y[1].a - x[1].a)[0]; if (best && best[1].a >= 30) lines.push(`${CAST[best[0]].name} would still pick up at 3 AM if you called.`);
+    const done = Object.keys(Game.leads || {}).length; if (done) lines.push(`Favors done for Everett: ${done}.`);
+    lines.push(`Secrets found: ${Object.keys(this.found()).length}/${SECRETS.length}.`);
+    return lines.join('\n');
+  },
+  init() { this.sub = $('#sub'); this.bark = $('#bark'); this.buildProps(); }
+};
+
+/* ---------- small props for side jobs and secrets ---------- */
+function makeItem(style, x, z, parent = ItemsLayer) {
+  const g = new THREE.Group(); const y0 = groundAt(x, z); const M2 = (c, o = {}) => new THREE.MeshStandardMaterial({ color: c, roughness: .5, ...o });
+  if (style === 'cup') { const m = new THREE.Mesh(new THREE.CylinderGeometry(.06, .045, .14, 12, 1, true), M2(0xb01818, { side: THREE.DoubleSide })); m.rotation.z = Math.PI / 2 * (Math.random() < .5 ? 1 : 0); m.position.y = m.rotation.z ? .06 : .07; g.add(m); }
+  else if (style === 'cd') { const m = new THREE.Mesh(new THREE.BoxGeometry(.14, .012, .125), M2(0x1a1a20, { roughness: .2 })); m.position.y = .008; m.rotation.y = .4; g.add(m); const d = new THREE.Mesh(new THREE.CylinderGeometry(.058, .058, .002, 24), M2(0xd8dce8, { metalness: 1, roughness: .1 })); d.position.set(.09, .003, .02); g.add(d); }
+  else if (style === 'key') { const r = new THREE.Mesh(new THREE.TorusGeometry(.035, .006, 6, 14), M2(0xb8b4a8, { metalness: 1, roughness: .3 })); r.rotation.x = Math.PI / 2; r.position.y = .01; g.add(r); const k = new THREE.Mesh(new THREE.BoxGeometry(.07, .004, .018), M2(0xc8a050, { metalness: 1, roughness: .3 })); k.position.set(.06, .01, 0); g.add(k); }
+  else if (style === 'bracelet') { const r = new THREE.Mesh(new THREE.TorusGeometry(.04, .005, 6, 18), M2(0xd8c890, { metalness: 1, roughness: .25 })); r.rotation.x = Math.PI / 2.2; r.position.y = .02; g.add(r); }
+  else if (style === 'tape') { const m = new THREE.Mesh(new THREE.BoxGeometry(.19, .025, .1), M2(0x111111)); m.position.y = .955; m.rotation.y = .3; g.add(m); const l = new THREE.Mesh(new THREE.PlaneGeometry(.12, .05), M2(0xe8e0c8)); l.rotation.set(-Math.PI / 2, 0, .3); l.position.y = .9685; g.add(l); }
+  else if (style === 'ticket') { const m = new THREE.Mesh(new THREE.PlaneGeometry(.06, .1), M2(0xd8c060)); m.rotation.x = -Math.PI / 2; m.rotation.z = .6; m.position.y = .012; g.add(m); }
+  else if (style === 'walkie') { const m = new THREE.Mesh(new THREE.BoxGeometry(.06, .035, .16), M2(0xc8a020)); m.position.y = .018; g.add(m); const a = new THREE.Mesh(new THREE.CylinderGeometry(.005, .005, .1, 5), M2(0x111111)); a.rotation.x = Math.PI / 2; a.position.set(.018, .02, .12); g.add(a); }
+  if (parent === ItemsLayer) { const glow = new THREE.Sprite(new THREE.SpriteMaterial({ map: World.softDot, color: 0xffd890, transparent: true, opacity: .35, blending: THREE.AdditiveBlending, depthWrite: false })); glow.scale.setScalar(.5); glow.position.y = (g.children[0]?.position.y || 0) + .15; g.add(glow); }
+  g.position.set(x, y0, z); g.traverse(o => { if (o.isMesh) o.castShadow = true; }); parent.add(g); return g;
 }
 
 /* ============================== cars ============================== */
@@ -4356,7 +5241,7 @@ function closePanel() {
 }
 function pause() { if (Game.state !== 'play') return; Game.state = 'pause'; Input.pressed = {}; Game.fromPlay = false; if (document.pointerLockElement) document.exitPointerLock(); openPanel('#scr-pause'); menuSel.pause = 0; highlightList('#pause-list', 0); AudioFX.setEngine(false); }
 function resume() { $$('.panel-screen').forEach(p => p.hidden = true); Game.panel = null; Game.state = 'play'; if (!isTouch) { const r = canvas.requestPointerLock && canvas.requestPointerLock(); if (r && r.catch) r.catch(() => { }); } }
-document.addEventListener('pointerlockchange', () => { if (!document.pointerLockElement && Game.state === 'play' && !Game.talking && !Game.busy && !Game.photo && !Game.panel && !Game.ignoreUnlock) pause(); Game.ignoreUnlock = false; });
+document.addEventListener('pointerlockchange', () => { if (!document.pointerLockElement && Game.state === 'play' && !Game.talking && !Game.busy && !Game.photo && !Game.panel && !Game.ignoreUnlock && !Life.phoneOpen) pause(); Game.ignoreUnlock = false; });
 const menuSel = { menu: 1, pause: 0 };
 function highlightList(sel, i) { const b = [...$(sel).children]; b.forEach((x, k) => x.classList.toggle('sel', k === i)); }
 function listNav(sel, key) {
@@ -4381,6 +5266,7 @@ function buildJournal() {
   const list = Missions.list();
   $('#j-who').textContent = Game.role === 'custom' ? `${playerName()} · Transfer student` : `${ROLES[Game.role].name} · ${ROLES[Game.role].k}`;
   $('#j-list').innerHTML = list.map((m, i) => { const done = i < Game.mi || (Game.free), cur = i === Game.mi && !Game.free; return `<li class="${done ? 'done' : cur ? 'cur' : 'locked'}"><span class="n">${ROMAN[i]}</span><span class="t">${cur || done ? m.title : 'Locked'}<small>${cur || done ? m.blurb : 'Keep playing.'}</small></span><span class="s">${done ? 'Complete' : cur ? 'Current' : ''}</span></li>`; }).join('');
+  Life.journal();
   $('#j-ties').innerHTML = (TIE_KEYS[Game.role] || []).map(k => { const v = Game.rel[k] || 0; const word = v >= 2 ? 'Close' : v >= 1 ? 'Warm' : v <= -2 ? 'Broken' : v <= -1 ? 'Strained' : 'Uncertain'; return `<div class="tie"><span>${word}</span><b>${TIE_NAMES[k]}</b><div class="bar"><i style="width:${(v + 3) / 6 * 100}%"></i></div></div>`; }).join('');
 }
 function buildOptions() {
@@ -4479,7 +5365,7 @@ $('#menu-list').addEventListener('click', e => {
 $$('#menu-list button').forEach((b, i) => b.addEventListener('mouseenter', () => { if (b.disabled) return; menuSel.menu = i; highlightList('#menu-list', i); AudioFX.ui(); }));
 async function toTitle() {
   $$('.panel-screen').forEach(p => p.hidden = true); Game.panel = null; Game.state = 'menu';
-  if (Player.car) exitCar(true); if (Game.photo) togglePhoto(false);
+  if (Player.car) exitCar(true); if (Game.photo) togglePhoto(false); Life.closePhone(); Life.dismiss(false); Game.side = null; Game.roam = false; AudioFX.stopSong();
   await fadeOut(600); Missions.clearItems(); Game.obj = null; Game.mission = null; if (Player.char) Player.char.root.visible = false; beacon.visible = false; $('#obj-marker').style.opacity = 0;
   World.spotGuard.intensity = 0; Guard.active = false; AudioFX.setEngine(false);
   toMenu();
@@ -4561,7 +5447,7 @@ async function beginPlay(role, custom) {
 async function newGame(role, custom) {
   await fadeOut(700);
   Game.rel = role === 'anya' ? { steven: 1, elise: 1, lisbeth: 1 } : role === 'elise' ? { anya: 1 } : role === 'lisbeth' ? { anya: 1 } : role === 'steven' ? { anya: 1, tyler: 2 } : {};
-  Game.flags = {}; Game.mi = 0; Game.oi = 0; Game.free = false;
+  Game.flags = {}; Game.mi = 0; Game.oi = 0; Game.free = false; Life.reset(role);
   await beginPlay(role, custom);
   Missions.start(0, 0, { noFade: true });
   if (!isTouch) setTimeout(() => toast('Click to look around. Esc pauses.'), 6000);
@@ -4569,20 +5455,21 @@ async function newGame(role, custom) {
 async function continueGame() {
   const sv = store.get('save', null); if (!sv) return;
   await fadeOut(700);
-  Game.rel = sv.rel || {}; Game.flags = sv.flags || {};
+  Game.rel = sv.rel || {}; Game.flags = sv.flags || {}; Life.load(sv.life, sv.role); Game.mi = sv.mi;
   await beginPlay(sv.role, sv.custom);
-  if (sv.free || sv.mi >= MISSIONS[sv.role].length) { startFree(sv.hour || 17); }
+  if (sv.roam && sv.mi < MISSIONS[sv.role].length) startFree(sv.hour || 17, true);
+  else if (sv.free || sv.mi >= MISSIONS[sv.role].length) { startFree(sv.hour || 17); }
   else Missions.start(sv.mi, sv.oi || 0, { noFade: true });
 }
-async function startFree(hour = 17) {
-  Game.free = true; Game.mission = null; Game.obj = null; defaultCast(); if (Game.role !== 'custom') NPCS[Game.role].setVisible(false);
+async function startFree(hour = 17, roam = false) {
+  Game.free = true; Game.roam = roam; Game.side = null; Game.mission = null; Game.obj = null; defaultCast(); if (Game.role !== 'custom') NPCS[Game.role].setVisible(false); Life.castFree(); resolveOverlaps();
   setHour(hour); placePlayer(0, 30, Math.PI); Missions.updateHud(); Missions.save(); await fadeIn(900);
 }
 function showEnding(role, key) {
   const e = ENDINGS[role][key]; if (!e) return;
   Game.state = 'ending'; if (document.pointerLockElement) document.exitPointerLock();
   AudioFX.success(); AudioFX.setAmbience({ wind: .2, drone: .8, shimmer: .06 });
-  $('#end-k').textContent = `${role === 'custom' ? playerName() : ROLES[role].name} · Ending`; $('#end-t').textContent = e[0]; $('#end-s').textContent = e[1]();
+  $('#end-k').textContent = `${role === 'custom' ? playerName() : ROLES[role].name} · Ending`; $('#end-t').textContent = e[0]; $('#end-s').textContent = e[1](); $('#end-epi').textContent = Life.epilogue();
   $('#scr-end').hidden = false; $('#hud').hidden = true;
   Game.free = true; Game.mi = MISSIONS[role].length; Missions.save();
   const done = store.get('endings', {}); done[role + ':' + key] = true; store.set('endings', done);
@@ -4606,11 +5493,14 @@ function loop() {
   if (st === 'select') { const i = SEL_ORDER.indexOf(selRole); if (Input.hit('ArrowRight') || Input.hit('KeyD')) { pickRole(SEL_ORDER[(i + 1) % 4]); AudioFX.ui(); } if (Input.hit('ArrowLeft') || Input.hit('KeyA')) { pickRole(SEL_ORDER[(i + 3) % 4]); AudioFX.ui(); } if (Input.hit('Enter')) $('#sel-go').click(); if (Input.hit('Escape')) $('#sel-back').click(); }
   if (st === 'play') {
     if (Game.talking) dlgKeys();
+    else if (Life.phoneOpen) Life.phoneKeys();
     else if (!Game.busy) {
       if (Input.hit('Escape') || Input.hit('KeyP')) { pause(); }
       else if (Input.hit('KeyM')) { drawFullMap(); Game.state = 'pause'; Game.fromPlay = true; Game.ignoreUnlock = true; if (document.pointerLockElement) document.exitPointerLock(); openPanel('#scr-map'); }
       else if (Input.hit('KeyJ')) { buildJournal(); Game.state = 'pause'; Game.fromPlay = true; Game.ignoreUnlock = true; if (document.pointerLockElement) document.exitPointerLock(); openPanel('#scr-journal'); }
       else if (Input.hit('KeyC')) togglePhoto();
+      else if (Input.hit('KeyT') && !Game.photo) Life.openPhone();
+      else if (Input.hit('KeyR') && Player.car) Life.radioNext();
       else if (Game.photo) photoUpdate();
       else {
         const t = findInteract();
@@ -4621,8 +5511,9 @@ function loop() {
     if (!Game.busy && !Game.talking) TOD.hour = (TOD.hour + dt / 120) % 24;
     updatePlayer(dt);
     for (const n of NPCList) n.update(dt);
+    separateNPCs(dt);
     for (const v of World.vehicles) if (v.ai) v.aiUpdate(dt);
-    guardUpdate(dt); Missions.update(dt);
+    guardUpdate(dt); Missions.update(dt); Life.update(dt);
     updateCamera(dt);
     // HUD
     const pr = $('#prompt'); const t = focusTarget;
@@ -4669,7 +5560,7 @@ async function boot() {
     buildComposer();
     const steps = buildWorld();
     for (const s of steps) { await step(s.label, .05 + s.p * .75); s.fn(); }
-    await step('Waking the town', .84); spawnNPCs(); spawnCars(); buildAnomalies();
+    await step('Waking the town', .84); spawnNPCs(); spawnCars(); buildAnomalies(); Life.init();
     await step('Drawing the map', .9); buildMap();
     applyQuality(); setHour(23.6);
     await step('Compiling shaders', .95);

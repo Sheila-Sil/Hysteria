@@ -24,7 +24,7 @@ function closePanel() {
 }
 function pause() { if (Game.state !== 'play') return; Game.state = 'pause'; Input.pressed = {}; Game.fromPlay = false; if (document.pointerLockElement) document.exitPointerLock(); openPanel('#scr-pause'); menuSel.pause = 0; highlightList('#pause-list', 0); AudioFX.setEngine(false); }
 function resume() { $$('.panel-screen').forEach(p => p.hidden = true); Game.panel = null; Game.state = 'play'; if (!isTouch) { const r = canvas.requestPointerLock && canvas.requestPointerLock(); if (r && r.catch) r.catch(() => { }); } }
-document.addEventListener('pointerlockchange', () => { if (!document.pointerLockElement && Game.state === 'play' && !Game.talking && !Game.busy && !Game.photo && !Game.panel && !Game.ignoreUnlock) pause(); Game.ignoreUnlock = false; });
+document.addEventListener('pointerlockchange', () => { if (!document.pointerLockElement && Game.state === 'play' && !Game.talking && !Game.busy && !Game.photo && !Game.panel && !Game.ignoreUnlock && !Life.phoneOpen) pause(); Game.ignoreUnlock = false; });
 const menuSel = { menu: 1, pause: 0 };
 function highlightList(sel, i) { const b = [...$(sel).children]; b.forEach((x, k) => x.classList.toggle('sel', k === i)); }
 function listNav(sel, key) {
@@ -49,6 +49,7 @@ function buildJournal() {
   const list = Missions.list();
   $('#j-who').textContent = Game.role === 'custom' ? `${playerName()} · Transfer student` : `${ROLES[Game.role].name} · ${ROLES[Game.role].k}`;
   $('#j-list').innerHTML = list.map((m, i) => { const done = i < Game.mi || (Game.free), cur = i === Game.mi && !Game.free; return `<li class="${done ? 'done' : cur ? 'cur' : 'locked'}"><span class="n">${ROMAN[i]}</span><span class="t">${cur || done ? m.title : 'Locked'}<small>${cur || done ? m.blurb : 'Keep playing.'}</small></span><span class="s">${done ? 'Complete' : cur ? 'Current' : ''}</span></li>`; }).join('');
+  Life.journal();
   $('#j-ties').innerHTML = (TIE_KEYS[Game.role] || []).map(k => { const v = Game.rel[k] || 0; const word = v >= 2 ? 'Close' : v >= 1 ? 'Warm' : v <= -2 ? 'Broken' : v <= -1 ? 'Strained' : 'Uncertain'; return `<div class="tie"><span>${word}</span><b>${TIE_NAMES[k]}</b><div class="bar"><i style="width:${(v + 3) / 6 * 100}%"></i></div></div>`; }).join('');
 }
 function buildOptions() {
@@ -147,7 +148,7 @@ $('#menu-list').addEventListener('click', e => {
 $$('#menu-list button').forEach((b, i) => b.addEventListener('mouseenter', () => { if (b.disabled) return; menuSel.menu = i; highlightList('#menu-list', i); AudioFX.ui(); }));
 async function toTitle() {
   $$('.panel-screen').forEach(p => p.hidden = true); Game.panel = null; Game.state = 'menu';
-  if (Player.car) exitCar(true); if (Game.photo) togglePhoto(false);
+  if (Player.car) exitCar(true); if (Game.photo) togglePhoto(false); Life.closePhone(); Life.dismiss(false); Game.side = null; Game.roam = false; AudioFX.stopSong();
   await fadeOut(600); Missions.clearItems(); Game.obj = null; Game.mission = null; if (Player.char) Player.char.root.visible = false; beacon.visible = false; $('#obj-marker').style.opacity = 0;
   World.spotGuard.intensity = 0; Guard.active = false; AudioFX.setEngine(false);
   toMenu();
@@ -229,7 +230,7 @@ async function beginPlay(role, custom) {
 async function newGame(role, custom) {
   await fadeOut(700);
   Game.rel = role === 'anya' ? { steven: 1, elise: 1, lisbeth: 1 } : role === 'elise' ? { anya: 1 } : role === 'lisbeth' ? { anya: 1 } : role === 'steven' ? { anya: 1, tyler: 2 } : {};
-  Game.flags = {}; Game.mi = 0; Game.oi = 0; Game.free = false;
+  Game.flags = {}; Game.mi = 0; Game.oi = 0; Game.free = false; Life.reset(role);
   await beginPlay(role, custom);
   Missions.start(0, 0, { noFade: true });
   if (!isTouch) setTimeout(() => toast('Click to look around. Esc pauses.'), 6000);
@@ -237,20 +238,21 @@ async function newGame(role, custom) {
 async function continueGame() {
   const sv = store.get('save', null); if (!sv) return;
   await fadeOut(700);
-  Game.rel = sv.rel || {}; Game.flags = sv.flags || {};
+  Game.rel = sv.rel || {}; Game.flags = sv.flags || {}; Life.load(sv.life, sv.role); Game.mi = sv.mi;
   await beginPlay(sv.role, sv.custom);
-  if (sv.free || sv.mi >= MISSIONS[sv.role].length) { startFree(sv.hour || 17); }
+  if (sv.roam && sv.mi < MISSIONS[sv.role].length) startFree(sv.hour || 17, true);
+  else if (sv.free || sv.mi >= MISSIONS[sv.role].length) { startFree(sv.hour || 17); }
   else Missions.start(sv.mi, sv.oi || 0, { noFade: true });
 }
-async function startFree(hour = 17) {
-  Game.free = true; Game.mission = null; Game.obj = null; defaultCast(); if (Game.role !== 'custom') NPCS[Game.role].setVisible(false);
+async function startFree(hour = 17, roam = false) {
+  Game.free = true; Game.roam = roam; Game.side = null; Game.mission = null; Game.obj = null; defaultCast(); if (Game.role !== 'custom') NPCS[Game.role].setVisible(false); Life.castFree(); resolveOverlaps();
   setHour(hour); placePlayer(0, 30, Math.PI); Missions.updateHud(); Missions.save(); await fadeIn(900);
 }
 function showEnding(role, key) {
   const e = ENDINGS[role][key]; if (!e) return;
   Game.state = 'ending'; if (document.pointerLockElement) document.exitPointerLock();
   AudioFX.success(); AudioFX.setAmbience({ wind: .2, drone: .8, shimmer: .06 });
-  $('#end-k').textContent = `${role === 'custom' ? playerName() : ROLES[role].name} · Ending`; $('#end-t').textContent = e[0]; $('#end-s').textContent = e[1]();
+  $('#end-k').textContent = `${role === 'custom' ? playerName() : ROLES[role].name} · Ending`; $('#end-t').textContent = e[0]; $('#end-s').textContent = e[1](); $('#end-epi').textContent = Life.epilogue();
   $('#scr-end').hidden = false; $('#hud').hidden = true;
   Game.free = true; Game.mi = MISSIONS[role].length; Missions.save();
   const done = store.get('endings', {}); done[role + ':' + key] = true; store.set('endings', done);
@@ -274,11 +276,14 @@ function loop() {
   if (st === 'select') { const i = SEL_ORDER.indexOf(selRole); if (Input.hit('ArrowRight') || Input.hit('KeyD')) { pickRole(SEL_ORDER[(i + 1) % 4]); AudioFX.ui(); } if (Input.hit('ArrowLeft') || Input.hit('KeyA')) { pickRole(SEL_ORDER[(i + 3) % 4]); AudioFX.ui(); } if (Input.hit('Enter')) $('#sel-go').click(); if (Input.hit('Escape')) $('#sel-back').click(); }
   if (st === 'play') {
     if (Game.talking) dlgKeys();
+    else if (Life.phoneOpen) Life.phoneKeys();
     else if (!Game.busy) {
       if (Input.hit('Escape') || Input.hit('KeyP')) { pause(); }
       else if (Input.hit('KeyM')) { drawFullMap(); Game.state = 'pause'; Game.fromPlay = true; Game.ignoreUnlock = true; if (document.pointerLockElement) document.exitPointerLock(); openPanel('#scr-map'); }
       else if (Input.hit('KeyJ')) { buildJournal(); Game.state = 'pause'; Game.fromPlay = true; Game.ignoreUnlock = true; if (document.pointerLockElement) document.exitPointerLock(); openPanel('#scr-journal'); }
       else if (Input.hit('KeyC')) togglePhoto();
+      else if (Input.hit('KeyT') && !Game.photo) Life.openPhone();
+      else if (Input.hit('KeyR') && Player.car) Life.radioNext();
       else if (Game.photo) photoUpdate();
       else {
         const t = findInteract();
@@ -289,8 +294,9 @@ function loop() {
     if (!Game.busy && !Game.talking) TOD.hour = (TOD.hour + dt / 120) % 24;
     updatePlayer(dt);
     for (const n of NPCList) n.update(dt);
+    separateNPCs(dt);
     for (const v of World.vehicles) if (v.ai) v.aiUpdate(dt);
-    guardUpdate(dt); Missions.update(dt);
+    guardUpdate(dt); Missions.update(dt); Life.update(dt);
     updateCamera(dt);
     // HUD
     const pr = $('#prompt'); const t = focusTarget;
@@ -337,7 +343,7 @@ async function boot() {
     buildComposer();
     const steps = buildWorld();
     for (const s of steps) { await step(s.label, .05 + s.p * .75); s.fn(); }
-    await step('Waking the town', .84); spawnNPCs(); spawnCars(); buildAnomalies();
+    await step('Waking the town', .84); spawnNPCs(); spawnCars(); buildAnomalies(); Life.init();
     await step('Drawing the map', .9); buildMap();
     applyQuality(); setHour(23.6);
     await step('Compiling shaders', .95);

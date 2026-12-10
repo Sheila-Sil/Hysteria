@@ -2,7 +2,7 @@
 /* ============================== game state ============================== */
 const Game = {
   state: 'boot', role: null, custom: null, mi: 0, oi: 0, mission: null, obj: null, rel: {}, flags: {}, talking: false, uiBlock: false, busy: false, free: false, photo: false, collected: 0, snapped: new Set(),
-  onEvent(name, data) { Missions.event(name, data); }
+  onEvent(name, data) { Missions.event(name, data); Life.event(name, data); }
 };
 const ROLES = {
   anya: { k: 'Captain of the Lions', name: 'Anya', full: 'Anya Butler', desc: "Captain of the Lions. Dating Steven. On Halloween she led the initiation, and when Grace Franklin hit the ground she was the one who decided what everyone would say. She has kept a different secret, about Elise, for a lot longer.", ties: [['Elise', "Co-captain. It's complicated"], ['Steven', 'Boyfriend'], ['Lisbeth', 'Keeping the story straight']] },
@@ -23,7 +23,7 @@ function letterbox(on) { $('#letterbox').classList.toggle('on', on); }
 function banner(k, t, s, done = false) { const b = $('#banner'); $('#b-k').textContent = k; $('#b-t').textContent = t; $('#b-s').textContent = s || ''; b.hidden = false; b.classList.remove('show'); b.classList.toggle('done', done); void b.offsetWidth; b.classList.add('show'); clearTimeout(banner._t); banner._t = setTimeout(() => { b.hidden = true; }, 5000); }
 function showScreen(id) { for (const s of ['#scr-boot', '#scr-intro', '#scr-menu', '#scr-select', '#scr-custom']) $(s).hidden = s !== id; }
 function adjustTie(k, d) {
-  if (!d) return; Game.rel[k] = clamp((Game.rel[k] || 0) + d, -3, 3);
+  if (!d) return; Game.rel[k] = clamp((Game.rel[k] || 0) + d, -3, 3); Life.tieBond(k, d);
   if (TIE_KEYS[Game.role]?.includes(k)) toast(`${TIE_NAMES[k]} ${d > 0 ? 'will remember that.' : 'noticed.'}`, 'rel');
 }
 
@@ -74,6 +74,8 @@ async function runDialogue(steps, npc) {
         const o = opts[picked]; box.innerHTML = '';
         if (o.rel) for (const [k, d] of Object.entries(o.rel)) adjustTie(k, d);
         if (o.flag) Game.flags[o.flag] = true;
+        if (o.bond || o.romance || o.pair) Life.choice(o);
+        result.pick = o;
         if (o.end) { Game.flags.ending = o.end; result.end = o.end; }
         if (o.then) await run(o.then);
       }
@@ -313,7 +315,7 @@ const MISSIONS = {
   ],
   steven: [
     { title: 'Two-a-Days', blurb: "The coaches want sprints. Your head is still somewhere on Tyler's couch, Halloween night.", hour: 16.3, spawn: [40, 50, Math.PI / 2],
-      cast: N => { N.tyler.place(66, 57.85, 0, { sit: true, y: 1.35 }); },
+      cast: N => { N.tyler.place(61.5, 57.85, 0, { sit: true, y: 1.35 }); },
       obj: [
         { type: 'goto', place: () => ({ x: 30, z: 66, r: 4 }), text: 'Get to the start line on Lions Field' },
         { type: 'course', points: COURSE, time: 40, text: 'Sprint drill: hit every cone' },
@@ -486,14 +488,16 @@ function setAnomalies(on) {
 const Missions = {
   list() { return MISSIONS[Game.role] || []; },
   async start(mi, oi = 0, opts = {}) {
-    Game.mi = mi; Game.oi = oi; Game.free = false;
+    Game.mi = mi; Game.oi = oi; Game.free = false; Game.roam = false; Game.side = null; Life.dismiss(false); Life.meet = null;
     const m = Game.mission = this.list()[mi]; if (!m) return;
     Game.busy = true; Player.frozen = true;
     if (!opts.noFade) await fadeOut(700);
     this.clearItems();
     defaultCast();
     if (Game.role === 'custom') { /* everyone stays */ } else NPCS[Game.role]?.setVisible(false);
+    const snap = new Map(NPCList.map(n => [n, n.pos.clone()]));
     m.cast && m.cast(NPCS);
+    resolveOverlaps(new Set(NPCList.filter(n => n.pos.distanceToSquared(snap.get(n)) > 1e-4)));
     setHour(m.hour + (oi > 0 ? .3 : 0));
     const sp = m.spawn; placePlayer(sp[0], sp[1], sp[2]); Cam.yaw = sp[2]; Cam.pitch = .15;
     Guard.sus = 0; Guard.chase = false;
@@ -511,7 +515,7 @@ const Missions = {
     const o = Game.obj = m.obj[i];
     if (!o) return this.complete();
     o._done = false;
-    if (o.type === 'collect') o._items = o.items.map(([x, z]) => ({ x, z, mesh: makeRibbon(x, z), got: false }));
+    if (o.type === 'collect') o._items = o.items.map(([x, z]) => ({ x, z, mesh: o.style ? makeItem(o.style, x, z) : makeRibbon(x, z), got: false }));
     if (o.type === 'course') { o._idx = 0; o._t = o.time; o._rings = o.points.map(([x, z]) => makeRing(x, z)); }
     if (o.type === 'follow') { o._i = 0; const gh = NPCS.ghost; const [x, z] = o.path[0]; gh.place(x, z, 0); gh.ghost = true; gh.setVisible(true); gh.walkSpeed = 2.4; }
     if (o.type === 'talkN') o._talked = new Set();
@@ -522,7 +526,7 @@ const Missions = {
     this.save();
   },
   objPlace() {
-    const o = Game.obj; if (!o || Game.free) return null;
+    const o = Game.obj; if (Game.free) return Life.roamPlace(); if (!o) return null;
     if (o.type === 'talk') { const n = NPCS[o.npc]; return n ? { x: n.pos.x, z: n.pos.z, y: (n.sit ? n.seatY + 1.3 : n.pos.y + 2.1), r: 2.6 } : null; }
     if (o.type === 'talkN') { let best = null, bd = 1e9; for (const id of o.npcs) { if (o._talked.has(id)) continue; const n = NPCS[id]; const d = Math.hypot(n.pos.x - Player.pos.x, n.pos.z - Player.pos.z); if (d < bd) { bd = d; best = n; } } return best ? { x: best.pos.x, z: best.pos.z, y: best.pos.y + 2.1, r: 2.6 } : null; }
     if (o.type === 'collect') { let best = null, bd = 1e9; for (const it of o._items) { if (it.got) continue; const d = Math.hypot(it.x - Player.pos.x, it.z - Player.pos.z); if (d < bd) { bd = d; best = it; } } return best ? { x: best.x, z: best.z, y: heightAt(best.x, best.z) + 1.6, r: 2 } : null; }
@@ -536,7 +540,8 @@ const Missions = {
   },
   updateHud() {
     const o = Game.obj; let t = o ? o.text : '';
-    if (Game.free) { $('#hud-chap').textContent = 'Free roam'; $('#hud-mtitle').textContent = 'Everett'; t = 'Explore. Press J for your journal.'; }
+    if (Game.free && Game.roam) { const m = Life.nextChapter(); $('#hud-chap').textContent = 'Between chapters'; $('#hud-mtitle').textContent = `Everett · Day ${Game.day || 1}`; t = Life.meet ? `Meet ${NPCS[Life.meet.id].name} at the marker` : m ? `Free time. Chapter ${ROMAN[Game.mi]} starts at the gold marker.` : 'Explore.'; }
+    else if (Game.free) { $('#hud-chap').textContent = 'Free roam'; $('#hud-mtitle').textContent = 'Everett'; t = Life.meet ? `Meet ${NPCS[Life.meet.id].name} at the marker` : 'Explore. Press J for your journal.'; }
     else if (o?.type === 'collect') t += ` (${o._items.filter(i => i.got).length}/${o._items.length})`;
     else if (o?.type === 'talkN') t += ` (${o._talked.size}/${o.npcs.length})`;
     else if (o?.type === 'photo' && o.targets.length > 1) t += ` (${Game.snapped.size}/${o.targets.length})`;
@@ -550,17 +555,19 @@ const Missions = {
     if (o.type === 'goto' && near(typeof o.place === 'function' ? o.place() : o.place)) this.next();
     if (o.type === 'car' && Player.car) this.next();
     if (o.type === 'vision' && !o._running && near(o.place(), 4.5)) this.runVision(o);
-    if (o.type === 'collect') { for (const it of o._items) { if (it.got) continue; const tt = performance.now() / 1000; it.mesh.userData.tails.forEach((t, k) => t.rotation.z = Math.sin(tt * 2.4 + k) * .25); } }
+    if (o.type === 'collect') { for (const it of o._items) { if (it.got) continue; const tt = performance.now() / 1000; it.mesh.userData.tails?.forEach((t, k) => t.rotation.z = Math.sin(tt * 2.4 + k) * .25); } }
     if (o.type === 'course') {
       o._t -= dt; const pt = o.points[o._idx];
       o._rings.forEach((r, i) => { r.visible = i >= o._idx; r.material.opacity = i === o._idx ? .95 : .25; r.rotation.y += dt * (i === o._idx ? 1.5 : .3); });
       if (pt && Math.hypot(pt[0] - p.x, pt[1] - p.z) < 2.6) { o._idx++; AudioFX.tone(660 + o._idx * 60, .25, { gain: .08, type: 'triangle' }); if (o._idx >= o.points.length) { toast(`Drill complete · ${(o.time - o._t).toFixed(1)}s`); this.next(); return; } }
-      if (o._t <= 0) { toast('Too slow. Back to the start line.'); o._idx = 0; o._t = o.time; placePlayer(30, 64, 0); }
+      if (o._t <= 0) { toast('Too slow. Back to the start line.'); o._idx = 0; o._t = o.time; placePlayer(...(o.reset || [30, 64, 0])); }
       this.updateHud();
     }
     if (o.type === 'follow') {
       const gh = NPCS.ghost; const d = Math.hypot(gh.pos.x - p.x, gh.pos.z - p.z);
-      gh.hidden = Math.random() < (d > 14 ? .08 : .02);
+      // blink out now and then for a beat, never strobing frame to frame
+      o._blink = (o._blink ?? 2) - dt;
+      if (o._blink <= 0) { if (gh.hidden) { gh.hidden = false; o._blink = rr(1.6, 3.4); } else { gh.hidden = true; o._blink = .18; } }
       if (!gh.target) {
         if (o._i < o.path.length - 1 && d < 20) { o._i++; const [x, z] = o.path[o._i]; gh.goTo(x, z, 2.4); }
         else if (o._i >= o.path.length - 1 && d < 9) { gh.setVisible(false); AudioFX.whisper(2, .12); toast(o.lostText || 'She was standing right there. Now there is only the fire pit.'); this.next(); }
@@ -577,15 +584,16 @@ const Missions = {
     else this.complete();
   },
   async complete() {
+    if (Game.side) return Life.sideComplete();
     const m = Game.mission; const role = Game.role;
     Game.obj = null; this.clearItems(); $('#hud-obj').textContent = '';
     const last = Game.mi >= this.list().length - 1;
     if (last && Game.flags.ending) { await wait(800); return showEnding(role, Game.flags.ending); }
     AudioFX.success();
     banner('Chapter complete', m.title, m.end, true);
-    Game.mi++; Game.oi = 0; this.save();
-    await wait(5600);
-    if (Game.state === 'play' && !Game.free) this.start(Game.mi, 0);
+    Game.mi++; Game.oi = 0;
+    if (Game.mi >= this.list().length) { this.save(); await wait(5600); if (Game.state === 'play') { await fadeOut(600); startFree(TOD.hour); } return; }
+    Life.enterRoam();
   },
   event(name, data) {
     const o = Game.obj; if (!o) return;
@@ -595,7 +603,7 @@ const Missions = {
     const o = Game.obj;
     if (o && o.type === 'talk' && o.npc === npc.id && !Game.free) { await runDialogue(o.dlg, npc); this.event('talked', npc.id); return; }
     if (o && o.type === 'talkN' && o.npcs.includes(npc.id) && !o._talked.has(npc.id)) { await runDialogue(o.dlgs[npc.id], npc); o._talked.add(npc.id); this.updateHud(); if (o._talked.size >= o.npcs.length) this.next(); else AudioFX.pickup(); return; }
-    await runDialogue(chatterFor(npc), npc);
+    await Life.menu(npc);
   },
   async runRhythm(o) {
     Game.busy = true; Player.frozen = true;
@@ -639,7 +647,8 @@ const Missions = {
   clearItems() { while (ItemsLayer.children.length) ItemsLayer.remove(ItemsLayer.children[0]); const gh = NPCS.ghost; if (gh && gh.visible && !gh.anomaly) gh.setVisible(false); },
   save() {
     if (!Game.role) return;
-    store.set('save', { role: Game.role, custom: Game.custom, mi: Game.mi, oi: Game.oi, rel: Game.rel, flags: Game.flags, free: Game.free, hour: TOD.hour, t: Date.now() });
+    const side = !!Game.side;
+    store.set('save', { role: Game.role, custom: Game.custom, mi: Game.mi, oi: side ? 0 : Game.oi, rel: Game.rel, flags: Game.flags, free: side ? !Life.prev?.roam : Game.free && !Game.roam, roam: side ? !!Life.prev?.roam : !!Game.roam, hour: TOD.hour, life: Life.data(), t: Date.now() });
   }
 };
 
@@ -657,7 +666,8 @@ function findInteract() {
   const o = Game.obj;
   if (o && o.type === 'collect') for (const it of o._items) { if (it.got) continue; const d = Math.hypot(it.x - p.x, it.z - p.z); if (d < 2.4 && d < bd + 1) { bd = d; best = { kind: 'item', item: it, label: o.label, key: 'E' }; } }
   if (o && o.type === 'interact') { const pl = o.place(); if (Math.hypot(pl.x - p.x, pl.z - p.z) < (pl.r || 2.4)) best = { kind: 'objInteract', label: o.label, key: 'E' }; }
-  for (const it of World.interactables) { const d = Math.hypot(it.x - p.x, it.z - p.z); if (d < it.r && d < bd) { bd = d; best = { kind: 'world', it, label: it.label, key: 'E' }; } }
+  const lx = best ? null : Life.findExtra(p, bd); if (lx) { best = lx; bd = 1; }
+  for (const it of World.interactables) { if (it.enabled && !it.enabled()) continue; const d = Math.hypot(it.x - p.x, it.z - p.z); if (d < it.r && d < bd) { bd = d; best = { kind: 'world', it, label: it.label, key: 'E' }; } }
   if (!best) { const car = nearestCar(3.2); if (car) best = { kind: 'car', car, label: `Get in${car.name === 'Steven' ? (Game.role === 'steven' ? ' your car' : " Steven's car") : ''}`, key: 'F' }; }
   focusTarget = best; return best;
 }
@@ -667,6 +677,7 @@ async function doInteract(t) {
   else if (t.kind === 'item') { t.item.got = true; ItemsLayer.remove(t.item.mesh); AudioFX.pickup(); Vision.target = .25; setTimeout(() => Vision.target = 0, 1200); Missions.updateHud(); const o = Game.obj; if (o._items.every(i => i.got)) Missions.next(); }
   else if (t.kind === 'objInteract') { const o = Game.obj; if (o.dlg) await runDialogue(o.dlg, null); Missions.next(); }
   else if (t.kind === 'world') t.it.run();
+  else if (t.kind === 'life') await t.run();
   else if (t.kind === 'car') enterCar(t.car);
   else if (t.kind === 'exit') exitCar();
 }
@@ -810,6 +821,7 @@ function drawMinimap() {
   // markers in screen space
   const toMini = (x, z) => { const dx = (x - Player.pos.x) * zoom, dz = (z - Player.pos.z) * zoom; const a = Math.PI + Cam.yaw; const c = Math.cos(a), sn = Math.sin(a); return [R + dx * c - dz * sn, R + dx * sn + dz * c]; };
   for (const id of ['anya', 'elise', 'steven']) { const n = NPCS[id]; if (!n || !n.visible || id === Game.role) continue; const [mx, my] = toMini(n.pos.x, n.pos.z); if (Math.hypot(mx - R, my - R) > R - 8) continue; g.fillStyle = '#c46a5a'; g.beginPath(); g.arc(mx, my, 6, 0, TAU); g.fill(); }
+  for (const bl of Life.blips()) { const [mx, my] = toMini(bl.x, bl.z); if (Math.hypot(mx - R, my - R) > R - 8) continue; g.fillStyle = bl.c; g.beginPath(); g.arc(mx, my, 5, 0, TAU); g.fill(); g.strokeStyle = 'rgba(0,0,0,.6)'; g.lineWidth = 2; g.stroke(); }
   if (Guard.active && Guard.sus > .05) { const n = NPCS.pruitt; const [mx, my] = toMini(n.pos.x, n.pos.z); if (Math.hypot(mx - R, my - R) < R - 8) { g.fillStyle = '#ff3b3b'; g.beginPath(); g.arc(mx, my, 7, 0, TAU); g.fill(); } }
   const op = Missions.objPlace();
   if (op) { let [mx, my] = toMini(op.x, op.z); const d = Math.hypot(mx - R, my - R); if (d > R - 14) { mx = R + (mx - R) / d * (R - 14); my = R + (my - R) / d * (R - 14); } g.save(); g.translate(mx, my); g.rotate(Math.PI / 4); g.fillStyle = '#c9a35e'; g.shadowColor = '#c9a35e'; g.shadowBlur = 10; g.fillRect(-7, -7, 14, 14); g.restore(); }
@@ -824,6 +836,7 @@ function drawFullMap() {
   const cv = $('#map-canvas'), g = cv.getContext('2d'), W = cv.width, k = W / 1000; const X = x => (x + 500) * k, Z = z => (z + 500) * k;
   g.drawImage(MAPC, 0, 0, W, W); drawMapLabels(g, X, Z, 1.1);
   for (const id of ['anya', 'elise', 'steven']) { const n = NPCS[id]; if (!n || !n.visible || id === Game.role) continue; g.fillStyle = '#c46a5a'; g.beginPath(); g.arc(X(n.pos.x), Z(n.pos.z), 5, 0, TAU); g.fill(); g.fillStyle = '#ebe5d8'; g.font = '11px Archivo, sans-serif'; g.fillText(n.name, X(n.pos.x), Z(n.pos.z) + 16); }
+  for (const bl of Life.blips()) { g.fillStyle = bl.c; g.beginPath(); g.arc(X(bl.x), Z(bl.z), 4.5, 0, TAU); g.fill(); }
   const op = Missions.objPlace(); if (op) { g.save(); g.translate(X(op.x), Z(op.z)); g.rotate(Math.PI / 4); g.fillStyle = '#c9a35e'; g.fillRect(-7, -7, 14, 14); g.restore(); }
   g.save(); g.translate(X(Player.pos.x), Z(Player.pos.z)); g.rotate(Math.PI - Player.yaw); g.fillStyle = '#ebe5d8'; g.beginPath(); g.moveTo(0, -11); g.lineTo(8, 9); g.lineTo(0, 4); g.lineTo(-8, 9); g.closePath(); g.fill(); g.restore();
 }
@@ -833,7 +846,7 @@ function updateMarkers(t) {
   const mk = $('#obj-marker');
   if (!op) { mk.style.opacity = 0; beacon.visible = false; return; }
   const d = Math.hypot(op.x - Player.pos.x, op.z - Player.pos.z);
-  beacon.visible = d > 7 && Game.obj && !['follow', 'talk', 'talkN'].includes(Game.obj.type) && !(d < 45 && FLOORS.some(f => inRect(op.x, op.z, f)));
+  beacon.visible = d > 7 && (Game.obj ? !['follow', 'talk', 'talkN'].includes(Game.obj.type) : !!op.chapter || !!Life.meet) && !(d < 45 && FLOORS.some(f => inRect(op.x, op.z, f)));
   beacon.position.set(op.x, groundAt(op.x, op.z), op.z); beacon.material.opacity = .32 + Math.sin(t * 2.5) * .08;
   _mv.set(op.x, op.y, op.z).project(camera);
   let x = _mv.x, y = _mv.y; const behind = _mv.z > 1;
@@ -850,6 +863,6 @@ function updateStars() {
 }
 let lastHint = '';
 function updateHudHint() {
-  const h = Player.car ? '<span><kbd>W</kbd><kbd>S</kbd> Drive</span><span><kbd>Space</kbd> Brake</span><span><kbd>F</kbd> Get out</span><span><kbd>M</kbd> Map</span>' : '<span><kbd>E</kbd> Use</span><span><kbd>F</kbd> Car</span><span><kbd>C</kbd> Camcorder</span><span><kbd>M</kbd> Map</span><span><kbd>J</kbd> Journal</span>';
+  const h = Player.car ? `<span><kbd>W</kbd><kbd>S</kbd> Drive</span><span><kbd>Space</kbd> Brake</span><span><kbd>R</kbd> Radio</span><span><kbd>F</kbd> Get out</span>${Life.hint()}` : `<span><kbd>E</kbd> Use</span><span><kbd>F</kbd> Car</span><span><kbd>C</kbd> Camcorder</span><span><kbd>M</kbd> Map</span><span><kbd>J</kbd> Journal</span>${Life.hint()}`;
   if (h !== lastHint) { $('#hud-hint').innerHTML = h; lastHint = h; }
 }
