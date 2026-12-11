@@ -100,7 +100,7 @@ const SECRETS = [
   { id: 'locker', x: -30, z: -35, r: 1.4, title: 'Locker 113', label: 'Open locker 113', steps: [['narr', 'Locker 113 is not locked. It has not been locked since Halloween.'], ['narr', 'Inside: a Polaroid of the whole team, Grace in the middle. Someone has scratched one face out with a key.'], ['narr', 'You look for a long time before you are sure whose.']] },
   { id: 'hymnal', x: -61, z: .6, r: 1.4, title: 'Psalm 23', label: 'Open the hymnal', steps: [['narr', 'A hymnal left open on the pew, folded back to Psalm 23. Yea, though I walk through the valley...'], ['narr', 'In the margin, in pencil, round handwriting: "I\'m sorry. I didn\'t want it like this. —L"']] },
   { id: 'lotto', x: -108, z: 174.5, r: 1.4, prop: 'ticket', title: 'Scratch-off', label: 'Pick up the scratch-off', steps: [['narr', 'A scratch-off ticket on the floor of the gas station. Someone scratched every box. No winner.'], ['narr', 'The numbers: 10 31 04 11 52. Halloween. 11:52 PM.'], ['narr', "That's the minute the ambulance call came in."]] },
-  { id: 'mirror', x: 77, z: 6, r: 1.8, hours: [21, 5], title: 'Reflection', label: 'Look in the mirror', fx: 'vision', steps: [['narr', 'The gym mirror. Your reflection, the empty floor, the exit sign.'], ['narr', 'And behind your reflection, at the far end of the gym, a girl in a white dress, practising the turn on eight.'], ['narr', 'You turn around. Empty floor. Exit sign.']] },
+  { id: 'mirror', x: 77, z: 6, r: 1.8, hours: [21, 5], title: 'Reflection', label: 'Look in the mirror', fx: 'mirror', steps: [['narr', 'The gym mirror. Your reflection, the empty floor, the exit sign.'], ['narr', 'And behind your reflection, at the far end of the gym, a girl in a white dress, practising the turn on eight.'], ['narr', 'You turn around. Empty floor. Exit sign.']] },
   { id: 'dock', x: 61.5, z: -206, r: 2, hours: [23.5, .5], title: 'Midnight', label: 'Look out at the water', fx: 'ghost', steps: [['narr', 'Midnight. The lake is flat as glass.'], ['narr', 'Something is standing on the water at the far end of the dock light. Not in it. On it.'], ['narr', 'It is gone before you can decide what it was.']] },
   { id: 'stall', x: -158.2, z: 164.2, r: 1.4, title: 'Stall writing', label: 'Read the bathroom wall', steps: [['narr', 'The diner restroom. Decades of Sharpie. DALE\'S FRIES CURE GRIEF. LIONS \'98. K+M.'], ['narr', 'And, fresh, in eyeliner: WHO LEFT AT 11:40?']] },
   { id: 'walkie', x: -266.2, z: 128.4, r: 1.5, prop: 'walkie', title: 'Channel nine', label: "Pick up Leo's walkie-talkie", fx: 'whisper', steps: [['narr', "Leo's walkie on the porch rail, set to channel nine. Static."], ['narr', 'Then, very faint: "...is anyone there? ...it\'s so cold. Over."'], { choice: [{ t: 'Press the button. "Who is this?"', then: [['narr', 'Static. Then the channel goes completely silent, like someone holding their breath.']] }, { t: 'Put it down.', then: [['narr', 'You put it down. It crackles once, like a sigh.']] }] }] },
@@ -490,8 +490,9 @@ const Life = {
     const f = this.found(); const fresh = !f[s.id];
     if (s.fx === 'vision') { Vision.target = .45; AudioFX.whisper(3, .12); }
     if (s.fx === 'whisper') AudioFX.whisper(2.5, .1);
+    if (s.fx === 'mirror') { Vision.target = .3; AudioFX.whisper(3, .1); this.mirrorGhost(true); }
     if (s.fx === 'ghost') { const gh = NPCS.ghost; if (!gh.visible) { const a = Player.yaw; const gx = Player.pos.x + Math.sin(a) * 7, gz = Player.pos.z + Math.cos(a) * 7; gh.ghost = true; gh.place(gx, gz, a + Math.PI, { y: groundAt(gx, gz) }); gh.setVisible(true); gh.hidden = false; setTimeout(() => { if (!gh.anomaly) gh.setVisible(false); }, 1400); AudioFX.sting(); } }
-    await runDialogue(s.steps, null); Vision.target = 0;
+    await runDialogue(s.steps, null); Vision.target = 0; if (s.fx === 'mirror') this.mirrorGhost(false);
     if (fresh) { f[s.id] = true; store.set('secrets', f); if (s.mesh) s.mesh.visible = false; AudioFX.pickup(); toast(`Secret · ${s.title} · ${Object.keys(f).length}/${SECRETS.length}`, 'sms'); }
   },
 
@@ -507,7 +508,7 @@ const Life = {
     this.lastHour = TOD.hour;
     const dd = 13 + (Game.day || 1); const dt0 = new Date(2004, 9, dd); const ds = `${WEEKDAY[dt0.getDay()]} · OCT ${dd} · 2004`; if ($('#hud-date').textContent !== ds) $('#hud-date').textContent = ds;
     this.bumpT -= dt; this.crashT -= dt;
-    this.updateComp(dt); this.banter(dt); this.barks(dt); this.placeBark(); this.radioUpdate(dt);
+    this.mirrorTick(dt); this.updateComp(dt); this.banter(dt); this.barks(dt); this.placeBark(); this.radioUpdate(dt);
     if (this.meet) { const s = HANGOUT_SPOTS[this.meet.spot]; const n = NPCS[this.meet.id]; if (!this.freeTime() || !n?.visible) this.meet = null; else if (Math.hypot(Player.pos.x - s.them[0], Player.pos.z - s.them[1]) < 4 && !n.pending) { toast(`${n.name} is waiting for you.`); this.meet = null; } }
     // phone traffic
     if (Game.inbox) {
@@ -517,6 +518,24 @@ const Life = {
     // Leo's ghost: only through the lens
     const o = Game.obj; const want = !!(o && o.hunt && Game.photo && !Game.snapped.size);
     if (want !== this.wantGhost) { this.wantGhost = want; const gh = NPCS.ghost; if (want) { gh.ghost = true; gh.anomaly = true; gh.place(1, -71.2, Math.atan2(Player.pos.x - 1, Player.pos.z + 71.2)); gh.setVisible(true); gh.hidden = false; } else { gh.anomaly = false; gh.setVisible(false); } }
+  },
+  // the gym mirror: live reflection only while you are inside the gym. At night she sometimes dances in it
+  mirrorGhost(on) {
+    const gh = NPCS.ghost; if (!gh) return;
+    if (on) { if (gh.visible && gh.anomaly && gh.anomaly !== 'mirror') return; gh.ghost = true; gh.anomaly = 'mirror'; gh.dancing = true; const gx = Math.max(49.5, Math.min(Player.pos.x, 77) - 8), gz = Math.max(-9, Math.min(11, Player.pos.z + 1.6)); gh.place(gx, gz, Math.PI / 2); gh.setVisible(true); gh.hidden = false; this.mirrorOn = true; }
+    else if (this.mirrorOn) { this.mirrorOn = false; gh.dancing = false; gh.char.root.traverse(o => o.layers.set(0)); if (gh.anomaly === 'mirror') { gh.anomaly = null; gh.setVisible(false); } }
+  },
+  mirrorTick(dt) {
+    const m = World.gymMirror; if (!m) return;
+    const [x0, x1, z0, z1] = World.gymMirrorBox, p = Player.pos;
+    const inside = !Player.car && p.x > x0 && p.x < x1 && p.z > z0 && p.z < z1; m.visible = inside;
+    if (this.mirrorOn) { NPCS.ghost.char.root.traverse(o => o.layers.set(1)); this.mirrorT -= dt; if (this.mirrorT <= 0 && !Game.talking && !this.mirrorHold) this.mirrorGhost(false); }
+    if (!inside) { this.mirrorWatch = 0; if (this.mirrorOn) this.mirrorGhost(false); return; }
+    const h = TOD.hour, night = h >= 21 || h < 5;
+    const facing = Math.cos(Player.yaw - Math.PI / 2) > .7 && p.x > 66 && Math.abs(p.z - 6.9) < 7;
+    if (night && facing && !this.mirrorOn && Game.state === 'play' && !Game.busy) { this.mirrorWatch = (this.mirrorWatch || 0) + dt; if (this.mirrorWatch > 4 && (this.mirrorCool || 0) <= 0) { this.mirrorWatch = 0; this.mirrorCool = 90; this.mirrorT = 2.6; this.mirrorGhost(true); AudioFX.whisper(2, .07); } }
+    else this.mirrorWatch = 0;
+    if (this.mirrorCool > 0) this.mirrorCool -= dt;
   },
   event(name, data) {
     if (name === 'enterCar') { if (this.radio.i >= 0) this.tune(true); }
