@@ -654,6 +654,21 @@ function buildGym(B) {
   B.add(new THREE.PlaneGeometry(9, 1.4), new THREE.MeshStandardMaterial({ map: banner2, roughness: .9 }), M(x, 7.6, z + d / 2 - .26, Math.PI));
   for (const s of [-1, 1]) { B.box(.1, 1.1, 1.8, MAT.white, x + s * (w / 2 - 1.2), 3.6, z, 0, 1); B.add(new THREE.TorusGeometry(.23, .02, 6, 16), new THREE.MeshStandardMaterial({ color: 0xd2541c }), M(x + s * (w / 2 - 1.5), 3.05, z, 0, 1, 1, 1, Math.PI / 2)); B.box(.1, 3.5, .1, MAT.metal, x + s * (w / 2 - .5), 5.0, z, 0, 1); }
   addLightSource(x - 6, h - 1, z, 0xf2f4ff, 38, 28, false); addLightSource(x + 8, h - 1, z, 0xf2f4ff, 38, 28, false);
+  // dance mirror along the far (east) wall, beside the hoop
+  { const mz = 6.9, mw = 10.6, mh = 2.4, my = .3 + mh / 2, mx = x + w / 2 - .235;
+    const q = QUALITY[settings.quality] || QUALITY.medium; const tw = q.ao ? 1024 : q.shadow ? 768 : 512;
+    const mirror = new Reflector(new THREE.PlaneGeometry(mw, mh), { textureWidth: tw, textureHeight: Math.round(tw * mh / mw), clipBias: .003, color: 0xb8bdbf, multisample: q.msaa ? 4 : 0 });
+    mirror.position.set(mx - .02, my, z + mz); mirror.rotation.y = -Math.PI / 2; mirror.visible = false;
+    mirror.camera.layers.enable(1);
+    const base = mirror.onBeforeRender; mirror.onBeforeRender = function (r, s, c, ...a) { if (s.overrideMaterial || !this.visible) return; base.call(this, r, s, c, ...a); };
+    World.group.add(mirror); World.gymMirror = mirror; World.gymMirrorBox = [x - w / 2, x + w / 2, z - d / 2, z + d / 2];
+    // backing (seen when the reflection is off), frame and barre
+    B.add(new THREE.PlaneGeometry(mw, mh), new THREE.MeshStandardMaterial({ color: 0x8d9497, metalness: .9, roughness: .12 }), M(mx - .01, my, z + mz, -Math.PI / 2));
+    for (const yy of [my - mh / 2 - .04, my + mh / 2 + .04]) B.box(.06, .08, mw + .16, MAT.trim, mx - .03, yy, z + mz, 0, 1);
+    for (const s of [-1, 1]) B.box(.06, mh + .16, .08, MAT.trim, mx - .03, my, z + mz + s * (mw / 2 + .04), 0, 1);
+    B.box(.07, .07, mw - .4, MAT.wood, mx - .38, 1.05, z + mz, 0, 1);
+    for (const s of [-1, 0, 1]) B.box(.3, .04, .04, MAT.trim, mx - .2, 1.05, z + mz + s * (mw / 2 - .5), 0, 1);
+    addCollider(mx - .45, mx, z + mz - mw / 2, z + mz + mw / 2, 0, 1.2); }
   PLACES.gym_floor = { x: x, z: z + 3, r: 6 };
 }
 function buildDiner(B) {
