@@ -27,6 +27,14 @@ Between chapters
   - Ten side jobs from Ruth, Dale, Tyler, the twins, Coach, Father Franklin, Theresa, Leo, Mr. Pruitt and Maddie.
   - Twelve secrets with no markers. The journal (J) tracks people, the web of relationships, side jobs and secrets.
 
+Graphics (Options > Graphics: Low, Medium, High, Ultra)
+  src/25_fx.js holds the surface library: tileable procedural noise, normal / roughness / occlusion maps generated from every
+  texture, contact-hardening soft shadows and planar reflections. src/30_render.js holds the in-engine HDR sky (atmospheric
+  scattering, clouds, stars; it also feeds the environment map), ambient occlusion, volumetric light, motion blur and the
+  colour grade (GRADES: day, golden, night, inside). Skin, hair and cloth shading is in src/55_real.js.
+  Volumetric light runs on Medium and up; ambient occlusion, reflections, soft shadows and motion blur on High and Ultra.
+  Motion blur and film grain can be switched off in Options.
+
 Build
   sh build.sh   (concatenates src/ into index.html)
 
@@ -44,5 +52,5 @@ Custom character models
 
 Credits
   three.js; brick, hardwood and water textures from the three.js examples;
-  grass texture from OpenGameArt (CC BY 3.0); sky panoramas from Poly Haven HDRIs (CC0);
+  grass texture from OpenGameArt (CC BY 3.0);
   people and animations from Microsoft Rocketbox (MIT, see assets/people/LICENSE-Rocketbox.md).

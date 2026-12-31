@@ -55,7 +55,7 @@ function buildJournal() {
 function buildOptions() {
   const q = $('#o-quality'); q.innerHTML = '';
   for (const [k, v] of Object.entries(QUALITY)) { const b = document.createElement('button'); b.textContent = v.label; b.classList.toggle('on', settings.quality === k); b.addEventListener('click', () => { settings.quality = k; saveSettings(); applyQuality(); buildOptions(); }); q.appendChild(b); }
-  $('#o-sens').value = settings.sens; $('#o-fov').value = settings.fov; $('#o-vol').value = AudioFX.vol; $('#o-invert').checked = settings.invert; $('#o-grain').checked = settings.grain;
+  $('#o-sens').value = settings.sens; $('#o-fov').value = settings.fov; $('#o-vol').value = AudioFX.vol; $('#o-invert').checked = settings.invert; $('#o-grain').checked = settings.grain; $('#o-mblur').checked = settings.mblur;
 }
 function saveSettings() { store.set('settings', settings); }
 $('#o-sens').addEventListener('input', e => { settings.sens = +e.target.value; saveSettings(); });
@@ -63,6 +63,7 @@ $('#o-fov').addEventListener('input', e => { settings.fov = +e.target.value; sav
 $('#o-vol').addEventListener('input', e => AudioFX.setVol(+e.target.value));
 $('#o-invert').addEventListener('change', e => { settings.invert = e.target.checked; saveSettings(); });
 $('#o-grain').addEventListener('change', e => { settings.grain = e.target.checked; saveSettings(); });
+$('#o-mblur').addEventListener('change', e => { settings.mblur = e.target.checked; saveSettings(); });
 
 /* ============================== intro ============================== */
 let introSkip = false;
@@ -329,7 +330,7 @@ function loop() {
   sunLight.target.position.set(fx, focus.y, fz); sunLight.position.set(fx + dir.x * 250, focus.y + dir.y * 250, fz + dir.z * 250);
   sunLight.target.updateMatrixWorld();
   World.update(dt, elapsed, focus);
-  gradePass.uniforms.uTime.value = elapsed; gradePass.uniforms.uGrain.value = settings.grain ? .045 : 0;
+  gradePass.uniforms.uTime.value = elapsed; gradePass.uniforms.uGrain.value = settings.grain ? .035 : 0; updateGrade(dt, TOD.golden);
   composer.render(dt);
   Input.endFrame();
 }

@@ -218,7 +218,7 @@ const CAST = {
   anya: { name: 'Anya', full: 'Anya Butler', role: 'Captain of the Lions', spec: { fem: true, skin: '#ecc9ad', hair: 'long', hairCol: '#a88152', outfit: 'lions', team: '#6e1519', eye: '#5a6a5a' } },
   elise: { name: 'Elise', full: 'Elise Zakaria', role: 'Co-captain of the Lions', spec: { fem: true, skin: '#d9ae8e', hair: 'long', hairCol: '#2a1c14', outfit: 'lions', team: '#6e1519', eye: '#3a2a1c' } },
   lisbeth: { name: 'Lisbeth', full: 'Lisbeth Anderson', role: 'New on the Lions', spec: { fem: true, skin: '#f1d3bf', hair: 'long', hairCol: '#4c3324', outfit: 'uniformF', accent: '#33293d', eye: '#4a3a2a' } },
-  steven: { name: 'Steven', full: 'Steven Maxwell', role: 'Varsity, #12', spec: { fem: false, skin: '#93603f', hair: 'curly', hairCol: '#120d0a', outfit: 'letterman', eye: '#2a1a10', build: 1.08 } },
+  steven: { name: 'Steven', full: 'Steven Maxwell', role: 'Varsity, #12', spec: { fem: false, skin: '#c08e6a', hair: 'curly', hairCol: '#1b120d', outfit: 'letterman', eye: '#5a4a34', build: 1.08 } },
   tyler: { name: 'Tyler', full: 'Tyler Santos', role: "Steven's best friend", spec: { fem: false, skin: '#c4946c', hair: 'short', hairCol: '#100b09', outfit: 'letterman', eye: '#2a1a10', build: 1.0 } },
   father: { name: 'Father Franklin', full: 'Father Franklin', role: 'Chaplain, St. Mark’s', spec: { fem: false, skin: '#5e3a28', hair: 'buzz', hairCol: '#0f0b09', outfit: 'priest', team: '#141418', height: 1.03, eye: '#2a1a10' } },
   coach: { name: 'Coach Miller', full: 'Coach Miller', role: 'Lions dance coach', spec: { fem: true, skin: '#d8a47c', hair: 'long', hairCol: '#9e7448', outfit: 'coach', eye: '#4a3a2a', build: 1.0 } },

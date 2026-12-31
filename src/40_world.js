@@ -272,6 +272,16 @@ function buildMaterials() {
   MAT.yellow = S({ color: 0xd8b028, roughness: .5 });
   MAT.rope = S({ color: 0xb09a72, roughness: 1 });
   MAT.lifeRing = S({ color: 0xe8e4dc, roughness: .6 });
+  // every textured surface gets normal, roughness and occlusion maps worked out from its own texture: [strength, roughness swing, occlusion]
+  applyPBR(MAT.brick, TEX.brickBump, { strength: 1.6, vary: .12, ao: .9 });
+  for (const [k, strength, vary, ao] of [['stone', 2.2, .25, 1], ['stoneDark', 2.2, .25, 1], ['trim', 1.4, .2, .7], ['slate', 3, .3, 1], ['shingle', 3, .2, 1], ['wood', 1.2, .35, .7], ['woodDark', 1.6, .3, .8], ['woodWeather', 2.6, .2, 1], ['asphalt', 2.4, .2, .8], ['road', 1.8, .22, .7],
+    ['concrete', 1.4, .25, .8], ['concreteSolid', 1.4, .25, .8], ['siding', 2.4, .15, 1], ['checker', .35, .1, .2], ['plaster', 1, .1, .4], ['hallWall', .8, .3, .6], ['terrazzo', .25, .2, .2], ['locker', 1.6, .2, .9], ['formica', .3, .12, .2], ['dinerWall', .7, .25, .5], ['carpet', 2.2, .05, .9], ['products', 1.4, .3, .8], ['court', .5, .15, .4], ['dirtTrail', 2.6, .1, 1]])
+    applyPBR(MAT[k], MAT[k].map, { strength, vary, ao });
+  // and world-space noise on top, so nothing tiles cleanly or shines evenly
+  for (const [k, o] of Object.entries({ brick: { stain: .26, relief: .0016 }, stone: { stain: .24, relief: .0014 }, stoneDark: { stain: .28, relief: .0016 }, trim: { stain: .16 }, slate: { stain: .24 }, shingle: { stain: .24 }, wood: { stain: .12, relief: .0005 }, woodDark: { stain: .16, relief: .0007 }, woodWeather: { stain: .3 },
+    asphalt: { stain: .3, sheen: .3, relief: .0022 }, road: { stain: .24, sheen: .3, relief: .0018 }, concrete: { stain: .24, relief: .0012 }, concreteSolid: { stain: .24, relief: .0012 }, siding: { stain: .18 }, plaster: { stain: .08, grain: .04, relief: .0005 }, hallWall: { stain: .08, grain: .03, relief: .0002 }, ceiling: { stain: .16 }, white: { stain: .08, relief: .0004 }, red: { stain: .1, relief: .0004 },
+    metal: { stain: .1, grain: .06, sheen: .25, relief: .0002 }, metalLight: { stain: .1, sheen: .25, relief: .0002 }, gold: { stain: .1, sheen: .2, relief: .0002 }, locker: { stain: .12, sheen: .2, relief: .0002 }, vinyl: { stain: .08, grain: .04, sheen: .15, relief: .0004 }, vinylCream: { stain: .1, grain: .04, relief: .0004 }, fabric: { stain: .12, relief: .002, scale: 3 }, fabricBlue: { stain: .14, relief: .002, scale: 3 }, fabricGreen: { stain: .14, relief: .002, scale: 3 }, fabricBrown: { stain: .14, relief: .002, scale: 3 }, rock: { stain: .3, relief: .004 }, dinerWall: { stain: .05, grain: .02, relief: 0 }, formica: { stain: .04, grain: .02, relief: 0 },
+    checker: { stain: .08, grain: .03, sheen: .16, relief: 0, gloss: 2.6, ripple: .02 }, terrazzo: { stain: .07, grain: .03, sheen: .14, relief: 0, gloss: 2.4, ripple: .015 }, court: { stain: .08, grain: .04, sheen: .16, relief: 0, gloss: 2.4, ripple: .02 }, water: { stain: 0, grain: 0, sheen: 0, relief: 0, gloss: 1.15, ripple: .11 } })) weather(MAT[k], o);
 }
 
 function addLightSource(x, y, z, color, intensity, distance, nightOnly = true, flicker = 0) { const s = { pos: new THREE.Vector3(x, y, z), color: new THREE.Color(color), intensity, distance, nightOnly, flicker }; World.lightSources.push(s); return s; }
@@ -295,10 +305,11 @@ function buildTerrain() {
   g.computeVertexNormals();
   scaleUV(g, 160);
   const m = new THREE.MeshStandardMaterial({ vertexColors: true, map: TEX.ground, roughness: 1 });
+  weather(m, { stain: .3, grain: .16, sheen: .1, relief: .004 });
   const mesh = new THREE.Mesh(g, m); World.terrainMesh = mesh; World.terrainMat = m; mesh.receiveShadow = true; World.group.add(mesh);
   // lake
   const water = new THREE.Mesh(new THREE.CircleGeometry(LAKE.r + 14, 64), MAT.water); water.rotation.x = -Math.PI / 2; water.position.set(LAKE.x, LAKE.y, LAKE.z); water.receiveShadow = true; World.group.add(water);
-  scaleUV(water.geometry, 6);
+  scaleUV(water.geometry, 6); Planar.add({ box: [LAKE.x - 80, LAKE.x + 80, LAKE.z - 80, LAKE.z + 90], y: LAKE.y, top: 16, hide: [water] });
   // heightmap texture for grass
   const HS = 256, hd = new Float32Array(HS * HS);
   for (let j = 0; j < HS; j++) for (let i = 0; i < HS; i++) hd[j * HS + i] = heightAt(-500 + i / (HS - 1) * 1000, -500 + j / (HS - 1) * 1000);
@@ -401,7 +412,8 @@ function buildHall(B) {
     wins: [...[-25, -13, 15, 23].map(at => ({ side: 'n', at, w: 1.5, b: F + 1, t: F + 3.2 }))] });
   FLOORS.pop(); FLOORS.push({ minX: x0, maxX: x1, minZ: z0, maxZ: -28, s: 'concrete' });
   addCollider(x0, x1, z0, z1, 0, F, { noCam: true });
-  const fl = new THREE.Mesh(scaleUV(new THREE.PlaneGeometry(89, 21), 30, 7), MAT.terrazzo); fl.rotation.x = -Math.PI / 2; fl.position.set(0, F + .01, -45); fl.receiveShadow = true; World.group.add(fl);
+  const fl = new THREE.Mesh(scaleUV(new THREE.PlaneGeometry(89, 21), 56, 13), MAT.terrazzo); fl.rotation.x = -Math.PI / 2; fl.position.set(0, F + .01, -45); fl.receiveShadow = true; World.group.add(fl);
+  Planar.add({ box: [x0, x1, z0, -28], y: F + .01, top: C, far: 120 });
   for (const y of [5, 10]) B.box(90.5, .35, 22.5, MAT.trim, 0, y + .5, -45, 0, 2);
   B.box(91.2, .9, 23.2, MAT.trim, 0, H + .1, -45, 0, 2);
   B.add(gableGeo(90, 22, 7, .8), MAT.slate, M(0, H + .55, -45));
@@ -422,7 +434,7 @@ function buildHall(B) {
   B.box(3.4, C - F - 4.0, t, MAT.brick, 0, F + 4 + (C - F - 4) / 2, -28 - t / 2); addCollider(-1.7, 1.7, -28 - t, -28, F + 4, C);
   B.box(15, .12, 6, MAT.plaster, 0, C + .06, -31, 0, 2); addCollider(-8, 8, -34, -28, C, TH);
   B.box(15, F, 6, MAT.stoneDark, 0, F / 2, -31); addCollider(-8, 8, -34, -28, 0, F, { noCam: true });
-  const lob = new THREE.Mesh(scaleUV(new THREE.PlaneGeometry(14.8, 5.4), 5, 2), MAT.terrazzo); lob.rotation.x = -Math.PI / 2; lob.position.set(0, F + .01, -31.1); lob.receiveShadow = true; World.group.add(lob);
+  const lob = new THREE.Mesh(scaleUV(new THREE.PlaneGeometry(14.8, 5.4), 9, 3), MAT.terrazzo); lob.rotation.x = -Math.PI / 2; lob.position.set(0, F + .01, -31.1); lob.receiveShadow = true; World.group.add(lob);
   for (const [x, z] of [[-8, tz - 8], [8, tz - 8], [-8, tz + 8], [8, tz + 8]]) B.box(1.4, TH, 1.4, MAT.stone, x, TH / 2, z, 0, 2);
   for (const y of [5, 10, 15, 21, 28]) B.box(16.6, .45, 16.6, MAT.trim, 0, y + (y === 5 ? .6 : 0), tz, 0, 2);
   B.box(17.4, 1.2, 17.4, MAT.trim, 0, TH + .6, tz, 0, 2);
@@ -570,9 +582,26 @@ function hollow(B, { x, z, w, d, h, t = .45, mat, inner = null, doors = [], wins
   addCollider(x0, x1, z0, z1, h, ry + roofH + .5, { noCam: true });
   return { x0, x1, z0, z1 };
 }
+// Sunlight through stained glass: each window throws a slab of coloured, dusty light along the sun's direction to the floor.
+// (The panes sit on solid wall, so the shadow-mapped volumetrics can't do this one.)
+function buildShafts(list, w, h, floorY) {
+  const pos = [], uv = [], dir = [], idx = [], SL = 9;
+  for (const [x, y, z, s] of list) for (let k = 0; k < SL; k++) { const u = (k + .5) / SL, b = pos.length / 3; // vertical sheets, each running from the pane into the room
+    for (const [v, l] of [[0, 0], [1, 0], [0, 1], [1, 1]]) { pos.push(x + (u - .5) * w, y + (v - .5) * h, z); uv.push(u, v); dir.push(l, s); } idx.push(b, b + 1, b + 2, b + 2, b + 1, b + 3); }
+  const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3)); g.setAttribute('uv', new THREE.Float32BufferAttribute(uv, 2)); g.setAttribute('aL', new THREE.Float32BufferAttribute(dir, 2)); g.setIndex(idx);
+  const m = new THREE.ShaderMaterial({ uniforms: { uDir: { value: new THREE.Vector3(0, 1, 0) }, uCol: { value: new THREE.Color() }, uFloor: { value: floorY }, uGlass: { value: TEX.stained }, uNoise: NOISE, uTime: U.time },
+    vertexShader: `attribute vec2 aL; uniform vec3 uDir; uniform float uFloor; varying vec2 vUv; varying vec3 vP; varying float vK, vL;
+      void main(){ vUv = uv; vec3 d = -uDir; float run = min((position.y - uFloor) / max(uDir.y, .12), 13.); vec3 p = position + d * run * aL.x; vK = smoothstep(.02, .3, uDir.z * aL.y); vL = aL.x; vP = p; gl_Position = projectionMatrix * viewMatrix * vec4(p, 1.); }`,
+    fragmentShader: `uniform vec3 uCol; uniform sampler2D uGlass, uNoise; uniform float uTime; varying vec2 vUv; varying vec3 vP; varying float vK, vL;
+      void main(){ if (vK <= 0.) discard; vec3 c = textureLod(uGlass, vUv, 3.5).rgb; float n = texture2D(uNoise, vP.xz * .16 + vP.y * .1 + uTime * .006).r, dust = texture2D(uNoise, vP.xy * .9 + uTime * .01).g;
+        float e = smoothstep(0., .14, vUv.x) * smoothstep(1., .86, vUv.x) * smoothstep(0., .1, vUv.y) * smoothstep(1., .85, vUv.y); gl_FragColor = vec4((c * c * 2.6 + .04) * uCol * e * vK * (.35 + n * .9 + dust * .25) * mix(1., .25, vL), 1.); }`,
+    transparent: true, blending: THREE.AdditiveBlending, depthWrite: false, side: THREE.DoubleSide, fog: false });
+  const mesh = new THREE.Mesh(g, m); mesh.frustumCulled = false; mesh.renderOrder = 3; World.group.add(mesh);
+  World.updaters.push(() => { const night = TOD.night > .5; m.uniforms.uDir.value.copy(sunLight.userData.dir || TOD.sunDir); m.uniforms.uCol.value.copy(sunLight.color).multiplyScalar(sunLight.intensity * (night ? .05 : .034)); mesh.visible = sunLight.intensity > .02 && Math.hypot(camera.position.x - list[0][0], camera.position.z) < 60; });
+}
 function buildChapel(B) {
   const x = -62, z = 0, w = 32, d = 16, h = 9;
-  hollow(B, { x, z, w, d, h, t: .6, mat: MAT.stone, doors: [{ side: 'e', at: 0, w: 3, h: 4.6 }], floorMat: new THREE.MeshStandardMaterial({ map: TEX.stone, color: 0x8a8378, roughness: .6 }), floorS: 'concrete', roof: 'gable', roofMat: MAT.slate, roofH: 7.5, ceiling: false });
+  hollow(B, { x, z, w, d, h, t: .6, mat: MAT.stone, doors: [{ side: 'e', at: 0, w: 3, h: 4.6 }], floorMat: weather(applyPBR(new THREE.MeshStandardMaterial({ map: TEX.stone, color: 0x8a8378, roughness: .5 }), TEX.stone, { strength: 1.4, vary: .3 }), { stain: .2, sheen: .25, gloss: 3.5, ripple: .02 }), floorS: 'concrete', roof: 'gable', roofMat: MAT.slate, roofH: 7.5, ceiling: false });
   addCollider(x - w / 2, x + w / 2, z - d / 2, z + d / 2, 0, .12, { noCam: true });
   for (const sx of [-w / 2, w / 2]) for (const sz of [-d / 2, d / 2]) B.box(1.4, h + .5, 1.4, MAT.stoneDark, x + sx, (h + .5) / 2, z + sz, 0, 2);
   for (let i = 0; i < 5; i++) for (const s of [-1, 1]) B.box(1.0, 6.5, 1.1, MAT.stone, x - 12 + i * 6, 3.25, z + s * (d / 2 + .45), 0, 2);
@@ -581,17 +610,20 @@ function buildChapel(B) {
   // the roof prism overhangs the end walls by .7, so its end caps sit at gx; the gable face and rose windows go just in front of them
   const gx = w / 2 + .6 / 2 + .7;
   const tg = scaleUV(new THREE.ShapeGeometry(tri), .6); const triMat = MAT.stone.clone(); triMat.side = THREE.DoubleSide; for (const sx of [-1, 1]) { const m = new THREE.Mesh(tg, triMat); m.position.set(x + sx * (gx + .03), h, z); m.rotation.y = sx > 0 ? Math.PI / 2 : -Math.PI / 2; m.castShadow = true; World.group.add(m); }
+  Planar.add({ box: [x - w / 2, x + w / 2, z - d / 2, z + d / 2], y: .06, top: 12, far: 120 });
+  const shafts = [];
   // stained glass
   const sg = new THREE.PlaneGeometry(1.6, 4.2);
   for (let i = 0; i < 5; i++) for (const s of [-1, 1]) {
     const px = x - 13 + i * 6 + 3, ry = s > 0 ? 0 : Math.PI;
     if (px > x + 13) continue;
     B.add(sg, MAT.stainedOut, M(px, 4.4, z + s * (d / 2 + .31), ry));
-    B.add(sg, MAT.stainedIn, M(px, 4.4, z + s * (d / 2 - .31), ry + Math.PI));
+    B.add(sg, MAT.stainedIn, M(px, 4.4, z + s * (d / 2 - .31), ry + Math.PI)); shafts.push([px, 4.4, z + s * (d / 2 - .34), s]);
   }
   B.add(new THREE.CircleGeometry(2.4, 32), MAT.roseOut, M(x - gx - .07, 11, z, -Math.PI / 2));
   B.add(new THREE.CircleGeometry(2.4, 32), MAT.roseIn, M(x - w / 2 + .31, 7.2, z, Math.PI / 2));
   B.add(new THREE.CircleGeometry(1.6, 32), MAT.roseOut, M(x + gx + .07, 11.2, z, Math.PI / 2));
+  buildShafts(shafts, 1.45, 3.9, .07);
   // door + porch
   B.box(.25, 4.6, 3.6, MAT.stone, x + w / 2 + .3, 2.3, z - 2.0); B.box(.25, 4.6, .6, MAT.stone, x + w / 2 + .3, 2.3, z + 1.8);
   B.box(.6, .8, 4.4, MAT.stone, x + w / 2 + .35, 5, z, 0, 2);
@@ -634,6 +666,7 @@ function buildGym(B) {
   const x = 62, z = 0, w = 34, d = 26, h = 10;
   hollow(B, { x, z, w, d, h, mat: MAT.brick, doors: [{ side: 'w', at: 0, w: 4, h: 3.6 }, { side: 's', at: 0, w: 3, h: 3.2 }], floorMat: MAT.court, floorS: 'wood', ceiling: true });
   addCollider(x - w / 2, x + w / 2, z - d / 2, z + d / 2, 0, .06, { noCam: true });
+  Planar.add({ box: [x - w / 2, x + w / 2, z - d / 2, z + d / 2], y: .06, top: h, far: 120 });
   { const lines = canvasTex(1024, 512, (g, W, H) => { g.clearRect(0, 0, W, H); g.strokeStyle = 'rgba(250,250,245,.9)'; g.lineWidth = 5; g.strokeRect(40, 30, W - 80, H - 60); g.beginPath(); g.moveTo(W / 2, 30); g.lineTo(W / 2, H - 30); g.stroke(); g.beginPath(); g.arc(W / 2, H / 2, 70, 0, TAU); g.stroke(); g.fillStyle = 'rgba(130,24,30,.78)'; g.fillRect(40, H / 2 - 70, 170, 140); g.fillRect(W - 210, H / 2 - 70, 170, 140); g.strokeRect(40, H / 2 - 70, 170, 140); g.strokeRect(W - 210, H / 2 - 70, 170, 140); g.beginPath(); g.arc(210, H / 2, 70, -Math.PI / 2, Math.PI / 2); g.stroke(); g.beginPath(); g.arc(W - 210, H / 2, 70, Math.PI / 2, Math.PI * 1.5); g.stroke(); g.save(); g.translate(W / 2, H / 2); g.fillStyle = 'rgba(130,24,30,.85)'; g.font = 'bold 54px Georgia,serif'; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillText('LIONS', 0, 0); g.restore(); }, { repeat: false });
     const dm = new THREE.Mesh(new THREE.PlaneGeometry(w - .45, d - .45), new THREE.MeshStandardMaterial({ map: lines, transparent: true, roughness: .45, polygonOffset: true, polygonOffsetFactor: -2, depthWrite: false }));
     dm.rotation.x = -Math.PI / 2; dm.position.set(x, .062, z); dm.receiveShadow = true; dm.visible = false; World.group.add(dm); World.courtDecal = dm; }
@@ -660,7 +693,7 @@ function buildGym(B) {
     const mirror = new Reflector(new THREE.PlaneGeometry(mw, mh), { textureWidth: tw, textureHeight: Math.round(tw * mh / mw), clipBias: .003, color: 0xb8bdbf, multisample: q.msaa ? 4 : 0 });
     mirror.position.set(mx - .02, my, z + mz); mirror.rotation.y = -Math.PI / 2; mirror.visible = false;
     mirror.camera.layers.enable(1);
-    const base = mirror.onBeforeRender; mirror.onBeforeRender = function (r, s, c, ...a) { if (s.overrideMaterial || !this.visible) return; base.call(this, r, s, c, ...a); };
+    const base = mirror.onBeforeRender; mirror.onBeforeRender = function (r, s, c, ...a) { if (s.overrideMaterial || !this.visible) return; const on = Planar.u.uPlOn.value; Planar.u.uPlOn.value = 0; base.call(this, r, s, c, ...a); Planar.u.uPlOn.value = on; };
     World.group.add(mirror); World.gymMirror = mirror; World.gymMirrorBox = [x - w / 2, x + w / 2, z - d / 2, z + d / 2];
     // backing (seen when the reflection is off), frame and barre
     B.add(new THREE.PlaneGeometry(mw, mh), new THREE.MeshStandardMaterial({ color: 0x8d9497, metalness: .9, roughness: .12 }), M(mx - .01, my, z + mz, -Math.PI / 2));
@@ -679,6 +712,7 @@ function buildDiner(B) {
     doors: [{ side: 'n', at: 0, w: 1.8, h: 2.5 }],
     wins: [...boothX.map(at => ({ side: 'n', at, w: 2.5, b: 1.05, t: 2.65 })), { side: 'e', at: -2.6, w: 2.2, b: 1.05, t: 2.65 }, { side: 'w', at: -2.6, w: 2.2, b: 1.05, t: 2.65 }] });
   addCollider(x0, x1, z0, z1, 0, .06, { noCam: true });
+  Planar.add({ box: [x0, x1, z0, z1], y: .06, top: h, far: 120 });
   // exterior: rounded parapet, fluted skirt, stepped entry, canopy, neon
   B.box(w + 1.2, .55, d + 1.2, MAT.chrome, x, h + .3, z, 0, 2); B.box(w + 1.3, .14, d + 1.3, MAT.vinyl, x, h + .62, z, 0, 2);
   B.box(w + .2, .45, d + .2, new THREE.MeshStandardMaterial({ color: 0x2a2a2e, roughness: .6, metalness: .4 }), x, .22, z, 0, 1);
@@ -934,7 +968,7 @@ function buildBoathouse(B) {
   // dock
   for (let i = 0; i < 16; i++) B.box(1, .12, 2.6, MAT.woodWeather, x + w / 2 + .5 + i, fy - .06, z + rr(-.04, .04), rr(-.02, .02), 1);
   addCollider(x + w / 2, x + w / 2 + 16, z - 1.3, z + 1.3, -3, fy, { noCam: true });
-  FLOORS.push({ minX: x + w / 2, maxX: x + w / 2 + 16, minZ: z - 1.3, maxZ: z + 1.3, s: 'wood' });
+  FLOORS.push({ minX: x + w / 2, maxX: x + w / 2 + 16, minZ: z - 1.3, maxZ: z + 1.3, s: 'wood', open: true });
   for (let i = 0; i <= 16; i += 4) for (const s of [-1.3, 1.3]) B.add(new THREE.CylinderGeometry(.12, .12, 3, 6), MAT.woodDark, M(x + w / 2 + .5 + i, fy - 1.2, z + s));
   B.add(new THREE.CylinderGeometry(.05, .05, 1.6, 6), MAT.metal, M(x + w / 2 + 15.5, fy + .8, z + 1.2));
   B.box(.3, .4, .3, MAT.lampGlass, x + w / 2 + 15.5, fy + 1.7, z + 1.2);
@@ -1135,6 +1169,7 @@ function buildTrees() {
   const leafPal = { pine: [0x2a4230, 0x34503a, 0x263a2c, 0x3a4a30], oak: [0xb8481c, 0xd8842c, 0xd0a434, 0x9a2e1c, 0xac5c26, 0x7a8234, 0xe09a34], birch: [0xe6c048, 0xd8aa34, 0xf0d070] };
   const trunkMat = new THREE.MeshStandardMaterial({ map: TEX.bark, color: 0xb0a090, roughness: 1 });
   const birchMat = new THREE.MeshStandardMaterial({ map: TEX.birchBark, roughness: .9 });
+  weather(applyPBR(trunkMat, TEX.bark, { strength: 4, ao: 1.1 }), { stain: .25, relief: .003 }); weather(applyPBR(birchMat, TEX.birchBark, { strength: 1.6, ao: .8 }), { stain: .2 });
   const wind = s => {
     s.uniforms.uTime = U.time;
     s.vertexShader = 'uniform float uTime;\n' + s.vertexShader.replace('#include <begin_vertex>', `#include <begin_vertex>
@@ -1314,7 +1349,7 @@ World.update = function (dt, t, focus) {
   for (const c of World.clockHands) c.inner.rotation.z = -(c.k === 'h' ? h / 12 : m / 60) * TAU;
   updateLightPool(dt, t, focus);
   if (World.treeChunks) for (const m of World.treeChunks) { const c = m.boundingSphere.center; m.visible = Math.hypot(c.x - camera.position.x, c.z - camera.position.z) - m.boundingSphere.radius < 420; }
-  stars.position.copy(camera.position); moon.position.copy(camera.position).addScaledVector(TOD.moonDir, 1600); nightDome.position.copy(camera.position);
+  sky.position.copy(camera.position); moon.position.copy(camera.position).addScaledVector(TOD.moonDir, 1400);
 };
 function buildWorld(progress) {
   World.extraTrees = []; World.flames = [];
