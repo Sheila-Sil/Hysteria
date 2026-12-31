@@ -156,6 +156,8 @@ function weather(m, { stain = .22, grain = .1, sheen = .18, relief = .0012, scal
 // Percentage-closer soft shadows: contact stays crisp, the edge widens with distance from whatever casts it.
 // Used on High and Ultra (PCFSoftShadowMap); Medium keeps three's plain PCF branch. shadowRadius carries the sun's size.
 {
+  // lamps have a size: without this a bulb near a ceiling burns a white disc into it
+  THREE.ShaderChunk.lights_pars_begin = THREE.ShaderChunk.lights_pars_begin.replace('1.0 / max( pow( lightDistance, decayExponent ), 0.01 )', '1.0 / ( pow( lightDistance, decayExponent ) + 0.8 )');
   const C = THREE.ShaderChunk, a = '#elif defined( SHADOWMAP_TYPE_PCF_SOFT )', b = '#elif defined( SHADOWMAP_TYPE_VSM )', src = C.shadowmap_pars_fragment, i = src.indexOf(a), j = src.indexOf(b);
   if (i > 0 && j > i) C.shadowmap_pars_fragment = (src.slice(0, i) + a + `
       vec2 texel = 1. / shadowMapSize; float ang = 6.2831853 * fract(52.9829189 * fract(dot(gl_FragCoord.xy, vec2(.06711056, .00583715))));

@@ -88,8 +88,8 @@ async function playIntro() {
     shot([-29, 1.9, -144], [-36.4, 1.55, -157.2], [-38, 1.2, -160], [-40, 1.0, -165.5], 15);
     gradePass.uniforms.uCam.value = 1; $('#cam-osd').hidden = false; fadeIn(1600);
     let tc = 0; const tci = setInterval(() => { tc++; $('#cam-tc').textContent = `OCT.31.2004 11:${String(52 + Math.floor(tc / 60)).padStart(2, '0')}:${String(tc % 60).padStart(2, '0')} PM`; }, 1000);
-    await introLine('Two girls tried out for one open spot on the Lions.', 3600);
-    await introLine('On Halloween, the team took the winner into the woods. Candles. A fake ritual. Something passed hand to hand.', 4400);
+    await introLine('Two girls auditioned for one open spot on the Lions.<br>Grace Franklin got it.', 3600);
+    await introLine('On Halloween they took her out to the old convent.<br>Candles. A joke about Satan. Something passed from hand to hand.', 4400);
     gh.hidden = false; AudioFX.whisper(2.5, .14); await waitSkippable(450); gh.hidden = true; await waitSkippable(300); gh.hidden = false; await waitSkippable(200); gh.setVisible(false);
     clearInterval(tci);
     await fadeOut(160);
@@ -99,8 +99,8 @@ async function playIntro() {
     gradePass.uniforms.uCam.value = 0; $('#cam-osd').hidden = true;
     shot([-10, 6, -118], [6, 46, -132], [-4, 10, -80], [0, 22, -36], 13);
     fadeIn(1800);
-    await introLine('Grace Franklin never woke up.', 3600);
-    await introLine('Her body is in a hospital bed at Mercy General.<br>So who keeps walking out of the woods?', 4200);
+    await introLine('At midnight her heart stopped. They drove her home and put her to bed.', 3600);
+    await introLine('Then she started breathing again.<br>Nobody has been able to say why.', 4200);
     await fadeOut(900);
   }
   // shot 3: the quad, someone at the fountain
@@ -320,7 +320,7 @@ function loop() {
   updateMarkers(elapsed);
   visionUpdate(dt, elapsed);
   // ambience
-  ambT -= dt; if (ambT <= 0 && st !== 'boot') { ambT = 1.5; const inside = Player.inside && st === 'play'; AudioFX.setAmbience({ wind: inside ? .06 : (st === 'play' ? .32 : .25) + (Player.pos.z < -72 ? .15 : 0), crickets: inside ? 0 : TOD.night * (st === 'play' ? .9 : .5), drone: st === 'menu' || st === 'select' || st === 'custom' ? .6 : (Vision.hyst * 2), shimmer: st === 'menu' ? .03 : 0 }); }
+  ambT -= dt; if (ambT <= 0 && st !== 'boot') { ambT = 1.5; const inside = Player.inside && st === 'play'; AudioFX.setAmbience({ wind: inside ? .06 : (st === 'play' ? .32 : .25) + (Player.pos.z < -72 ? .15 : 0), crickets: inside ? 0 : TOD.night * (st === 'play' ? .9 : .5), drone: st === 'menu' || st === 'select' || st === 'custom' ? .6 : Math.max(Vision.hyst * 2, st === 'play' ? .14 + TOD.night * .3 : 0), shimmer: st === 'menu' ? .03 : st === 'play' ? TOD.night * .009 : 0 }); }
   updateSky(false);
   // shadow camera follows the focus, snapped to texels to avoid shimmer
   const focus = st === 'play' || st === 'pause' ? Player.pos : Cam.look;
@@ -358,7 +358,7 @@ async function boot() {
     loadAssets(p => { foot.textContent = `Loading HD textures and models · ${Math.round(p * 100)}%`; if (Game.state === 'custom') buildCustomUI(); })
       .then(ok => { foot.textContent = ok ? 'Unofficial fan project · HD assets loaded' : 'Unofficial fan project · HD assets unavailable'; if (Game.state === 'custom') buildCustomUI(); })
       .catch(e => { console.warn('asset load failed', e); foot.textContent = 'Unofficial fan project'; });
-    window.__hysteria = { get focus() { return focusTarget; }, get preview() { return preview; }, enterCar, exitCar, Vision, Guard, Game, Missions, Player, NPCS, World, TOD, setHour, placePlayer, Input, Cam, settings, applyQuality, showEnding, startFree, togglePhoto, Rhythm, Anomaly, scene };
+    window.__hysteria = { groundAt, inSolid, PLACES, SPOT, LEADS, SECRETS, get focus() { return focusTarget; }, get preview() { return preview; }, enterCar, exitCar, defaultCast, Vision, Guard, Game, Missions, Player, NPCS, World, TOD, setHour, placePlayer, Input, Cam, settings, applyQuality, showEnding, startFree, togglePhoto, Rhythm, Anomaly, scene, runDialogue, setPlayerChar, specFor, MISSIONS, ENDINGS, Life, camera, findInteract };
   } catch (err) {
     console.error(err); txt.textContent = 'Something went wrong while building the world. Try reloading, or lower graphics in a newer browser.';
   }

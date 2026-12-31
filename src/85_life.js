@@ -41,50 +41,50 @@ const LEADS = [
   { id: 'stringer', giver: 'ruth', title: 'Stringer', blurb: 'Ruth needs footage for the Herald: three places everybody is avoiding.',
     ask: [['ruth', "I need B-roll. The memorial, the boathouse, the water tower. Everyone's avoiding them, which is exactly why."]],
     obj: () => [{ type: 'photo', targets: [{ x: 0, y: 1.4, z: -51.4, label: 'the memorial' }, { x: 42, y: 2.6, z: -206, label: 'the boathouse' }, { x: 150, y: 14, z: -40, label: 'the water tower' }], text: 'Film the memorial, the boathouse and the water tower (C)' },
-      { type: 'talk', npc: 'ruth', text: 'Bring the tape to Ruth', dlg: [['ruth', 'This is... actually good. The boathouse shot is creepy. Why is there a light on?'], ['me', 'There was a light on?'], ['ruth', 'Frame two-twelve. Upstairs window. Somebody was in there.']] }],
+      { type: 'talk', npc: 'ruth', text: 'Bring the tape to Ruth', dlg: [['ruth', 'This is... actually good. The boathouse shot is creepy. Why is there a light on?'], ['me', 'There was a light on?'], ['ruth', 'Frame two-twelve. In the window. Somebody was in there.']] }],
     reward: { bond: { ruth: 12 } } },
   { id: 'nightshift', giver: 'dale', title: 'Night Shift', blurb: "Dale wants a hot meal taken to the Franklins. Nobody else will knock.",
-    ask: [['dale', "The Franklins haven't eaten a real meal in two weeks. I can't leave the grill. Take this to them? Knock. Don't just leave it on the step."]],
-    obj: () => [{ type: 'talk', npc: 'theresa', text: "Take Dale's food to the Franklins on Maple Row", dlg: [['theresa', 'Dale sent you? ...Of course he did.'], ['theresa', "Grace loved his pancakes. She'd order them at nine at night just to annoy the waitress."], { choice: [{ t: 'She sounds like a lot of fun.', bond: { theresa: 6, michael: 4 }, then: [['theresa', 'She is. Is. Thank you for saying it like that.']] }, { t: "I'm sorry. Here.", bond: { theresa: 3 } }] }] }],
-    reward: { bond: { dale: 10, theresa: 4 } } },
-  { id: 'cups', giver: 'tyler', title: 'Red Cups', minA: 5, blurb: "People kept partying in the park after the cops broke up Tyler's. Every cup has his name on it.",
-    ask: [['tyler', "Okay, emergency. People kept the party going in the park after the cops left my house. There are cups everywhere, and every single one says SANTOS on it because I'm an idiot."]],
+    ask: [['dale', "Those people haven't eaten a real meal since Halloween. I can't leave the grill. Take this to them? Knock. Don't just leave it on the step."]],
+    obj: () => [{ type: 'talk', npc: 'michael', text: "Take Dale's food to the Franklins on Maple Row", dlg: [['michael', 'Dale sent you? ...Of course he did.'], ['michael', "Grace loves his pancakes. She'd order them at nine at night just to annoy the waitress."], { choice: [{ t: 'She sounds like a lot of fun.', bond: { theresa: 4, michael: 6 }, then: [['michael', 'She is. Is. Thank you for saying it like that.']] }, { t: "I'm sorry. Here.", bond: { michael: 3 } }] }] }],
+    reward: { bond: { dale: 10, michael: 4 } } },
+  { id: 'cups', giver: 'tyler', title: 'Red Cups', minA: 5, blurb: "Somebody threw a party by the student lot with Tyler's cups. Every cup has his name on it.",
+    ask: [['tyler', "Okay, emergency. People took my cups and had a party by the lot. There are cups everywhere, and every single one says SANTOS on it because I'm an idiot. I cannot be near a party right now. Legally. Spiritually."]],
     obj: () => [{ type: 'collect', style: 'cup', items: [[-30, 52], [-12, 58], [-22, 76], [-56, 86], [-8, 42], [-50, 48]], label: 'Grab the red cup', text: 'Collect the SANTOS cups around the student lot' },
-      { type: 'talk', npc: 'tyler', text: "Tell Tyler it's handled", dlg: [['tyler', 'You are a saint. A literal saint. I would name a child after you.'], ['tyler', "Also, I found Steven's phone in my couch. Eleven calls to Anya. Halloween night. He doesn't remember making them."]] }],
+      { type: 'talk', npc: 'tyler', text: "Tell Tyler it's handled", dlg: [['tyler', 'You are a saint. A literal saint. I would name a child after you.'], ['tyler', "Also, I found Steven's phone in my truck. Eleven calls to Anya, Halloween night. He must've woken up. She never picked up."]] }],
     reward: { bond: { tyler: 12 }, flag: 'stevenCalls' } },
   { id: 'sprint', giver: 'bailey', title: 'Twin Sprint', blurb: "The twins have a bet about who's faster. Beat them both and they stop fighting about it.",
     ask: [['bailey', "Brit ran the ladder in thirty-two. I ran it in thirty-one. She says I cheated. Beat us both and we'll drop it."]],
     obj: () => [{ type: 'course', points: [[34, 68], [48, 98], [64, 70], [80, 100], [96, 70], [108, 92]], time: 32, reset: [30, 64, 0], text: 'Beat the twins: hit every cone' },
-      { type: 'talk', npc: 'bailey', text: 'Rub it in to Bailey', dlg: [['bailey', 'No WAY.'], ['brit', 'Ha! She beat you!'], ['bailey', 'She beat you too, genius.'], ['narr', 'They are laughing. Both of them. For the first time since Halloween.']] }],
+      { type: 'talk', npc: 'bailey', text: 'Rub it in to Bailey', dlg: [['bailey', 'No WAY.'], ['brit', 'Ha! You lost!'], ['bailey', 'So did you, genius.'], ['narr', 'They are laughing. Both of them. For the first time since Halloween.']] }],
     reward: { bond: { bailey: 10, brit: 10 }, pair: { 'bailey-brit': 'twins' } } },
-  { id: 'reps', giver: 'coach', title: 'Extra Reps', roles: ['anya', 'elise', 'lisbeth'], blurb: 'Coach wants one more clean run of the routine before Friday.',
+  { id: 'reps', giver: 'coach', title: 'Extra Reps', roles: ['anya', 'elise', 'lisbeth'], blurb: 'Coach wants one more clean run of the routine before regionals.',
     ask: [['coach', 'You want to help? Gym. One more run. Clean this time.']],
     obj: () => [{ type: 'goto', place: { x: 61, z: 0, r: 3 }, text: 'Go to the gym floor' }, { type: 'rhythm', diff: 2, text: 'Run the routine for Coach' },
-      { type: 'talk', npc: 'coach', text: 'Check in with Coach', dlg: [['coach', 'That. Do that on Friday.'], ['coach', 'Grace always nailed the turn on eight. You nailed it on eight. I needed to see someone nail it on eight.']] }],
+      { type: 'talk', npc: 'coach', text: 'Check in with Coach', dlg: [['coach', 'That. Do that at regionals.'], ['coach', 'Grace always nailed the turn on eight. You nailed it on eight. I needed to see someone nail it on eight.']] }],
     reward: { bond: { coach: 12 } } },
   { id: 'confess', giver: 'father', title: 'Confession', blurb: 'Father Franklin leaves the confessional open late. For anyone.',
     ask: [['father', "The confessional is open tonight. I won't ask who's on the other side of the screen. I never do."]],
     obj: () => [{ type: 'interact', place: () => ({ x: PLACES.confession.x, z: PLACES.confession.z, r: 2 }), label: 'Kneel', text: 'Go to the confessional in the chapel', dlg: [['narr', 'The wood creaks. Behind the screen, someone breathes.'], ['father', 'Whenever you are ready.'], { choice: [
-      { t: 'Tell him everything about Halloween.', flag: 'confessed', bond: { father: 12 }, then: [['narr', 'You say all of it. The candles. The pills. The sound she made when she hit the ground.'], ['father', '...Thank you.'], ['father', "I can't repeat what's said here. But I can pray you'll say it somewhere else, too."]] },
+      { t: 'Tell him everything about Halloween.', flag: 'confessed', bond: { father: 12 }, then: [['narr', 'You say all of it. The candles. The pills. The sound her heels made on the stone.'], ['father', '...Thank you.'], ['father', "I can't repeat what's said here. But I can pray you'll say it somewhere else, too."]] },
       { t: "Tell him you're scared.", bond: { father: 6 }, then: [['father', 'Fear is honest. Start there.']] },
       { t: 'Say nothing. Leave.', bond: { father: -2 }, then: [['narr', 'You leave before he can say your name.']] }] }] }],
     reward: {} },
-  { id: 'bracelet', giver: 'theresa', title: "Grace's Bracelet", minA: 5, blurb: 'Theresa wants the charm bracelet Grace wore on Halloween. The police never found it.',
-    ask: [['theresa', "She had a charm bracelet. A lion, a music note, a little cross. The police gave me back her shoes and her jacket. Not the bracelet."], ['theresa', "I know where she was. I just can't go there."]],
-    obj: () => [{ type: 'collect', style: 'bracelet', items: [[-36.2, -168.4]], label: 'Pick up the bracelet', text: 'Find the bracelet in the clearing' },
+  { id: 'bracelet', giver: 'theresa', title: "Grace's Bracelet", minA: 5, blurb: 'Theresa wants the charm bracelet Grace wore on Halloween. Nobody ever found it.',
+    ask: [['theresa', "She had a charm bracelet. A lion, a music note, a little cross. Her shoes were by the bed. Her jacket was on the chair. No bracelet."], ['theresa', "People say there's a place in the woods. I can't make myself go there."]],
+    obj: () => [{ type: 'collect', style: 'bracelet', items: [[-36.2, -168.4]], label: 'Pick up the bracelet', text: "Find the bracelet at the Devil's House" },
       { type: 'talk', npc: 'theresa', text: 'Bring the bracelet to Mrs. Franklin', dlg: [['theresa', 'Oh.'], ['theresa', 'Oh, baby.'], ['narr', 'She holds it so hard her knuckles go pale. The little lion is bent flat, like someone stepped on it.'], ['theresa', 'Thank you. Whatever you did that night. Thank you for this.']] }],
     reward: { bond: { theresa: 15, michael: 8 } } },
   { id: 'ghosthunt', giver: 'leo', title: 'Ghost Hunter', minA: 5, blurb: 'Leo wants proof. The girl at the trailhead, on tape.',
     ask: [['leo', "I need proof. Real proof. She stands at the trail behind the school. Film her. Then they'll have to believe me."]],
     obj: () => [{ type: 'photo', anomalies: true, hunt: true, targets: [{ x: 1, y: 1.3, z: -70.5, label: 'the girl at the trailhead' }], text: 'Film the trailhead through the camcorder (C)' },
-      { type: 'talk', npc: 'leo', text: 'Show Leo the tape', dlg: [['leo', 'Play it again. ...Again.'], ['leo', "That's her. That's the girl. She's not scary. She looks... lost."], { choice: [{ t: 'She is lost, I think.', bond: { leo: 8 }, then: [['leo', "Then somebody has to help her find the way. That's what Dad would say."]] }, { t: "It's probably a smudge on the lens.", bond: { leo: -4 }, then: [['leo', "Smudges don't blink."]] }] }] }],
+      { type: 'talk', npc: 'leo', text: 'Show Leo the tape', dlg: [['leo', 'Play it again. ...Again.'], ['leo', "That's her. That's the girl. She's not scary. She looks... lost."], { choice: [{ t: 'She is lost, I think.', bond: { leo: 8 }, then: [['leo', "Then somebody has to help her find the way. That's what I should have done."]] }, { t: "It's probably a smudge on the lens.", bond: { leo: -4 }, then: [['leo', "Smudges don't blink."]] }] }] }],
     reward: { bond: { leo: 10, lisbeth: 3 } } },
   { id: 'keys', giver: 'pruitt', title: 'Keys', noGuard: true, blurb: 'Mr. Pruitt lost his key ring on campus. All three keys, somehow.',
     ask: [['pruitt', 'Twenty-two years, never lost a key. Tonight I lost three. Master, chapel, boathouse. If the board hears about this...']],
     obj: () => [{ type: 'collect', style: 'key', items: [[14, -30], [-48, -9], [44, 30]], label: 'Pick up the key', text: "Find Mr. Pruitt's three keys on campus" },
       { type: 'talk', npc: 'pruitt', text: 'Return the keys to Mr. Pruitt', dlg: [['pruitt', "Well. I'll be."], ['pruitt', "Tell you what. After ten, I see you, I didn't see you. Once or twice."], ['narr', 'The boathouse key has a tag. Someone wrote HALLOWEEN on it in marker, then scribbled it out.']] }],
     reward: { bond: { pruitt: 15 }, perk: 'pruitt' } },
-  { id: 'mixtape', giver: 'maddie', title: 'Mixtape', blurb: "Maddie lost the halftime CD. The only copy with Grace's song on it.",
+  { id: 'mixtape', giver: 'maddie', title: 'Mixtape', blurb: "Maddie lost the regionals CD. The only copy with Grace's song on it.",
     ask: [['maddie', "I lost the CD. THE CD. It's at Dale's or the gas station. I was at both. I was crying at both. Please."]],
     obj: () => [{ type: 'collect', style: 'cd', items: [[-146.6, 159.6], [-109, 174.2]], label: 'Check the CD case', text: "Check Dale's and the gas station for Maddie's CD" },
       { type: 'talk', npc: 'maddie', text: 'Give Maddie the CD', dlg: [['maddie', "That's it. That's it! Track six. Grace's song."], ['maddie', 'The other one? "Now That\'s What I Call Music 9"? Not mine. Keep it. It\'s a crime against music anyway.']] }],
@@ -94,17 +94,17 @@ const LEADS = [
 /* ---------- secrets: no markers, no hints. You find them or you don't ---------- */
 const SECRETS = [
   { id: 'carving', x: 46.6, z: -205.4, r: 1.6, title: 'A + E', label: 'Look at the scratches on the wall', steps: [['narr', 'Scratched into the boathouse wall, low, where you would only see it sitting on the deck: A + E. And a date. 06.03.04.'], ['narr', 'Under it, newer, in a different hand: SHE KNOWS.']] },
-  { id: 'vhs', x: 40.6, z: -202.95, r: 1.7, prop: 'tape', title: 'Tape #3', label: 'Pick up the VHS tape', fx: 'vision', steps: [['narr', 'A VHS tape on the workbench. Masking tape label: HALLOWEEN #3. DO NOT TAPE OVER.'], ['narr', 'There is no tape deck here. You can hear it anyway: laughing, a match, someone saying "okay, okay, she\'s ready."'], ['narr', 'Then a girl’s voice, very close to the microphone: "I don\'t feel good."']] },
+  { id: 'vhs', x: 40.6, z: -202.95, r: 1.7, prop: 'tape', title: 'Tape #3', label: 'Pick up the VHS tape', fx: 'vision', steps: [['narr', 'A VHS tape on the workbench. A label, in a careful hand: SERVICE, AUG. \'03. COPY.'], ['narr', 'There is no tape deck here. You can hear it anyway: a drum kit, forty people singing, something dry rattling in a box.'], ['narr', 'Then a man’s voice, very close and very kind: "Take it, baby. Believe."']] },
   { id: 'booth', x: -156.6, z: 159.6, r: 1.6, hours: [2, 4], title: 'Table for one', label: 'Look at the reserved booth', fx: 'ghost', steps: [['narr', 'The reserved booth. A plate of fries in front of the RESERVED card, still steaming.'], ['narr', 'Dale went home at two. The grill is cold. Nobody ordered these.']] },
-  { id: 'tower', x: 145.4, z: -35.4, r: 1.7, title: 'GF + ?', label: 'Read the graffiti on the leg', steps: [['narr', 'Spray paint on the tower leg, older than the rest: GF + ? 4EVER.'], ['narr', 'Somebody has written guesses in Sharpie all around the question mark. Eleven different names. One of them is yours.']] },
-  { id: 'locker', x: -30, z: -35, r: 1.4, title: 'Locker 113', label: 'Open locker 113', steps: [['narr', 'Locker 113 is not locked. It has not been locked since Halloween.'], ['narr', 'Inside: a Polaroid of the whole team, Grace in the middle. Someone has scratched one face out with a key.'], ['narr', 'You look for a long time before you are sure whose.']] },
-  { id: 'hymnal', x: -61, z: .6, r: 1.4, title: 'Psalm 23', label: 'Open the hymnal', steps: [['narr', 'A hymnal left open on the pew, folded back to Psalm 23. Yea, though I walk through the valley...'], ['narr', 'In the margin, in pencil, round handwriting: "I\'m sorry. I didn\'t want it like this. —L"']] },
-  { id: 'lotto', x: -108, z: 174.5, r: 1.4, prop: 'ticket', title: 'Scratch-off', label: 'Pick up the scratch-off', steps: [['narr', 'A scratch-off ticket on the floor of the gas station. Someone scratched every box. No winner.'], ['narr', 'The numbers: 10 31 04 11 52. Halloween. 11:52 PM.'], ['narr', "That's the minute the ambulance call came in."]] },
+  { id: 'tower', x: 145.4, z: -35.4, r: 1.7, title: 'GF + ?', label: 'Read the graffiti on the leg', steps: [['narr', 'Spray paint on the tower leg, older than the rest: GF + ? 4EVER.'], ['narr', 'Somebody has written LEO over the question mark in Sharpie. Then somebody has crossed it out, hard enough to scratch the paint.']] },
+  { id: 'locker', x: -30, z: -35, r: 1.4, title: 'Locker 113', label: 'Open locker 113', steps: [['narr', 'Locker 113 is not locked. It has not been locked since Halloween. FRANKLIN, G.'], ['narr', 'Inside: a Polaroid of the whole team, Grace in the middle. Someone has scratched one face out with a key.'], ['narr', 'You look for a long time before you are sure whose.']] },
+  { id: 'hymnal', x: -61, z: .6, r: 1.4, title: 'Psalm 23', label: 'Open the hymnal', steps: [['narr', 'A hymnal left open on the pew, folded back to Psalm 23. Yea, though I walk through the valley...'], ['narr', 'In the margin, in pencil, round handwriting: "I only wanted the jacket. —L"']] },
+  { id: 'lotto', x: -108, z: 174.5, r: 1.4, prop: 'ticket', title: 'Scratch-off', label: 'Pick up the scratch-off', steps: [['narr', 'A scratch-off ticket on the floor of the gas station. Someone scratched every box. No winner.'], ['narr', 'The numbers: 10 31 04 11 52. Halloween. 11:52 PM.'], ['narr', "You don't know what happened at 11:52. You have a feeling that somebody does, to the minute."]] },
   { id: 'mirror', x: 77, z: 6, r: 1.8, hours: [21, 5], title: 'Reflection', label: 'Look in the mirror', fx: 'mirror', steps: [['narr', 'The gym mirror. Your reflection, the empty floor, the exit sign.'], ['narr', 'And behind your reflection, at the far end of the gym, a girl in a white dress, practising the turn on eight.'], ['narr', 'You turn around. Empty floor. Exit sign.']] },
   { id: 'dock', x: 61.5, z: -206, r: 2, hours: [23.5, .5], title: 'Midnight', label: 'Look out at the water', fx: 'ghost', steps: [['narr', 'Midnight. The lake is flat as glass.'], ['narr', 'Something is standing on the water at the far end of the dock light. Not in it. On it.'], ['narr', 'It is gone before you can decide what it was.']] },
-  { id: 'stall', x: -158.2, z: 164.2, r: 1.4, title: 'Stall writing', label: 'Read the bathroom wall', steps: [['narr', 'The diner restroom. Decades of Sharpie. DALE\'S FRIES CURE GRIEF. LIONS \'98. K+M.'], ['narr', 'And, fresh, in eyeliner: WHO LEFT AT 11:40?']] },
+  { id: 'stall', x: -158.2, z: 164.2, r: 1.4, title: 'Stall writing', label: 'Read the bathroom wall', steps: [['narr', 'The diner restroom. Decades of Sharpie. DALE\'S FRIES CURE GRIEF. LIONS \'98. K+M.'], ['narr', 'And, fresh, in eyeliner: WHO PUT HER TO BED?']] },
   { id: 'walkie', x: -266.2, z: 128.4, r: 1.5, prop: 'walkie', title: 'Channel nine', label: "Pick up Leo's walkie-talkie", fx: 'whisper', steps: [['narr', "Leo's walkie on the porch rail, set to channel nine. Static."], ['narr', 'Then, very faint: "...is anyone there? ...it\'s so cold. Over."'], { choice: [{ t: 'Press the button. "Who is this?"', then: [['narr', 'Static. Then the channel goes completely silent, like someone holding their breath.']] }, { t: 'Put it down.', then: [['narr', 'You put it down. It crackles once, like a sigh.']] }] }] },
-  { id: 'mailbox', x: -209, z: 153.6, r: 1.5, title: 'Get well soon', label: "Look in the Franklins' mailbox", steps: [['narr', "The Franklins' mailbox is stuffed with cards. GET WELL. PRAYING FOR YOU. One envelope has no stamp."], ['narr', 'Inside, a single line, no signature: "It wasn\'t supposed to be you."']] }
+  { id: 'mailbox', x: -209, z: 153.6, r: 1.5, title: 'Get well soon', label: "Look in the Franklins' mailbox", steps: [['narr', "The Franklins' mailbox is stuffed with cards. GET WELL. PRAYING FOR YOU. One envelope has no stamp."], ['narr', 'Inside, a single line, no signature: "I thought you were dead."']] }
 ];
 
 /* ============================== the system ============================== */
@@ -115,13 +115,13 @@ const Life = {
   /* ---------- state ---------- */
   reset(role) {
     Game.bond = {}; for (const [k, v] of Object.entries(BOND_START[role] || {})) Game.bond[k] = { a: v, r: 0 };
-    Game.pairs = { ...PAIR_INIT }; Game.topics = {}; Game.leads = {}; Game.leadSeen = {}; Game.inbox = []; Game.day = 1; Game.roam = false; Game.moments = {}; Game.hangs = {}; Game.wing = {}; Game.side = null;
+    Game.pairs = { ...PAIR_INIT }; Game.topics = {}; Game.leads = {}; Game.leadSeen = {}; Game.inbox = []; Game.day = 1; Game.day0 = 1; Game.roam = false; Game.moments = {}; Game.hangs = {}; Game.wing = {}; Game.side = null;
     this.dismiss(false); this.meet = null;
   },
-  data() { return { bond: Game.bond, pairs: Game.pairs, topics: Game.topics, leads: Game.leads, leadSeen: Game.leadSeen, inbox: Game.inbox.slice(0, 30), day: Game.day, moments: Game.moments, hangs: Game.hangs, wing: Game.wing }; },
+  data() { return { bond: Game.bond, pairs: Game.pairs, topics: Game.topics, leads: Game.leads, leadSeen: Game.leadSeen, inbox: Game.inbox.slice(0, 30), day: Game.day, day0: Game.day0, moments: Game.moments, hangs: Game.hangs, wing: Game.wing }; },
   load(d, role) {
     this.reset(role); if (!d) return;
-    Object.assign(Game, { bond: d.bond || Game.bond, pairs: { ...PAIR_INIT, ...(d.pairs || {}) }, topics: d.topics || {}, leads: d.leads || {}, leadSeen: d.leadSeen || {}, inbox: d.inbox || [], day: d.day || 1, moments: d.moments || {}, hangs: d.hangs || {}, wing: d.wing || {} });
+    Object.assign(Game, { bond: d.bond || Game.bond, pairs: { ...PAIR_INIT, ...(d.pairs || {}) }, topics: d.topics || {}, leads: d.leads || {}, leadSeen: d.leadSeen || {}, inbox: d.inbox || [], day: d.day || 1, day0: d.day0 || d.day || 1, moments: d.moments || {}, hangs: d.hangs || {}, wing: d.wing || {} });
   },
   b(id) { if (!Game.bond) Game.bond = {}; return Game.bond[id] || (Game.bond[id] = { a: 0, r: 0 }); },
   nm(id) { return id === Game.role ? 'You' : NPCS[id]?.name || CAST[id]?.name || id; },
@@ -251,6 +251,7 @@ const Life = {
     await wait(3400); if (Game.state !== 'play' || !Game.roam) return;
     while (Game.talking || Game.busy) { await wait(300); if (!Game.roam) return; }
     Game.busy = true; await fadeOut(600);
+    Game.date = null; Game.day0 = Game.day || 1;
     setAnomalies(false); Vision.target = 0; defaultCast(); if (Game.role !== 'custom') NPCS[Game.role].setVisible(false); this.castFree(); resolveOverlaps();
     Missions.updateHud(); Game.busy = false; await fadeIn(800);
     toast(`Free time. Chapter ${ROMAN[Game.mi]} starts at the gold marker.`); setTimeout(() => toast('People will talk to you now. Press T for your phone.'), 4600);
@@ -503,10 +504,27 @@ const Life = {
     const rp = this.roamPlace(); if (rp?.chapter && Math.hypot(rp.x - p.x, rp.z - p.z) < 3) { const m = this.nextChapter(); return { kind: 'life', label: `Begin Chapter ${ROMAN[Game.mi]} · ${m.title}`, key: 'E', run: () => this.startChapter() }; }
     void bd; return null;
   },
+  // Lisbeth's Halloween costume: a paper halo, on whoever is playing her at the moment
+  halo() {
+    const on = !!(Game.mission && Game.mission.halo) && Game.state === 'play';
+    for (const c of [Game.role === 'lisbeth' ? Player.char : null, NPCS.lisbeth?.char]) {
+      if (!c || !c.bones || !!c.halo === on) continue;
+      if (!on) { c.halo.removeFromParent(); c.halo = null; continue; }
+      const h = Object.values(c.bones).find(b => /head$/i.test(b.name)); if (!h) continue;
+      c.root.updateMatrixWorld(true); const g = new THREE.Group(); g.add(new THREE.Mesh(new THREE.TorusGeometry(.13, .012, 6, 28).rotateX(Math.PI / 2 - .12), new THREE.MeshStandardMaterial({ color: 0xd8a83a, metalness: .75, roughness: .32, emissive: 0x4a3208 })), new THREE.Mesh(new THREE.CylinderGeometry(.004, .004, .2, 5).translate(0, -.09, -.11), new THREE.MeshStandardMaterial({ color: 0x8a7a50 })));
+      const p = h.getWorldPosition(new THREE.Vector3()); g.position.copy(p).add(new THREE.Vector3(0, .27, 0)); g.rotation.y = c.root.rotation.y; scene.add(g); g.updateMatrixWorld(true); h.attach(g); c.halo = g;
+    }
+  },
+  // the calendar follows the story: chapters have dates, and free days fill the gaps between them
+  today() {
+    const L = Missions.list(), m = Game.side ? null : Game.mission; let d = Game.date || (m && m.date);
+    if (!d || Game.free || Game.side) { const p = L[Game.mi - 1], n = L[Game.mi], e = p ? p.to || p.date : [11, 1], x = new Date(2004, e[0] - 1, e[1] + 1 + Math.max(0, (Game.day || 1) - (Game.day0 || Game.day || 1))); const lim = n && n.date ? new Date(2004, n.date[0] - 1, n.date[1]) : null; const u = lim && x > lim ? lim : x; d = [u.getMonth() + 1, u.getDate()]; }
+    return `${WEEKDAY[new Date(2004, d[0] - 1, d[1]).getDay()]} · ${['JAN', 'FEB', 'MAR', 'APR', 'MAY', 'JUN', 'JUL', 'AUG', 'SEP', 'OCT', 'NOV', 'DEC'][d[0] - 1]} ${d[1]} · 2004`;
+  },
   update(dt) {
     if (this.lastHour != null && TOD.hour < this.lastHour - 12) { Game.day = (Game.day || 1) + 1; Missions.updateHud(); }
     this.lastHour = TOD.hour;
-    const dd = 13 + (Game.day || 1); const dt0 = new Date(2004, 9, dd); const ds = `${WEEKDAY[dt0.getDay()]} · OCT ${dd} · 2004`; if ($('#hud-date').textContent !== ds) $('#hud-date').textContent = ds;
+    { const ds = this.today(); if ($('#hud-date').textContent !== ds) { $('#hud-date').textContent = ds; } this.halo(); }
     this.bumpT -= dt; this.crashT -= dt;
     this.mirrorTick(dt); this.updateComp(dt); this.banter(dt); this.barks(dt); this.placeBark(); this.radioUpdate(dt);
     if (this.meet) { const s = HANGOUT_SPOTS[this.meet.spot]; const n = NPCS[this.meet.id]; if (!this.freeTime() || !n?.visible) this.meet = null; else if (Math.hypot(Player.pos.x - s.them[0], Player.pos.z - s.them[1]) < 4 && !n.pending) { toast(`${n.name} is waiting for you.`); this.meet = null; } }

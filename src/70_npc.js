@@ -31,6 +31,10 @@ class NPC {
       if ((far(dHere) || !onScreen(this.pos.clone().setY(this.pos.y + 1))) && (far(dThere) || !onScreen(new THREE.Vector3(x, groundAt(x, z) + 1, z)))) { const [px, pz, py, o] = this.pending; this.pending = null; this.place(px, pz, py, o || {}); }
     }
     const dCam = this.pos.distanceTo(camera.position);
+    if (!this.lie && this.lieT) { this.lieT = 0; this.char.root.rotation.set(0, this.yaw, 0); }
+    if (this.lie) { // on her back, head on the pillow, barely breathing
+      const r = this.char.root; r.visible = dCam < 60; r.rotation.set(-Math.PI / 2, this.yaw, 0, 'YXZ'); r.position.set(this.pos.x, this.pos.y + Math.sin(U.time.value * 1.1) * .004, this.pos.z); this.char.mode = 'idle'; this.char.speed = 0; if (!this.lieT || dCam < 12) this.char.update(this.lieT ? 0 : .01); this.lieT = 1; return;
+    }
     this.char.root.visible = dCam < 150 && !this.hidden;
     const ch = this.char; const dp = Math.hypot(Player.pos.x - this.pos.x, Player.pos.z - this.pos.z);
     let speed = 0;
@@ -81,6 +85,8 @@ function spawnNPCs() {
   });
   const g = new NPC('pruitt', CAST.pruitt, { story: true }); g.walkSpeed = 1.5;
   const ghost = new NPC('ghost', CAST.ghost, { talkable: false, lookAtPlayer: false }); ghost.ghost = true; ghost.noCollide = true; ghost.setVisible(false); ghost.char.setOpacity(.92);
+  // Grace, once they bring her home
+  const gr = new NPC('grace', { name: 'Grace', role: '', spec: { ...CAST.ghost.spec, outfit: 'uniformF', skin: '#b98a68', team: '#ece6da' } }, { talkable: false, lookAtPlayer: false }); gr.noCollide = true; gr.setVisible(false);
   // menu actors
   const mg = new NPC('menuGirl', { name: '', spec: CAST.anya.spec }, { talkable: false, lookAtPlayer: false }); mg.setVisible(false);
   defaultCast();
@@ -96,13 +102,22 @@ function defaultCast() {
   N.pruitt.place(-30, 62, 0);
   N.catherine.place(-269.4, 123.4, 0); N.leo.place(-265.5, 127.5, .5);
   N.michael.place(-201.9, 158.5, Math.PI); N.theresa.place(-205.3, 158.5, Math.PI);
-  for (const n of NPCList) { n.setVisible(!['ghost', 'menuGirl'].includes(n.id)); n.dancing = false; n.talking = false; n.forceYaw = null; n.hidden = false; n.pending = null; if (n.def.role === 'Student') n.wander = true; }
+  for (const n of NPCList) { n.setVisible(!['ghost', 'menuGirl', 'grace'].includes(n.id)); n.dancing = false; n.talking = false; n.forceYaw = null; n.hidden = false; n.pending = null; if (n.def.role === 'Student') n.wander = true; }
+  if (World.ballG) World.ballG.visible = !!(Game.mission && Game.mission.ball);
+  if (World.vigG) World.vigG.visible = World.vigilOn = !(Game.mission && Game.mission.before);
+  graceHome(!!(Game.mission && Game.mission.graceHome != null ? Game.mission.graceHome : Game.mi >= 2));
 }
+// The Franklins bring her home halfway through every story; until then the bed is made and empty.
+function graceHome(on) { const g = NPCS.grace, b = World.graceBed; if (!g || !b) return; g.lie = true; g.talkable = false; g.place(b.x, b.z, b.yaw, { y: b.y }); g.setVisible(on); World.graceSheet.visible = on; }
+// ...and before that: on her feet, on the floor, or gone.
+function standGrace(x, z, yaw) { const g = NPCS.grace; g.lie = false; g.talkable = true; g.place(x, z, yaw); g.setVisible(true); World.graceSheet.visible = false; }
+function layGrace(x, z, yaw) { const g = NPCS.grace; g.talkable = false; g.forceYaw = null; g.place(x, z, yaw, { y: groundAt(x, z) + .1 }); g.lie = true; g.setVisible(true); World.graceSheet.visible = false; }
+function sendGrace(on) { NPCS.grace.setVisible(on); NPCS.grace.talkable = false; }
 
 // No two people on the same spot: anyone standing (or seated) inside someone the scene placed on purpose is moved
 // to the nearest free wander point. Run after every cast.
 function resolveOverlaps(keep = new Set()) {
-  const vis = NPCList.filter(n => n.visible && !n.ghost && n.id !== 'menuGirl');
+  const vis = NPCList.filter(n => n.visible && !n.ghost && n.id !== 'menuGirl' && n.id !== 'grace');
   const clash = (a, b) => Math.hypot(a.pos.x - b.pos.x, a.pos.z - b.pos.z) < .8 && Math.abs((a.sit ? a.seatY : a.pos.y) - (b.sit ? b.seatY : b.pos.y)) < 1.2;
   const busy = (x, z, self) => vis.some(o => o !== self && Math.hypot(o.pos.x - x, o.pos.z - z) < 1.6) || Math.hypot(Player.pos.x - x, Player.pos.z - z) < 1.6;
   for (let i = 0; i < vis.length; i++) for (let j = i + 1; j < vis.length; j++) {
@@ -121,7 +136,7 @@ function separateNPCs(dt) {
   const L = NPCList; for (let i = 0; i < L.length; i++) {
     const a = L[i]; if (!a.visible || a.sit || a.ghost || a.noCollide || a.talking || a.dancing || a.riding) continue;
     for (let j = 0; j < L.length; j++) {
-      const b = L[j]; if (b === a || !b.visible || b.ghost || b.riding) continue;
+      const b = L[j]; if (b === a || !b.visible || b.ghost || b.lie || b.riding) continue;
       const dx = a.pos.x - b.pos.x, dz = a.pos.z - b.pos.z, d = Math.hypot(dx, dz), min = .62;
       if (d < min && d > 1e-4) { const push = (min - d) * (b.sit || b.talking ? 1 : .5); a.pos.x += dx / d * push; a.pos.z += dz / d * push; }
       else if (d <= 1e-4) a.pos.x += .05;
@@ -176,12 +191,13 @@ async function caught() {
 }
 
 /* ============================== visions ============================== */
-const Vision = { hyst: 0, target: 0, nextAmbient: 10, flickerT: 0, beatT: 0 };
+const Vision = { hyst: 0, target: 0, nextAmbient: 14, flickerT: 0, beatT: 0, lightsT: 25, soundT: 12 };
+const ghostFree = () => { const gh = NPCS.ghost, o = Game.obj; return gh && !gh.visible && !gh.anomaly && !Game.busy && !Game.talking && !Game.photo && !(o && (o.type === 'follow' || o.type === 'vision' && o._running)); };
 function visionUpdate(dt, t) {
-  const inWoods = Player.pos.z < -72 && Game.state === 'play';
-  const night = TOD.night;
-  // ambient dread in the woods at night
-  let base = 0;
+  const play = Game.state === 'play', inWoods = Player.pos.z < -72 && play;
+  const night = TOD.night, indoors = play && Player.inside && !Player.inside.open;
+  // a little dread everywhere after dark, more in the woods
+  let base = play ? night * .035 : 0;
   if (inWoods) base = .06 + night * .12;
   if (Game.mission && Game.mission.dread) base = Math.max(base, Game.mission.dread);
   Vision.hyst = damp(Vision.hyst, Math.max(base, Vision.target), 1.6, dt);
@@ -189,18 +205,44 @@ function visionUpdate(dt, t) {
   $('#hyst').style.opacity = clamp((Vision.hyst - .15) * 1.4, 0, 1) * (.75 + Math.sin(t * 5.2) * .25);
   TOD.fogBoost = inWoods ? .006 + night * .008 : 0;
   if (Vision.hyst > .3) { Vision.beatT -= dt; if (Vision.beatT <= 0) { AudioFX.heartbeat(.25 + Vision.hyst * .4); Vision.beatT = lerp(1.1, .55, Vision.hyst); } }
-  if (Game.state === 'play' && inWoods && night > .6 && !Game.busy) {
+  if (!play || Game.busy || Game.talking) return;
+  // far-off sounds that could be nothing
+  Vision.soundT -= dt; if (Vision.soundT <= 0) { Vision.soundT = night > .5 || inWoods ? rr(16, 34) : rr(45, 90); AudioFX.unease(indoors, night > .5 || inWoods ? 1 : .55); }
+  // she is out there: at the edge of the lamplight, or between the trees even by day
+  if (!indoors && !Player.car && (night > .5 || inWoods)) {
     Vision.nextAmbient -= dt;
-    if (Vision.nextAmbient <= 0) { Vision.nextAmbient = rr(25, 55); ambientFlicker(); }
+    if (Vision.nextAmbient <= 0) { Vision.nextAmbient = inWoods ? rr(22, 45) : rr(50, 95); if (ghostFree()) glimpse(inWoods); }
   }
+  // and after dark the lights indoors don't always hold
+  if (indoors && night > .4) { Vision.lightsT -= dt; if (Vision.lightsT <= 0) { Vision.lightsT = rr(40, 80); failLights(); } }
 }
-async function ambientFlicker() {
-  const gh = NPCS.ghost; if (!gh || gh.visible) return;
-  const a = Cam.yaw + rr(-.5, .5), d = rr(18, 30);
-  const x = Player.pos.x + Math.sin(a) * d, z = Player.pos.z + Math.cos(a) * d;
-  gh.place(x, z, Math.atan2(Player.pos.x - x, Player.pos.z - z)); gh.setVisible(true);
-  AudioFX.whisper(2.2, .1);
-  for (let i = 0; i < 5; i++) { gh.hidden = Math.random() < .35; await wait(rr(60, 180)); }
-  gh.hidden = false; await wait(400); gh.setVisible(false);
+// A figure somewhere ahead. She stays until you look straight at her for a moment, or come closer.
+async function glimpse(inWoods) {
+  const gh = NPCS.ghost; let x, z, ok = false;
+  for (let i = 0; i < 12 && !ok; i++) { const a = Cam.yaw + rr(.15, .75) * (Math.random() < .5 ? -1 : 1), d = inWoods ? rr(16, 26) : rr(24, 38); x = Player.pos.x + Math.sin(a) * d; z = Player.pos.z + Math.cos(a) * d; ok = !inSolid(x, z) && !FLOORS.some(f => inRect(x, z, f, 1)) && Math.hypot(x - LAKE.x, z - LAKE.z) > LAKE.r; }
+  if (!ok) return;
+  gh.ghost = true; gh.hidden = false; gh.place(x, z, Math.atan2(Player.pos.x - x, Player.pos.z - z)); gh.setVisible(true);
+  AudioFX.whisper(2.2, .07);
+  let seen = 0; const v = new THREE.Vector3();
+  for (let ms = 0; ms < 9000; ms += 60) {
+    await wait(60); if (Game.busy || gh.anomaly || Game.state !== 'play') { if (!Game.busy && !gh.anomaly) gh.setVisible(false); return; } // something else needs her now
+    v.set(x, gh.pos.y + 1.4, z).project(camera); if (v.z < 1 && Math.abs(v.x) < .3 && Math.abs(v.y) < .5) seen += 60;
+    if (seen > 750 || Math.hypot(Player.pos.x - x, Player.pos.z - z) < 9) break;
+  }
+  if (seen > 0) AudioFX.tone(41, 1.4, { gain: .35, freqEnd: 26, verb: .6 });
+  gh.hidden = true; await wait(90); if (Game.busy || gh.anomaly) return; gh.hidden = false; await wait(70); if (Game.busy || gh.anomaly) return; gh.setVisible(false);
+}
+// The room stutters, goes dark, and sometimes there is one more person in it when it comes back.
+async function failLights() {
+  if (World.failing) return; World.failing = true; const gh = NPCS.ghost;
+  for (const [k, ms] of [[.25, 90], [1, 160], [.1, 70], [.8, 240], [.04, 900]]) { World.dim = k; if (k < .5) AudioFX.noise(.06, { freq: 3400, q: 5, gain: .05 }); await wait(ms); }
+  let on = false; const fl = Player.inside;
+  if (fl && ghostFree() && Math.random() < .45) {
+    const a = Cam.yaw + rr(-.35, .35), d = rr(5, 8), x = Player.pos.x + Math.sin(a) * d, z = Player.pos.z + Math.cos(a) * d;
+    if (inRect(x, z, fl, -.8) && !inSolid(x, z)) { on = true; gh.ghost = true; gh.hidden = false; gh.place(x, z, Math.atan2(Player.pos.x - x, Player.pos.z - z)); gh.setVisible(true); }
+  }
+  World.dim = .55; await wait(on ? 420 : 120); World.dim = .05; await wait(150);
+  if (on && !Game.busy && !gh.anomaly) gh.setVisible(false);
+  World.dim = 1; World.failing = false;
 }
 const wait = ms => new Promise(r => setTimeout(r, ms));

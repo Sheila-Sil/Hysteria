@@ -66,7 +66,11 @@ async function loadAssets(onProgress) {
     const cd = wd.clone(), cb = wb && wb.clone(), cr = wr && wr.clone(); setRep([cd, cb, cr], 21, 32); [cd, cb, cr].forEach(t => t && (t.needsUpdate = true));
     Object.assign(MAT.court, { map: cd, color: new THREE.Color(0xf0d8b8), roughness: .3 }); photoPBR(MAT.court, cb, null, { strength: .7, vary: .2, ao: .5 });
   }
-  if (gd) { const tm = World.terrainMat; tm.map = gd; if (gn) { tm.normalMap = gn; tm.normalScale = new THREE.Vector2(1.1, 1.1); } const gp = pbrMaps(gd, { rough: .95, vary: .1, ao: 1.1 }); if (gp) { tm.roughnessMap = gp.orm; tm.aoMap = gp.orm; } tm.needsUpdate = true; recolorTerrain(true); }
+  if (gd) {
+    { // the photo is bright summer green: pull its colour most of the way to a tired November olive, keeping the blades' light and dark
+      const im = gd.image, c = document.createElement('canvas'); c.width = Math.min(1024, im.width); c.height = Math.min(1024, im.height); const g = c.getContext('2d'); g.drawImage(im, 0, 0, c.width, c.height);
+      g.globalCompositeOperation = 'color'; g.globalAlpha = .82; g.fillStyle = '#6b6a42'; g.fillRect(0, 0, c.width, c.height); gd.image = c; gd.needsUpdate = true; }
+    const tm = World.terrainMat; tm.map = gd; if (gn) { tm.normalMap = gn; tm.normalScale = new THREE.Vector2(1.1, 1.1); } const gp = pbrMaps(gd, { rough: .95, vary: .1, ao: 1.1 }); if (gp) { tm.roughnessMap = gp.orm; tm.aoMap = gp.orm; } tm.needsUpdate = true; recolorTerrain(true); }
   if (wn) { MAT.water.normalMap = wn; MAT.water.normalScale.set(.6, .6); MAT.water.needsUpdate = true; if (Anomaly.redWater) Anomaly.redWater.normalMap = wn; TEX.water = wn; }
   // realistic people (Rocketbox avatars + motion capture), streamed in one by one; mannequins stay until each arrives
   await loadPeople(tick);
@@ -113,7 +117,10 @@ function prepareModel(model) {
 }
 function recolorTerrain(photo) {
   const g = World.terrainMesh.geometry, pos = g.attributes.position, col = g.attributes.color;
-  const lawn = new THREE.Color(0xb9b49a), dry = new THREE.Color(0xc9a978), forest = new THREE.Color(0x6a5640), mud = new THREE.Color(0x5e5446), c = new THREE.Color();
+  // November turf: tint the photo so its average lands on a tired olive (and give the blades the same colour)
+  const px = texPixels(World.terrainMat.map, 64), avg = [0, 0, 0], want = new THREE.Color(0x5b5a35); if (px) for (let i = 0; i < px.length; i += 4) for (let k = 0; k < 3; k++) avg[k] += Math.pow(px[i + k] / 255, 2.2) / (px.length / 4);
+  const lawn = px ? new THREE.Color(want.r / avg[0], want.g / avg[1], Math.min(want.b / avg[2], 1.6 * want.g / avg[1])) : new THREE.Color(0xb9b49a); World.grassU.uTint.value.copy(want);
+  const dry = lawn.clone().multiply(new THREE.Color(1.35, 1.12, .95)), forest = lawn.clone().multiply(new THREE.Color(.62, .46, .42)), mud = lawn.clone().multiply(new THREE.Color(.55, .5, .6)), c = new THREE.Color();
   for (let i = 0; i < pos.count; i++) {
     const x = pos.getX(i), z = pos.getZ(i);
     const n = fbm(x * .02, z * .02, 3) * .5 + .5, n2 = fbm(x * .07 + 9, z * .07, 2) * .5 + .5;
