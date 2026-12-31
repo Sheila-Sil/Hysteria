@@ -27,6 +27,7 @@ function noiseFill(g, w, h, base, amp, scale = .03, oct = 4) {
 }
 function buildTextures(renderer) {
   maxAniso = Math.min(8, renderer.capabilities.getMaxAnisotropy());
+  NOISE.value = makeNoiseTex();
   // Brick: running bond, color jitter, soot toward the bottom.
   const brickDraw = (bump) => (g, w, h) => {
     g.fillStyle = bump ? '#222' : '#8f8a80'; g.fillRect(0, 0, w, h);

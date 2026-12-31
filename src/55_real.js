@@ -1,27 +1,15 @@
 
-/* ============================== real assets (photo textures, HDR skies, rigged models) ============================== */
-const ASSETS = { base: 'assets/', env: {}, envKey: null, clips: {}, models: {}, ready: false, progress: 0 };
+/* ============================== real assets (photo textures, rigged models) ============================== */
+const ASSETS = { base: 'assets/', clips: {}, models: {}, ready: false, progress: 0 };
 // Character id -> rigged (Mixamo-style skeleton) glTF file in assets/. Any id from CAST works:
 // any CAST id, plus 'photoreal' for the custom student.
 // Each one replaces the stylized model and is animated with the shared Mixamo library in assets/Xbot.glb.
 const REAL_MODELS = {};
-const texLoader = new THREE.TextureLoader(), rgbeLoader = new RGBELoader(), gltfLoader = new GLTFLoader();
+const texLoader = new THREE.TextureLoader(), gltfLoader = new GLTFLoader();
 const loadTex = (name, srgb = true) => new Promise(res => texLoader.load(ASSETS.base + name, t => { if (srgb) t.colorSpace = THREE.SRGBColorSpace; t.wrapS = t.wrapT = THREE.RepeatWrapping; t.anisotropy = maxAniso; res(t); }, undefined, () => res(null)));
-// skies ship as tonemapped JPEG panoramas (artifact hosting doesn't serve .hdr)
-const loadHDR = name => new Promise(res => texLoader.load(ASSETS.base + name, t => { t.colorSpace = THREE.SRGBColorSpace; t.mapping = THREE.EquirectangularReflectionMapping; const rt = pmrem.fromEquirectangular(t); t.dispose(); res(rt.texture); }, undefined, () => res(null)));
 const loadGLB = name => new Promise(res => gltfLoader.load(ASSETS.base + name, g => res(g), undefined, () => res(null)));
 const setRep = (ts, x, y = x) => ts.forEach(t => t && t.repeat.set(x, y));
 
-function setEnvIntensity(k) {
-  scene.traverse(o => { const ms = o.material ? (Array.isArray(o.material) ? o.material : [o.material]) : []; for (const m of ms) if (m.isMeshStandardMaterial) { if (m.userData.envBase == null) m.userData.envBase = m.envMapIntensity; m.envMapIntensity = m.userData.envBase * k; } });
-}
-// pick the HDR that matches the time of day (called from updateSky)
-function hdrEnvFor(elevDeg) {
-  if (!ASSETS.env.day) return false;
-  const k = elevDeg > 9 ? 'day' : elevDeg > -6 ? 'dusk' : 'night';
-  if (k !== ASSETS.envKey && ASSETS.env[k]) { ASSETS.envKey = k; scene.environment = ASSETS.env[k]; setEnvIntensity(k === 'night' ? .7 : k === 'dusk' ? .9 : .85); }
-  return true;
-}
 // Keep the vertical component of the hip translation (the axis with the largest magnitude) and pin the other two.
 function stripRootMotion(clip) {
   for (const tr of clip.tracks) if (/Hips\.position$/.test(tr.name)) {
@@ -65,22 +53,21 @@ function retargetClip(srcScene, dstScene, clip, fps = 30) {
   if (srcHips) tracks.push(new THREE.VectorKeyframeTrack(dstHips.name + '.position', times, hipPos));
   return new THREE.AnimationClip(clip.name, clip.duration, tracks);
 }
+// Photo textures ship with a bump and a roughness photo; turn those into proper normal, occlusion and roughness maps.
+function photoPBR(m, bump, rough, o) { applyPBR(m, bump || m.map, o); if (rough) m.roughnessMap = rough; m.needsUpdate = true; }
 async function loadAssets(onProgress) {
-  let done = 0; const total = 13 + 2 + PEOPLE_IDS.length; const tick = () => { done++; ASSETS.progress = done / total; onProgress && onProgress(ASSETS.progress); };
+  let done = 0; const total = 11 + 2 + PEOPLE_IDS.length; const tick = () => { done++; ASSETS.progress = done / total; onProgress && onProgress(ASSETS.progress); };
   const T = (n, s) => loadTex(n, s).then(t => { tick(); return t; });
   // textures
   const [bd, bb, br, wd, wb, wr, gd, gn, wn] = await Promise.all([T('brick_diffuse.jpg'), T('brick_bump.jpg', false), T('brick_roughness.jpg', false), T('hardwood2_diffuse.jpg'), T('hardwood2_bump.jpg', false), T('hardwood2_roughness.jpg', false), T('grasslight-big.jpg'), T('grasslight-big-nm.jpg', false), T('waternormals.jpg', false)]);
-  if (bd) { setRep([bd, bb, br], .64); Object.assign(MAT.brick, { map: bd, bumpMap: bb || null, bumpScale: 4, roughnessMap: br || null, roughness: 1, color: new THREE.Color(0xe6dcd4) }); MAT.brick.needsUpdate = true; }
+  if (bd) { setRep([bd, bb, br], .64); Object.assign(MAT.brick, { map: bd, color: new THREE.Color(0xe6dcd4), roughness: .88 }); photoPBR(MAT.brick, bb, br, { strength: 5, vary: .15, ao: 1.1 }); }
   if (wd) {
-    setRep([wd, wb, wr], 1, 2); Object.assign(MAT.wood, { map: wd, bumpMap: wb || null, bumpScale: 1.5, roughnessMap: wr || null, roughness: .9 }); MAT.wood.needsUpdate = true;
+    setRep([wd, wb, wr], 1, 2); Object.assign(MAT.wood, { map: wd, roughness: .5 }); photoPBR(MAT.wood, wb, wr, { strength: 2.2, vary: .3, ao: .8 });
     const cd = wd.clone(), cb = wb && wb.clone(), cr = wr && wr.clone(); setRep([cd, cb, cr], 21, 32); [cd, cb, cr].forEach(t => t && (t.needsUpdate = true));
-    Object.assign(MAT.court, { map: cd, bumpMap: cb || null, bumpScale: 1, roughnessMap: cr || null, roughness: .55, color: new THREE.Color(0xf0d8b8) }); MAT.court.needsUpdate = true;
+    Object.assign(MAT.court, { map: cd, color: new THREE.Color(0xf0d8b8), roughness: .3 }); photoPBR(MAT.court, cb, null, { strength: .7, vary: .2, ao: .5 });
   }
-  if (gd) { const tm = World.terrainMat; tm.map = gd; if (gn) { tm.normalMap = gn; tm.normalScale = new THREE.Vector2(.8, .8); } tm.needsUpdate = true; recolorTerrain(true); }
+  if (gd) { const tm = World.terrainMat; tm.map = gd; if (gn) { tm.normalMap = gn; tm.normalScale = new THREE.Vector2(1.1, 1.1); } const gp = pbrMaps(gd, { rough: .95, vary: .1, ao: 1.1 }); if (gp) { tm.roughnessMap = gp.orm; tm.aoMap = gp.orm; } tm.needsUpdate = true; recolorTerrain(true); }
   if (wn) { MAT.water.normalMap = wn; MAT.water.normalScale.set(.6, .6); MAT.water.needsUpdate = true; if (Anomaly.redWater) Anomaly.redWater.normalMap = wn; TEX.water = wn; }
-  // skies
-  const [eDay, eDusk, eNight] = await Promise.all(['sky_day.jpg', 'sky_dusk.jpg', 'sky_night.jpg'].map(n => loadHDR(n).then(t => { tick(); return t; })));
-  Object.assign(ASSETS.env, { day: eDay, dusk: eDusk, night: eNight }); ASSETS.envKey = null;
   // realistic people (Rocketbox avatars + motion capture), streamed in one by one; mannequins stay until each arrives
   await loadPeople(tick);
   // animation library (Mixamo rig) for any extra user-supplied models in REAL_MODELS
@@ -192,13 +179,13 @@ class RealCharacter {
 /* ---------- realistic people: Microsoft Rocketbox avatars (MIT) with Rocketbox motion capture ---------- */
 // assets/people/<id>.glb, converted from the Rocketbox FBX files; anims_f / anims_m hold the shared clips.
 // Who wears which Rocketbox body, and how it is recoloured to match the show's cast:
-// [avatar file, skin tone, hair colour, recolour hair painted on the scalp too]. Tones are sRGB; null keeps the avatar's own.
+// [avatar file, skin tone, hair colour, recolour hair painted on the scalp too, extras: { freckles, curls: 0..1 }]. Tones are sRGB; null keeps the avatar's own.
 // Hairstyles can't move between bodies (most of the hair volume is part of each head mesh), so bodies are picked for their hair.
 const LOOKS = {
   anya: ['elise', '#ecc9ad', '#b08a58', true],       // long, loose dark-blonde hair
   elise: ['anya', '#d9ae8e', '#2a1c14', true],        // dark brown, curtain bangs
   lisbeth: ['coach', '#f1d3bf', '#4c3324', true],    // brown hair pulled back for practice
-  steven: ['marcus', '#93603f', '#120d0a', false],    // short dark curls
+  steven: ['custom_m', '#c39570', '#1b120d', true, { freckles: .8, curls: 1 }], // light brown skin, freckles, short dark curls
   tyler: ['steven', '#c4946c', '#100b09', true],      // black, shaggy
   father: ['father', '#5e3a28', '#0f0b09', true],     // close-cropped, clean-shaven
   coach: ['custom_f', '#d8a47c', '#9e7448', true],   // honey-brown hair pinned up, tanned
@@ -207,7 +194,7 @@ const LOOKS = {
   brit: ['sofia', '#5d3828', '#0c0908', true],
   ghost: ['tasha', '#be8c64', '#86603c', false],      // Grace: big light-brown curls
   catherine: ['lauren', '#f2d6c4', '#e8dcc2', true],  // Lisbeth's mother, platinum blonde
-  leo: ['custom_m', '#efcbb0', null, false],          // Lisbeth's brother, dark brown hair
+  leo: ['kevin', '#efcbb0', '#3a281c', true],         // Lisbeth's brother, dark brown hair
   michael: ['dale', '#4e3022', '#0e0a08', true],      // Grace's father, full beard
   theresa: ['priya', '#a8724c', '#1a120d', true],     // Grace's mother, dark curls
   ruth: ['ruth', null, null], pruitt: ['pruitt', null, null], dale: ['danny', null, null],
@@ -256,24 +243,25 @@ const skinMask = (r, g, b) => { // r,g,b linear; mirrors the shader's mask
 function texPixels(tex, n = 128) {
   try { const c = document.createElement('canvas'); c.width = c.height = n; const g = c.getContext('2d', { willReadFrequently: true }); g.drawImage(tex.image, 0, 0, n, n); return g.getImageData(0, 0, n, n).data; } catch (e) { return null; }
 }
+const median = a => a.sort((x, y) => x - y)[a.length >> 1];
 function calibratePerson(root) {
   let head = null, cards = null; const lin = v => Math.pow(v / 255, 2.2);
   root.traverse(o => { if (!o.isMesh) return; for (const m of (Array.isArray(o.material) ? o.material : [o.material])) { if (/_head/i.test(m.name) && m.map) head = m.map; if (/opacity/i.test(m.name) && m.map) cards = m.map; } });
   const out = { skinAvg: null, hairRef: .03 };
   const hp = head && texPixels(head), n = 128;
   if (hp) {
-    let w = 0, r = 0, g = 0, b = 0, hl = 0, hw = 0;
+    let w = 0, r = 0, g = 0, b = 0; const hair = [];
     for (let i = 0; i < hp.length; i += 4) {
       const R = lin(hp[i]), G = lin(hp[i + 1]), B = lin(hp[i + 2]); if (R + G + B < .004) continue;
       const k = skinMask(R, G, B); w += k; r += R * k; g += G * k; b += B * k;
       const px = (i / 4) % n, py = Math.floor(i / 4 / n); if (px < n * .3 && py < n * .3) continue;
-      const nk = 1 - k; hl += (.2126 * R + .7152 * G + .0722 * B) * nk; hw += nk;
+      const l = .2126 * R + .7152 * G + .0722 * B; if (k < .3 && l < .2) hair.push(l);
     }
     if (w > 50) out.skinAvg = new THREE.Vector3(r / w, g / w, b / w);
-    if (hw > 50) out.hairRef = hl / hw;
+    if (hair.length > 50) out.hairRef = median(hair); // median: jewellery and lips on the same texture don't skew it
   }
   const cp = cards && texPixels(cards);
-  if (cp) { let l = 0, c = 0; for (let i = 0; i < cp.length; i += 4) if (cp[i + 3] > 128) { l += .2126 * lin(cp[i]) + .7152 * lin(cp[i + 1]) + .0722 * lin(cp[i + 2]); c++; } if (c > 50) out.cardRef = l / c; }
+  if (cp) { const l = []; for (let i = 0; i < cp.length; i += 4) if (cp[i + 3] > 128) l.push(.2126 * lin(cp[i]) + .7152 * lin(cp[i + 1]) + .0722 * lin(cp[i + 2])); if (l.length > 50) out.cardRef = median(l); }
   return out;
 }
 // Recolour a Rocketbox texture in the shader. Skin-coloured texels shift to the character's skin tone; on the body texture
@@ -283,30 +271,92 @@ const SKIN_REF = new THREE.Color('#d8a68c'); // fallback average skin of the sto
 function tintPerson(m, o) {
   const { tone, team, hair, hairRef = .03, skinAvg, part } = o; // part: 'card' | 'head' | 'body'
   const doHair = hair && (part === 'card' || (part === 'head' && o.headHair));
-  if (!tone && !team && !doHair) return;
   const uTone = new THREE.Vector3(1, 1, 1), uTeam = new THREE.Vector3(1, 1, 1), uHair = new THREE.Vector3(1, 1, 1);
-  if (tone) { const t = new THREE.Color(tone), ref = skinAvg || new THREE.Vector3(SKIN_REF.r, SKIN_REF.g, SKIN_REF.b); uTone.set(t.r / Math.max(ref.x, 1e-3), t.g / Math.max(ref.y, 1e-3), t.b / Math.max(ref.z, 1e-3)); }
+  if (tone) { const t = new THREE.Color(tone), ref = skinAvg || new THREE.Vector3(SKIN_REF.r, SKIN_REF.g, SKIN_REF.b); const k = lerp(1, .66, smooth(.12, .6, t.g)); uTone.set(t.r / Math.max(ref.x, 1e-3), t.g / Math.max(ref.y, 1e-3), t.b / Math.max(ref.z, 1e-3)).multiplyScalar(k); } // tones are picked by eye from lit photos, so fair ones sit above true skin albedo
   if (team) { const t = new THREE.Color(team); uTeam.set(t.r, t.g, t.b); }
   if (doHair) { const t = new THREE.Color(hair); uHair.set(t.r, t.g, t.b); }
-  const card = part === 'card';
+  // brown hair can pass for dark skin, so on the head "dark" is judged against this avatar's own complexion
+  const base = skinAvg && part === 'head' ? Math.sqrt(skinAvg.x) : .7, lo = clamp(base * .47, .22, .42), hi = clamp(base * .62, .32, .55);
+  const card = part === 'card', head = part === 'head', freckles = head ? o.freckles || 0 : 0, curls = head ? o.curls || 0 : 0;
   m.onBeforeCompile = s => {
-    s.uniforms.uTone = { value: uTone }; s.uniforms.uTeam = { value: uTeam }; s.uniforms.uHair = { value: uHair }; s.uniforms.uHairRef = { value: Math.max(hairRef, 1e-3) };
-    s.fragmentShader = 'uniform vec3 uTone; uniform vec3 uTeam; uniform vec3 uHair; uniform float uHairRef;\n' + s.fragmentShader.replace('#include <map_fragment>', `#include <map_fragment>
+    s.uniforms.uTone = { value: uTone }; s.uniforms.uTeam = { value: uTeam }; s.uniforms.uHair = { value: uHair }; s.uniforms.uHairRef = { value: Math.max(hairRef, 1e-3) }; s.uniforms.uNoise = NOISE; s.uniforms.uFreckle = { value: freckles };
+    s.fragmentShader = `uniform vec3 uTone, uTeam, uHair; uniform float uHairRef, uFreckle; uniform sampler2D uNoise;
+      float gSkin = 0., gHair = 0., gWet = 0., gStrand = 0.; vec3 gNg = vec3(0., 0., 1.), gUp = vec3(0., 1., 0.);
+      ${MICRO_NORMAL}
+      ${curls ? `float gCurl = 0.; // tight coils: rings around scattered cell centres, pushed about by noise
+      float curl(vec2 uv){ vec2 w = (texture2D(uNoise, uv * 1.7).ra - .5) * .05; float a = texture2D(uNoise, uv * 1.0 + w).b, b = texture2D(uNoise, uv * 1.7 + .37 - w).b; return clamp((.5 + .5 * sin(a * 11.)) * .55 + (.5 + .5 * sin(b * 9.)) * .45 - smoothstep(.55, .9, a) * .35, 0., 1.); }` : ''}
+      ` + s.fragmentShader
+      .replace('#include <map_fragment>', `#include <map_fragment>
       {
         vec3 sg = sqrt(max(diffuseColor.rgb, vec3(0.)));
         float mx = max(sg.r, max(sg.g, sg.b)), mn = min(sg.r, min(sg.g, sg.b));
         float warm = step(sg.b, sg.g + .02) * step(sg.g, sg.r);
         float hue = (sg.g - sg.b) / max(sg.r - sg.b, 1e-3), sat = (mx - mn) / max(mx, 1e-3);
-        float skin = ${card ? '0.' : 'warm * smoothstep(.3, .42, mx) * (1. - smoothstep(.5, .66, hue)) * smoothstep(.07, .15, sat) * (1. - smoothstep(.6, .78, sat))'};
+        float corner = ${head ? '(1. - step(.3, vMapUv.x)) * (1. - step(.3, vMapUv.y))' : '0.'}; // eyes, teeth and tongue share one corner of the head texture
+        float skin = ${card ? '0.' : `warm * smoothstep(${lo.toFixed(3)}, ${hi.toFixed(3)}, mx) * (1. - smoothstep(.5, .66, hue)) * smoothstep(.07, .15, sat) * (1. - smoothstep(.6, .78, sat))`};
         float lum = dot(diffuseColor.rgb, vec3(.2126, .7152, .0722));
-        ${tone && !card ? 'diffuseColor.rgb = mix(diffuseColor.rgb, diffuseColor.rgb * uTone, skin);' : ''}
+        ${tone && !card ? 'diffuseColor.rgb = mix(diffuseColor.rgb, diffuseColor.rgb * uTone, skin * (1. - corner));' : ''}
         ${team && part === 'body' ? 'diffuseColor.rgb = mix(diffuseColor.rgb, uTeam * clamp(.35 + lum * 5., .3, 2.2), 1. - skin);' : ''}
-        ${doHair ? `float hw = ${card ? '1.' : '(1. - skin) * (1. - step(vMapUv.x, .3) * step(vMapUv.y, .3)) * step(.002, lum)'};
-        diffuseColor.rgb = mix(diffuseColor.rgb, uHair * clamp(lum / uHairRef, .3, 2.4), hw);` : ''}
-      }`);
+        float hw = ${card ? '1.' : head ? '(1. - skin) * (1. - corner) * step(.002, lum) * (1. - smoothstep(.05, .13, lum))' : '0.'};
+        ${doHair ? `diffuseColor.rgb = mix(diffuseColor.rgb, uHair * clamp(lum / uHairRef, .3, ${card ? '1.15' : '2.4'}), ${card ? '1.' : '(1. - skin) * (1. - corner) * step(.002, lum)'});` : ''}
+        ${doHair && head ? 'hw = (1. - skin) * (1. - corner) * step(.002, lum);' : ''}
+        gSkin = ${head ? 'max(skin, .0) * (1. - corner)' : 'skin'}; gHair = hw; gWet = corner;
+        gStrand = texture2D(uNoise, vMapUv * vec2(9., 2.)).g;
+        ${curls ? 'gCurl = curl(vMapUv); diffuseColor.rgb *= mix(1., .35 + gCurl * 1.5, gHair);' : ''}
+        ${card ? '' : `if (gSkin > .01) { // skin is never one colour: blood close to the surface, fine mottling, freckles
+          float bl = texture2D(uNoise, vMapUv * 2.3).a - .5, mo = texture2D(uNoise, vMapUv * 11.).r - .5;
+          vec3 sk = diffuseColor.rgb * (vec3(1.) + bl * vec3(.10, -.05, -.06) + mo * vec3(.05, .08, .09));
+          ${freckles ? `vec2 fp = (vMapUv - vec2(.5, .665)) / vec2(.17, .062); float where = 1. - smoothstep(.45, 1.25, length(fp)); // across the nose and cheeks
+          float c1 = 1. - smoothstep(.16, .34, texture2D(uNoise, vMapUv * 2.6 + .13).b), c2 = 1. - smoothstep(.12, .30, texture2D(uNoise, vMapUv * 4.1 + .57).b), sel = smoothstep(.42, .62, texture2D(uNoise, vMapUv * 7.7).r);
+          sk *= mix(vec3(1.), vec3(.66, .54, .47), clamp(c1 * sel + c2 * .55, 0., 1.) * where * uFreckle);` : ''}
+          diffuseColor.rgb = mix(diffuseColor.rgb, sk, gSkin); }`}
+      }`)
+      .replace('#include <roughnessmap_fragment>', `#include <roughnessmap_fragment>
+        ${card ? 'roughnessFactor = .62;' : `{ float po = texture2D(uNoise, vMapUv * ${head ? '9.' : '14.'}).b, oil = texture2D(uNoise, vMapUv * 3.1).a;
+          roughnessFactor = mix(${part === 'body' ? 'clamp(roughnessFactor + (texture2D(uNoise, vMapUv * 5.).r - .5) * .25, .4, 1.)' : 'roughnessFactor'}, .50 - oil * .12 + (1. - po) * .10, gSkin); roughnessFactor = mix(roughnessFactor, .66, gHair); roughnessFactor = mix(roughnessFactor, .09, gWet); }`}`)
+      .replace('#include <normal_fragment_maps>', `#include <normal_fragment_maps>
+        gNg = normalize(mix(nonPerturbedNormal, normal, .25)); gUp = normalize((viewMatrix * vec4(0., 1., 0., 0.)).xyz);
+        ${curls ? 'if (gHair > .01) normal = bumpBy(normal, -vViewPosition, gCurl * .0032 * gHair * (1. - smoothstep(4., 14., length(vViewPosition))));' : ''}
+        ${card ? '' : `{ float near = 1. - smoothstep(1.2, 5., length(vViewPosition)); // pores and weave, only where you could see them
+          if (near > 0.) { float po = texture2D(uNoise, vMapUv * ${head ? '9.' : '14.'}).b * .00022 * gSkin; ${part === 'body' ? 'po += texture2D(uNoise, vMapUv * 22.).g * .0009 * (1. - gSkin);' : ''} normal = bumpBy(normal, -vViewPosition, po * near); } }`}`)
+      .replace('#include <lights_physical_pars_fragment>', SKIN_LIGHTS)
+      .replace('#include <lights_fragment_end>', `#include <lights_fragment_end>
+        // light carried through thin parts from behind: ears, nose edges, loose hair. Its shadow test starts half a metre toward the
+        // sun, so the head itself doesn't block it but walls and trees do.
+        #if NUM_DIR_LIGHTS > 0
+        if (gSkin + gHair > .01) {
+          vec3 Ls = directionalLights[0].direction; float open = 1.;
+          #if defined(USE_SHADOWMAP) && NUM_DIR_LIGHT_SHADOWS > 0
+            open = receiveShadow ? getShadow(directionalShadowMap[0], directionalLightShadows[0].shadowMapSize, directionalLightShadows[0].shadowBias - .0009, 1., vDirectionalShadowCoord[0]) : 1.;
+          #endif
+          float bk = pow(saturate(dot(geometryViewDir, -normalize(Ls + geometryNormal * .35))), 3.), rim = pow(1. - saturate(dot(geometryNormal, geometryViewDir)), 1.6);
+          reflectedLight.directDiffuse += directionalLights[0].color * open * bk * BRDF_Lambert(diffuseColor.rgb) * (gSkin * (.12 + rim) * vec3(1.15, .34, .16) + gHair * (.35 + rim) * vec3(1.3, 1., .75));
+        }
+        #endif
+        reflectedLight.indirectDiffuse *= mix(vec3(1.), vec3(1.07, .96, .92), gSkin);
+        reflectedLight.indirectSpecular *= mix(1., .55, gHair);`);
   };
-  m.customProgramCacheKey = () => ['tint', part, tone, team, doHair ? hair : '', hairRef.toFixed(4)].join('|');
+  m.customProgramCacheKey = () => ['tint', part, !!tone, !!team, !!doHair, !!freckles, curls, lo.toFixed(3), hi.toFixed(3)].join('|');
 }
+// Direct light on people. Skin: subsurface scattering, approximated by letting light wrap past the terminator (red furthest) and by
+// lighting the diffuse layer with softer normals than the surface sheen, which gets two lobes. Hair: Kajiya-Kay strand highlights.
+const SKIN_LIGHTS = (() => {
+  const src = THREE.ShaderChunk.lights_physical_pars_fragment, spec = 'reflectedLight.directSpecular += irradiance * BRDF_GGX( directLight.direction, geometryViewDir, geometryNormal, material );', dif = 'reflectedLight.directDiffuse += irradiance * BRDF_Lambert( material.diffuseColor );', k = src.indexOf('void RE_Direct_Physical');
+  if (k < 0 || src.indexOf(spec, k) < 0 || src.indexOf(dif, k) < 0) { console.warn('skin lighting skipped: unexpected light chunk'); return '#include <lights_physical_pars_fragment>'; }
+  return src.slice(0, k) + src.slice(k).replace(spec, `vec3 spc = irradiance * BRDF_GGX(directLight.direction, geometryViewDir, geometryNormal, material);
+    if (gSkin > .01) { PhysicalMaterial oil = material; oil.roughness = max(material.roughness * .62, .05); spc = mix(spc, spc * .8 + irradiance * BRDF_GGX(directLight.direction, geometryViewDir, geometryNormal, oil) * .25, gSkin); }
+    if (gHair > .01) {
+      vec3 T = normalize(gUp - geometryNormal * dot(gUp, geometryNormal) + geometryNormal * (gStrand - .5) * .7), H = normalize(directLight.direction + geometryViewDir);
+      float a = dot(T, H), b = dot(normalize(T + geometryNormal * .18), H), s1 = pow(max(1. - a * a, 0.), 60.), s2 = pow(max(1. - b * b, 0.), 14.);
+      vec3 hs = (s1 * vec3(.022) + s2 * (material.diffuseColor * .5 + .003)) * directLight.color * smoothstep(-.25, .5, dot(geometryNormal, directLight.direction)); spc = mix(spc, hs, gHair);
+    }
+    reflectedLight.directSpecular += spc;`).replace(dif, `vec3 dfi = irradiance;
+    if (gSkin > .01) {
+      vec3 nl = mix(vec3(dot(geometryNormal, directLight.direction)), vec3(dot(gNg, directLight.direction)), vec3(.8, .5, .35)), w = vec3(.42, .17, .09);
+      vec3 wr = max((nl + w) / (1. + w), 0.); dfi = mix(irradiance, wr * wr * directLight.color, gSkin);
+    }
+    reflectedLight.directDiffuse += dfi * BRDF_Lambert( material.diffuseColor );`);
+})();
 class PersonCharacter {
   constructor(entry, spec = {}) {
     this.spec = Object.assign({ fem: entry.sex === 'f', height: 1 }, spec); this.real = true; this.baseScale = 1;
@@ -326,7 +376,7 @@ class PersonCharacter {
         if (ghost) { c.color.set(/opacity/i.test(c.name) ? '#6a5a4c' : '#8c96a2'); c.emissive = new THREE.Color('#2c3646'); c.emissiveIntensity = .45; c.roughness = .25; }
         else if (!/equipment/i.test(c.name)) {
           const L = LOOKS[this.spec.real] || [], part = /opacity/i.test(c.name) ? 'card' : /_head/i.test(c.name) ? 'head' : 'body';
-          tintPerson(c, { tone: this.spec.skinTone || L[1], team: part === 'body' ? this.spec.team : null, hair: L[2], headHair: L[3], skinAvg: entry.skinAvg, hairRef: part === 'card' ? (entry.cardRef || entry.hairRef) : entry.hairRef, part });
+          tintPerson(c, { tone: this.spec.skinTone || L[1], team: part === 'body' ? this.spec.team : null, hair: L[2], headHair: L[3], freckles: (L[4] || {}).freckles, curls: (L[4] || {}).curls, skinAvg: entry.skinAvg, hairRef: part === 'card' ? (entry.cardRef || entry.hairRef) : entry.hairRef, part });
         }
         this.mats.push(c); return c;
       });
