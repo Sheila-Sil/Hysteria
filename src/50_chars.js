@@ -233,7 +233,7 @@ const CAST = {
   leo: { name: 'Leo', full: 'Leo Anderson', role: "Lisbeth's little brother", spec: { fem: false, skin: '#efcbb0', hair: 'curly', hairCol: '#4a3020', outfit: 'hoodie', accent: '#3a4a5a', eye: '#4a3a2a', height: .94 } },
   michael: { name: 'Mr. Franklin', full: 'Michael Franklin', role: "Grace's father", spec: { fem: false, skin: '#4e3022', hair: 'buzz', hairCol: '#0e0a08', outfit: 'uniformM', eye: '#2a1a10', build: 1.12 } },
   theresa: { name: 'Mrs. Franklin', full: 'Theresa Franklin', role: "Grace's mother", spec: { fem: true, skin: '#a8724c', hair: 'curly', hairCol: '#1a120d', outfit: 'uniformF', accent: '#4a3a3a', eye: '#2a1a10' } },
-  // Grace Franklin lies in a coma at Mercy General. Something that looks exactly like her keeps walking out of the woods.
+  // Grace Franklin is asleep, and nobody can wake her. Something that looks exactly like her keeps walking out of the woods.
   ghost: { name: 'Grace?', full: 'Grace Franklin', role: '', spec: { fem: true, skin: '#aaa', hair: 'curly', hairCol: '#86603c', outfit: 'ghost', height: 1.0 } }
 };
 for (const [id, c] of Object.entries(CAST)) c.spec.real = id;

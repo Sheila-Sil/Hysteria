@@ -118,6 +118,15 @@ const AudioFX = {
     out.connect(this.bus.sfx); this.send(out, .9);
     s.start(t); s.stop(t + dur + .1);
   },
+  // one far-off sound that could be nothing: a board settling, a door, a gust that nearly has words in it, a few notes of the routine
+  unease(indoors, k = 1) {
+    if (!this.ready) return; const r = Math.random();
+    if (indoors ? r < .4 : r < .15) { const f = 180 + Math.random() * 120; for (let i = 0; i < 5; i++) this.tone(f * (1 + i * .05), .16, { type: 'sawtooth', gain: .012 * k, when: i * .09 + Math.random() * .04, verb: .9, freqEnd: f * .8 }); }
+    else if (indoors ? r < .65 : r < .3) { this.tone(62, .5, { gain: .16 * k, freqEnd: 34, verb: .9 }); this.noise(.3, { freq: 260, q: .8, gain: .07 * k, verb: .9, when: .02 }); }
+    else if (r < .6) this.whisper(2 + Math.random() * 1.6, .035 * k);
+    else if (r < .8) { [659.3, 587.3, 523.3, 587.3, 659.3].slice(0, 3 + Math.floor(Math.random() * 3)).forEach((f, i) => this.tone(f * .5, 1.6, { type: 'triangle', gain: .012 * k, when: i * .62 + Math.random() * .05, verb: 1, detune: -18 - i * 9 })); }
+    else this.noise(3.4, { freq: 240, freqEnd: 620, q: 6, gain: .05 * k, attack: 1.6, verb: .9 });
+  },
   bell(n = 1) {
     for (let i = 0; i < n; i++) {
       const w = i * 2.4;

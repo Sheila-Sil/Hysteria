@@ -26,7 +26,7 @@ const FSQ_VERT = `varying vec2 vUv; void main(){ vUv = uv; gl_Position = project
 // Works on the tone-mapped image: lift / gamma / gain, contrast around middle grey, saturation, split toning. The look follows the
 // time of day and place (see GRADES); visions, the camcorder and the vignette sit on top.
 const GradeShader = {
-  uniforms: { tDiffuse: { value: null }, uTime: { value: 0 }, uGrain: { value: .05 }, uVig: { value: .42 }, uCA: { value: .0012 }, uHyst: { value: 0 }, uFlash: { value: 0 }, uCam: { value: 0 }, uRes: { value: new THREE.Vector2(1, 1) },
+  uniforms: { tDiffuse: { value: null }, uTime: { value: 0 }, uGrain: { value: .05 }, uVig: { value: .58 }, uCA: { value: .0012 }, uHyst: { value: 0 }, uFlash: { value: 0 }, uCam: { value: 0 }, uRes: { value: new THREE.Vector2(1, 1) },
     uLift: { value: new THREE.Vector3() }, uGamma: { value: new THREE.Vector3(1, 1, 1) }, uGain: { value: new THREE.Vector3(1, 1, 1) }, uLook: { value: new THREE.Vector2(1.06, 1) }, uShad: { value: new THREE.Vector3(1, 1, 1) }, uHigh: { value: new THREE.Vector3(1, 1, 1) } },
   vertexShader: FSQ_VERT,
   fragmentShader: `
@@ -63,10 +63,10 @@ const GradeShader = {
     }`
 };
 const GRADES = { // lift, gamma, gain, [contrast, saturation], shadow tint, highlight tint
-  day: [[.004, .006, .012], [1.0, 1.0, 1.0], [1.03, 1.01, .985], [1.07, 1.04], [.95, .99, 1.07], [1.02, 1.0, .97]],
-  golden: [[.012, .006, .012], [1.02, 1.0, .98], [1.06, 1.0, .93], [1.08, 1.08], [.92, .97, 1.12], [1.05, 1.0, .9]],
-  night: [[.004, .008, .018], [1.0, 1.02, 1.06], [.97, 1.0, 1.05], [1.08, .92], [.86, .97, 1.18], [1.05, 1.0, .92]],
-  inside: [[.01, .008, .008], [1.02, 1.01, 1.0], [1.03, 1.0, .96], [1.05, 1.0], [.95, 1.0, 1.05], [1.04, 1.0, .94]]
+  day: [[.008, .012, .016], [1.0, 1.01, 1.02], [.96, .985, .985], [1.07, .74], [.88, .98, 1.05], [.99, 1.0, .97]],
+  golden: [[.010, .010, .014], [1.0, 1.0, 1.0], [.99, .97, .91], [1.09, .80], [.86, .97, 1.08], [1.02, 1.0, .92]],
+  night: [[.003, .009, .014], [.99, 1.03, 1.04], [.92, 1.0, 1.0], [1.1, .74], [.80, 1.0, 1.10], [1.03, 1.0, .90]],
+  inside: [[.006, .008, .008], [1.0, 1.01, .99], [.99, .99, .93], [1.08, .84], [.90, 1.0, 1.02], [1.02, 1.0, .92]]
 };
 const _gw = { day: 1, golden: 0, night: 0, inside: 0 };
 function updateGrade(dt, golden) {
@@ -203,7 +203,7 @@ class ScenePass extends Pass {
   lights() {
     const u = volMat.uniforms, sm = sunLight.shadow.map, night = TOD.night;
     u.uHasSM.value = sm && sunLight.castShadow && sunLight.intensity > .01 ? 1 : 0; u.tShadow.value = sm ? sm.texture : null; u.uSM.value.copy(sunLight.shadow.matrix);
-    u.uSunDir.value.copy(sunLight.userData.dir || TOD.sunDir); u.uSunCol.value.copy(sunLight.color).multiplyScalar(sunLight.intensity * lerp(1.15, 3, Math.max(night, TOD.golden * .55)));
+    u.uSunDir.value.copy(sunLight.userData.dir || TOD.sunDir); u.uSunCol.value.copy(sunLight.color).multiplyScalar(sunLight.intensity * lerp(.9, 3, Math.max(night, TOD.golden * .1)));
     u.uDens.value = lerp(.0016, .003, Math.max(night, TOD.golden)) + scene.fog.density * .55; u.uT.value = U.time.value;
     World.lights.forEach((l, i) => { if (i >= VOL_LIGHTS) return; const on = l.intensity > .05; u.uPP.value[i].set(l.position.x, l.position.y, l.position.z, on ? 1 : 0); u.uPC.value[i].set(l.color.r, l.color.g, l.color.b).multiplyScalar(l.intensity * lerp(.05, .16, night) * (Player.inside ? .35 : 1)); });
     [World.spotGuard, World.spotCar].forEach((l, i) => { if (!l) return; const on = l.intensity > .05; u.uSP.value[i].set(l.position.x, l.position.y, l.position.z, on ? l.distance : 0); this.dir.subVectors(l.target.position, l.position).normalize(); u.uSD.value[i].set(this.dir.x, this.dir.y, this.dir.z, Math.cos(l.angle)); u.uSC.value[i].set(l.color.r, l.color.g, l.color.b).multiplyScalar(l.intensity * .35); });
@@ -290,7 +290,7 @@ const sky = (() => {
         c += nite * uNight;
         float mu = dot(D, uSun);
         // the disc, with limb darkening
-        float disc = smoothstep(.99990, .99996, mu); c += uSunCol * disc * 26. * uDisc * smoothstep(-.02, .01, D.y);
+        float disc = smoothstep(.99990, .99996, mu); c += uSunCol * disc * 7. * uDisc * smoothstep(-.02, .01, D.y);
         // two sheets of cloud on a curved ceiling, shaded by how much cloud lies toward the light
         if (D.y > .01) {
           vec2 w = vec2(uT * .0011, uT * .0005); vec2 p = D.xz / (D.y + .16) + w; float a = dens(p);
@@ -303,6 +303,7 @@ const sky = (() => {
           }
         }
         c = mix(c, uFog, (1. - smoothstep(-.01, .14, D.y)) * uHaze); // the horizon melts into the same haze as the land
+        c = mix(c, vec3(dot(c, vec3(.2126, .7152, .0722))) * vec3(.99, 1., 1.02), .5 * (1. - uNight)); // no blue skies this November
         if (D.y < 0.) c = mix(c, uFog * .42, smoothstep(0., -.12, D.y));
         if (uDisc < .5) c = mix(c, vec3(dot(c, vec3(.2126, .7152, .0722))) * vec3(1.06, 1., .93), .42); // ambient light reaches surfaces after bouncing about, so it is less blue than the sky
         gl_FragColor = vec4(c, 1.);
@@ -348,7 +349,7 @@ const TOD = { hour: 16.5, night: 0, golden: 0, elev: 0, sunDir: new THREE.Vector
 const AMB = { k: 0, set: 0, want: 0 };
 function setEnvIntensity(k) { scene.traverse(o => { if (!o.material) return; for (const m of Array.isArray(o.material) ? o.material : [o.material]) if (m.isMeshStandardMaterial) { if (m.userData.envBase == null) m.userData.envBase = m.envMapIntensity; m.envMapIntensity = m.userData.envBase * k; } }); }
 const _c1 = new THREE.Color(), _c2 = new THREE.Color(), HORIZON = new THREE.Color();
-const FOGC = { day: new THREE.Color(0xa9b4bf), dusk: new THREE.Color(0xb98a72), night: new THREE.Color(0x0d1320), blue: new THREE.Color(0x3a4a66) };
+const FOGC = { day: new THREE.Color(0x949d9f), dusk: new THREE.Color(0x92807a), night: new THREE.Color(0x0d1320), blue: new THREE.Color(0x3a4a66) };
 function updateSky(force = false) {
   const h = TOD.hour;
   const elevDeg = Math.sin((h - 6.3) / 12 * Math.PI) * 52;
@@ -365,15 +366,15 @@ function updateSky(force = false) {
   const useMoon = elevDeg < -1.5;
   const dir = useMoon ? TOD.moonDir : TOD.sunDir;
   sunLight.userData.dir = dir;
-  _c1.set(0xffa25a).lerp(_c2.set(0xfff1dc), smooth(2, 30, elevDeg));
+  _c1.set(0xf0a878).lerp(_c2.set(0xeef0ea), smooth(2, 30, elevDeg));
   if (useMoon) sunLight.color.set(0x7f97d6); else sunLight.color.copy(_c1);
-  sunLight.intensity = useMoon ? 1.0 * night : 3.3 * dayK;
+  sunLight.intensity = useMoon ? 1.0 * night : 2.0 * dayK;
   hemi.intensity = lerp(1.0, .3, dayK) + golden * .04; // the sky's own light arrives through the environment map
   hemi.color.set(useMoon ? 0x4e5f8a : 0xe6ecf6).lerp(_c2.set(0xffc39a), golden * .6);
   hemi.groundColor.set(useMoon ? 0x1a1c22 : 0x5a4c38);
   moon.position.copy(TOD.moonDir).multiplyScalar(1600);
   moon.material.opacity = smooth(.3, .9, night);
-  renderer.toneMappingExposure = lerp(1.0, 1.12, night) * lerp(1, .92, golden);
+  renderer.toneMappingExposure = lerp(.86, 1.08, night) * lerp(1, .96, golden);
   // indoors the sky reaches you second hand: less of it, plus warm light bounced off walls and floors
   AMB.want = Player.inside && Game.state === 'play' && !Player.inside.open ? 1 : 0; AMB.k = force ? AMB.want : damp(AMB.k, AMB.want, 5, 1 / 60);
   if (AMB.k > .001) { hemi.intensity = lerp(hemi.intensity, .62, AMB.k); hemi.color.lerp(_c2.set(0xffe9d0), AMB.k); hemi.groundColor.lerp(_c2.set(0x7a6650), AMB.k); }
@@ -382,10 +383,10 @@ function updateSky(force = false) {
   const fc = scene.fog.color;
   fc.copy(FOGC.day).lerp(FOGC.dusk, golden).lerp(FOGC.blue, smooth(-2, -6, elevDeg) * .7 + smooth(0, -2, elevDeg) * .3 * (1 - smooth(-6, -9, elevDeg))).lerp(FOGC.night, smooth(-5, -12, elevDeg));
   if (skyLUT.update(TOD.sunDir, elevDeg) || force) horizonColor(TOD.sunDir, HORIZON);
-  _c2.copy(FOGC.night).multiplyScalar(night).add(HORIZON); fc.lerp(_c2, .62);
-  skyU.uSun.value.copy(TOD.sunDir); skyU.uMoon.value.copy(TOD.moonDir); skyU.uSunCol.value.copy(_c1).multiplyScalar(3.3 * smooth(-4, 6, elevDeg)); skyU.uNight.value = smooth(.35, 1, night); skyU.uFog.value.copy(fc); skyU.uT.value = U.time.value;
-  skyU.uCover.value = .46 + golden * .06 + Math.sin(h * .9) * .05; skyU.uHaze.value = lerp(.75, .9, golden);
-  TOD.fogDensity = lerp(.0024, .0075, Math.max(golden * .6, night)) + TOD.fogBoost;
+  _c2.copy(FOGC.night).multiplyScalar(night).add(HORIZON); fc.lerp(_c2, .45);
+  skyU.uSun.value.copy(TOD.sunDir); skyU.uMoon.value.copy(TOD.moonDir); skyU.uSunCol.value.copy(_c1).multiplyScalar(1.75 * smooth(-4, 6, elevDeg)); skyU.uNight.value = smooth(.35, 1, night); skyU.uFog.value.copy(fc); skyU.uT.value = U.time.value;
+  skyU.uCover.value = .68 - golden * .04 + Math.sin(h * .9) * .05; skyU.uHaze.value = lerp(.75, .9, golden);
+  TOD.fogDensity = lerp(.0046, .0088, Math.max(golden * .55, night)) + TOD.fogBoost;
   if (bloomPass) { bloomPass.strength = lerp(.14, .42, night); bloomPass.threshold = lerp(1.0, .82, night); }
   scene.fog.density = damp(scene.fog.density, TOD.fogDensity, 2, 1 / 60);
   if (force) scene.fog.density = TOD.fogDensity;
